@@ -12,8 +12,9 @@ Tasmota, Shelly and Zigbee2MQTT already talk MQTT. homeCore can take them in
 directly, with no plugin: point them at homeCore's broker, turn on the
 matching **ecosystem**, and each one becomes a homeCore device you can put in
 a room, see in the app and use in automations. All of it is done in
-**Settings › Devices over MQTT**, and every change there applies at once:
-nothing restarts.
+**Settings › Devices over MQTT**, which is for admins. Every change there
+applies at once: nothing restarts. It needs homeCore v0.1.126 and the app
+v0.1.89 or later.
 
 An ecosystem's **profile** translates the device's own topics and payloads
 into homeCore's names (`on`, `brightness_pct`, `temperature`, ...) and
@@ -54,7 +55,8 @@ login can publish and read anything on the broker, as a plugin can. Keep the
 broker on a network you trust, and treat a device's password as a key to the
 house. A login can't connect with homeCore's or a plugin's client id. For
 logins limited to their own topics, use an external Mosquitto, which enforces
-them.
+them. Mosquitto doesn't see the logins made here, so add each device to its
+password file yourself. See [MQTT Broker](../administration/broker.md#device-logins).
 
 ## 2. Turn on the ecosystem
 
@@ -68,8 +70,15 @@ the device's own name: `tasmota_kitchen_plug`,
 Turning one on copies its profile into the profiles folder, `config/profiles/`
 beside `homecore.toml` (`homecore-data/config/profiles/` in the Docker setup),
 with the device type catalog (`device-types.toml`) and any transforms it uses.
-**Turn off** on its page keeps the profile, changes and all, to turn on again;
-its devices stay and stop being updated.
+**Turn off** on its page keeps the profile, changes and all, to turn on again.
+Its devices stay, are marked offline, and stop being updated; a command to one
+goes nowhere.
+
+:::caution Back up the profiles folder
+homeCore's own [backup](../administration/backup-restore.md) doesn't include
+the profiles folder. That folder holds your profiles, the types and names you
+gave devices, and the device logins. Copy it yourself.
+:::
 
 **Heard, but not taken in** lists the topics on the broker no ecosystem took in
 over the last hour, and which ecosystem would: a way to see what you have
@@ -102,7 +111,11 @@ name        = "Living room light"
 ```
 
 The types are those in `device-types.toml`. The `name` is what homeCore shows;
-a rename in the app is kept separately and still wins.
+a rename in the app is kept separately and still wins. Profiles leave a
+device that belongs to a plugin alone.
+
+A device's own page in the app says which ecosystem it comes in through, with
+a link to change what it is.
 
 ## Editing a profile
 
@@ -110,8 +123,10 @@ An ecosystem's **Profile** tab is its file. homeCore checks it as you type and
 says where it doesn't load; **Try it** shows what it would make of a message
 (one the broker carried, or one you type) before you save. Only a profile that
 loads is saved, and it applies at once. A profile that stopped loading is
-listed with its error and a **Fix it** button. If you edit the files by hand
-instead, **Read the folder again** on the page picks the change up.
+listed with its error and a **Fix it** button. The page also lists the
+profiles' warnings, such as a topic two profiles both claim. If you edit the
+files by hand instead, **Read the folder again** on the page picks the change
+up.
 
 A copy of a profile homeCore ships is marked **Differs from homeCore's** when it
 no longer matches the one this homeCore ships (the devices it names aside):

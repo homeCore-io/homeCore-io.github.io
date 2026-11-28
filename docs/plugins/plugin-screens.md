@@ -112,8 +112,9 @@ A screen often wants pictures the plugin fetched from its devices while it
 runs, such as a Roku channel's icon. Those can't be part of the built UI. The
 plugin keeps them in a folder of its own and serves that folder with
 `with_files_dir` (Rust SDK only, homeCore 0.1.92 and later). The browser gets
-them at `GET /api/v1/plugins/{id}/files/{path}` (pictures only: png, jpg,
-webp, gif), and a screen builds that address with `host.fileUrl(path)`.
+them at `GET /api/v1/plugins/{id}/files/{path}` while the plugin runs.
+Only pictures pass (png, jpg, webp, gif), up to 4 MiB each. A screen builds
+that address with `host.fileUrl(path)`.
 
 A file's name is its identity. The browser caches it for good, so give a
 file a new name when its contents change (hc-roku names an icon by channel
@@ -135,7 +136,7 @@ use it from a checkout of that repository.
 | `host.action(id, params)` / `host.query(id, params)` | one of the plugin's actions. Use `query` for read-only ones; anyone who can see devices may run those. |
 | `host.stream(action, params, onEvent)` | one of the plugin's [streaming actions](./capabilities#sync-and-streaming-actions), followed as it runs. `onEvent` gets `started`, then each event the plugin sends, then the one that ends it (`complete`, `error`, `canceled`, `timeout` or `busy`). Returns `{requestId, cancel(), done}`; `done` resolves with the last event and never rejects. Absent before app 0.1.74. |
 | `host.respond(requestId, response)` | answers a streaming run's `awaiting_user` question, in the shape its `response_schema` asks for. Absent before app 0.1.74. |
-| `host.upload(action, file, params)` | a file sent to one of its actions (up to 32 MiB) |
+| `host.upload(action, file, params, name)` | a file sent to one of its actions (up to 32 MiB; see [Files sent to an action](./capabilities#files-sent-to-an-action)) |
 | `host.fileUrl(path)` | the address of a picture the plugin keeps, for an `<img src>` (see above) |
 | `host.config` | its settings file (admins): `get()`, `patch(section, values)`, `restartPlugin()` |
 | `host.store` | JSON documents the web app keeps for its screens, up to 2 MiB each, shared by everyone in the house who can see devices: `get(key)`, `put(key, value)`, `remove(key)` |
@@ -389,7 +390,8 @@ builds it (`npm ci && npm run build`, which must write `dist/manifest.json`)
 and packs `dist/` into the plugin's package as `ui/`, beside the program;
 homeCore installs it there. Commit `ui/package-lock.json`.
 
-A Python plugin carries its built `ui/` inside its wheel instead. See
+A Python plugin carries its built `ui/` inside its wheel instead, and a
+Node.js plugin lists `ui/dist` in its `package.json`. See
 [Its own screens and cards](./developing-plugins#its-own-screens-and-cards).
 
 ## Examples

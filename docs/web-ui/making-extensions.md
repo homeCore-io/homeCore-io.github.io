@@ -47,7 +47,7 @@ each. `hc-thermostat` is a Rive drawing, and `hc-gauge` is code.
 - `preview` is a picture or a short silent video of how it looks (`.png`,
   `.jpg`, `.jpeg`, `.webp`, `.gif`, `.mp4` or `.webm`). Square, 480 pixels,
   works best. The Catalog shows it before anything is installed, and
-  Settings › Extensions shows it beside what is. A video plays on a loop,
+  **Settings › Extensions** shows it beside what is. A video plays on a loop,
   muted, and stays on its first frame for someone who asks for less motion.
   For a Rive drawing, `hc-thermostat/preview.sh` renders one from the `.riv`
   itself, so the preview matches the drawing. Prefer `.mp4`: it keeps glows

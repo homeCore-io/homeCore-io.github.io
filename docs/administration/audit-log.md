@@ -7,6 +7,9 @@ sidebar_position: 5
 
 # Audit log
 
+This page covers homeCore's audit log: what it records, where it is kept,
+and how to read it.
+
 homeCore records administrative actions taken through its REST API: who
 acted, what they changed, and when. Use it to find out who turned the
 porch rule off, or whether anyone has been guessing passwords.
@@ -39,6 +42,10 @@ change people ask about most.
 
 Commanding a device, activating a scene and testing a rule are uses, and
 aren't recorded. Neither are reads.
+
+Some changes aren't recorded yet: [rotations](../rules/rotations.md), and
+anything done in **Settings › Devices over MQTT**, including making and
+removing device logins.
 
 Recording is best effort. If writing an entry fails, homeCore logs a
 warning and the change still goes ahead, so a problem with the audit

@@ -232,9 +232,10 @@ The thermostat refuses:
   with the °C value it probably meant.
 - a mode its kind doesn't have. An AC can't heat.
 - a swing over 5 °C or a guard over 3600 seconds.
-- `set_actuator` with anything but a plug or switch: a lock, another
-  thermostat or one of its own sensors is refused. An empty `device_id`
-  removes the switch. Custom on and off payloads come only from the file.
+- `set_actuator` with anything but a plug or switch. The device must report
+  an `on` state within 10 seconds, and a lock, another thermostat or one of
+  its own sensors is refused. An empty `device_id` removes the switch.
+  Custom on and off payloads come only from the file.
 
 Every command ends in a `plugin_command_result` event, and a refusal shows
 on the device as `last_command_error`.
@@ -305,19 +306,26 @@ marks its devices offline before it exits.
 
 ## Upgrading from 0.1.17 or earlier
 
-- New attributes: `kind`, `reason`, `sensor_readings`, `actuator_confirmed`,
-  `actuator_online`, `on_since`, holds (`hold_setpoint`, `hold_until`),
-  `override_until` and today's figures. New settings: `max_run_secs`,
-  `sensor_timeout_secs`, `on_stale` and `override_secs`.
+Rules and screens that read the old names need a change:
+
 - `actuator_last_error` is now `last_command_error`, and `last_update` is
   gone.
 - `hvac_action` reports cooling or heating only once the switch confirms it.
 - Modes follow the kind. A thermostat without `kind` is an AC unless its
   mode is `heat`.
 - No current reading now turns the switch off. It used to leave it as it
-  was.
-- Off now sends one OFF and then leaves the switch alone, and a hand flip
-  while it heats or cools counts as an override for an hour.
-- A °F target in Settings no longer stops the whole plugin.
+  was. Set **With no reading** to `hold` for the old way.
+- Off sends one OFF and then leaves the switch alone, and a hand flip while
+  it heats or cools counts as an override for an hour.
 - `reload_config` is gone, since homeCore restarts the plugin when its
   settings file changes.
+
+## Known limits
+
+- Each thermostat runs one switch, on or off. It has no stages or speeds.
+- A thermostat either cools or heats, by its kind. No mode does both.
+- Targets are kept in °C, from -40 to 45.
+- The sensor reading, and the switch's on and off payloads, can be changed
+  only in the settings file.
+- If homeCore is killed or crashes, the plugin exits within a few seconds
+  only with core v0.1.107 or later.

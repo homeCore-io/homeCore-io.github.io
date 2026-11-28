@@ -94,8 +94,8 @@ leaves the account section empty.
 ## Devices
 
 Each thermostat is a `thermostat` device with the id `mysa_<id>`, where `<id>`
-is Mysa's device id in lowercase. The app draws it with its standard
-thermostat card and details.
+is Mysa's device id in lowercase, with anything but letters and digits as
+`_`. The app draws it with its standard thermostat card and details.
 
 | Attribute | Values |
 |---|---|
@@ -125,7 +125,7 @@ Mysa accepts only certain targets for each thermostat (on a baseboard, 5 to
 sending it, so each press of + or − moves at least one step. Setting a heat
 target switches the thermostat to heat, and a cool target to cool, as the
 Mysa app does. A plain `setpoint` is read as the cool target when the
-thermostat is cooling and as the heat target otherwise.
+thermostat is in cool mode and as the heat target otherwise.
 
 Thermostats with a schedule also have two actions:
 

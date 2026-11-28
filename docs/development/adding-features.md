@@ -7,7 +7,7 @@ sidebar_position: 4
 
 # Adding Features
 
-Checklists for the most common extension points. Paths are relative to
+This page has checklists for the most common ways to extend core. Paths are relative to
 `core/`. Work through the steps in order, since later ones build on
 earlier ones. For a new plugin, see
 [Developing Plugins](../plugins/developing-plugins.md) instead.
@@ -372,17 +372,10 @@ writing it from scratch.
 
 ### Integration tests
 
-Integration tests live in `homecore/tests/`. `integration_test.rs` starts
-an embedded broker on a free port (`free_port()`), opens a state store in
-temp files, writes a rule into it, starts `Core`, publishes a device
-state over MQTT and asserts that `DeviceStateChanged` and `RuleFired`
-arrive. Subscribe to the event bus before publishing anything, or you
-will miss events. Add scenarios as `#[tokio::test]` functions in that
-file or in a new file beside it.
-
-```bash
-cargo test -p homecore --test integration_test
-```
+Integration tests live in `homecore/tests/`. [Dev Workflow](./dev-workflow.md#integration-test)
+walks through `integration_test.rs`. Subscribe to the event bus before
+publishing anything, or you will miss events. Add scenarios as
+`#[tokio::test]` functions in that file or in a new file beside it.
 
 ### Dry run through the API
 

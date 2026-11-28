@@ -12,9 +12,9 @@ API in about ten minutes. It uses a virtual switch, so you don't need any
 hardware.
 
 :::tip Setting up a real house?
-Use the [Docker stack](./docker) instead. It runs core with the web app, and
-you do everything below from the app: helpers in Settings › Helpers, rules in
-Settings › Automations. This page is for seeing how the API works.
+Use the [Docker stack](./docker.md) instead. It runs core with the web app, and
+you do everything below from the app: helpers in **Settings › Helpers**, rules in
+**Settings › Automations**. This page is for seeing how the API works.
 :::
 
 ## 1. Start the server
@@ -31,7 +31,7 @@ cp config/homecore.toml.example ~/hc-quickstart/config/homecore.toml
 ./target/debug/homecore --home ~/hc-quickstart
 ```
 
-If you installed a [binary release](./binary-releases), run
+If you installed a [binary release](./binary-releases.md), run
 `./bin/homecore --config config/homecore.toml` from your `homecore/`
 directory instead. The rest of the steps are the same.
 
@@ -206,10 +206,10 @@ without running any of them.
 
 ## Next steps
 
-- [Configuration reference](./configuration): every config option
-- [Rules overview](../rules/overview): triggers, conditions and actions
-- [Connect a real device](../plugins/overview): Hue, YoLink, Z-Wave and more
-- [Virtual devices](../devices/virtual-devices): timers, switches and modes for bigger automations
+- [Configuration reference](./configuration.md): every config option
+- [Rules overview](../rules/overview.md): triggers, conditions and actions
+- [Connect a real device](../plugins/overview.md): Hue, YoLink, Z-Wave and more
+- [Virtual devices](../devices/virtual-devices.md): timers, switches and modes for bigger automations
 
 ## Starting over
 

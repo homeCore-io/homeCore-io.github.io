@@ -47,6 +47,7 @@ When you're done:
 │                                 # jwt_secret (0600)
 ├── rules/                        # automation rule files
 ├── config/plugins/               # settings of plugins installed from the Catalog
+├── config/profiles/              # devices over MQTT: profiles, logins.toml
 ├── plugins/                      # plugins installed from the Catalog
 ├── backups/                      # scheduled backups
 └── logs/                         # file log, unless [logging.file].dir is set
@@ -404,6 +405,19 @@ Mosquitto rereads the ACL on `SIGHUP`, which `systemctl reload` sends.
 A [plugin runtime](../plugins/runtimes) is the same: its login is its
 plugin id and the key homeCore showed when you added it.
 
+A plugin you start yourself also needs its `[[broker.clients]]` entry to
+get a REST key from homeCore (v0.1.129 and later).
+
+### Adding a device that speaks MQTT
+
+The device logins made in **Settings › Devices over MQTT** work only on
+homeCore's embedded broker. With Mosquitto, give each device (or
+Zigbee2MQTT) a user in Mosquitto's `passwd` with `mosquitto_passwd`, and
+an ACL block for its own topics. Since `passwd.setup.sh` rewrites
+`passwd` from scratch, add the device's line to the script too, or it is
+lost the next time you run it. See
+[Devices that speak MQTT](../devices/mqtt-devices.md).
+
 ## Troubleshooting
 
 **homeCore and Mosquitto both want port 1883.**
@@ -450,7 +464,7 @@ Add `log_type debug` to `mosquitto.conf` while you debug.
 - [Backup & Restore](./backup-restore): the databases and `jwt_secret`
   live in `/var/lib/homecore/data`, and scheduled backups go to
   `/var/lib/homecore/backups`. homeCore's own backups leave out
-  `audit.db` and `jwt_secret`, so include them in any file-level backup
-  you run.
+  `audit.db`, `jwt_secret` and `config/profiles/`, so include them in any
+  file-level backup you run.
 - [Deployment checklist](./deployment-checklist): a broader list for
   production.

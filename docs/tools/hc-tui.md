@@ -7,9 +7,11 @@ sidebar_position: 2
 
 # hc-tui
 
+This page covers running hc-tui, its screens and its keys.
+
 `hc-tui` is a keyboard-driven terminal UI for homeCore, written in Rust with `ratatui`. It talks to the same REST and WebSocket API as the [web app](../web-ui/overview.md), uses the app's names for things, and works over SSH and on headless machines.
 
-The repo is [homeCore-io/hc-tui](https://github.com/homeCore-io/hc-tui), a separate Rust repo with its own lockfile (the latest release is v0.1.4). Tagged releases publish a statically linked Linux x86_64 binary as a `.tar.gz`. You can also build it from source with `cargo build --release`.
+The repo is [homeCore-io/hc-tui](https://github.com/homeCore-io/hc-tui), a separate Rust repo with its own lockfile (the latest release is v0.1.10). Tagged releases publish a statically linked Linux x86_64 binary as a `.tar.gz`. You can also build it from source with `cargo build --release`.
 
 ---
 
@@ -68,9 +70,9 @@ A sidebar lists the screens, with the same names as the app:
 
 **1 Home · 2 Rooms · 3 Devices · 4 Scenes · 5 Modes · 6 Helpers · 7 Automations · 8 Alerts · 9 Plugins**
 
-and under **Settings**: **People · Data & backups · Logs · Events · Audit · System**.
+and under **Settings**: **Rotations · People · Data & backups · Logs · Events · Audit · System**.
 
-Each person sees only the screens their role can use. Plugins needs `plugins:read`, People `users:read`, Audit `audit:read`, Logs the admin role, and Data & backups the admin role or `automations:write`.
+Each person sees only the screens their role can use. Plugins needs `plugins:read`, Rotations `automations:read`, People `users:read`, Audit `audit:read`, Logs the admin role, and Data & backups the admin role or `automations:write`.
 
 The header shows the homeCore version, the modes that are on and the outside temperature when a weather device reports one. On the right it shows your role and whether the live stream is connected. Alerts shows the number of open alerts in the sidebar.
 
@@ -126,7 +128,8 @@ On the login screen, `Tab` switches field, `Enter` signs in and `Esc` quits.
 | Helpers | `Space` the helper's main action; `n` new; `Enter` edit; `x` delete. A timer adds `0` cancel; a counter `+`, `-` and `0` reset; a number `←` / `→` and `s` set |
 | Automations | `Space` on or off; `R` run now; `t` dry run at a time; `u` resume one that another automation paused; `F` point a missing device's place at another device; `Enter` the RON; `m` mark several; `c` copy; `x` delete; `g` groups; `v` hub variables; `f` filter; `s` only those that need fixing |
 | Alerts | `←` / `→` Open, Acknowledged, Rules, Plugin kinds, Ignored. On an alert, `a` acknowledge, `p` run its action, `i` ignore its device. Rules: `Space` on or off, `x` delete (asks what becomes of the automations it starts). Plugin kinds: `Space` off or on, `n` where it's sent, `d` the plugin's choice. Ignored: `x` show again |
-| Plugins | `←` / `→` Installed, Catalog, Runtimes, Matter. Installed: `Enter` detail; for admins `Space` on or off, `s` start or stop, `R` restart, `U` update, `x` uninstall. Actions: `Enter` run, `f` run with a file. Catalog: `i` install. Runtimes: `R` reset login, `U` update its interpreter (Python, Node.js, …), `e` name and plugin limit, `n` add (`↑`/`↓` choose the language when homeCore offers several), `x` remove. Matter: `c` commission, `i` reinterview, `x` remove a node |
+| Plugins | `←` / `→` Installed, Catalog, Runtimes, Matter. Installed: `Enter` detail; for admins `Space` on or off, `s` start or stop, `R` restart, `U` update, `x` uninstall. Actions: `Enter` run, `f` run with a file. Catalog: `i` install. Runtimes: `Enter` detail, `R` reset login, `U` update its interpreter (Python, Node.js, …), `e` name and plugin limit, `n` add (`↑`/`↓` choose the language when homeCore offers several), `x` remove. Matter: `c` commission, `i` reinterview, `x` remove a node |
+| Rotations | `p` or `Space` play the choice for now; `s` skip to the next. Both need `devices:command` |
 | People | `←` / `→` People, Roles, API keys, Sessions, Displays. People: `n` new, `Enter` change role, `p` password, `P` your PIN for displays, `c` remove PIN, `x` delete. API keys: `n` new, `e` label or scopes, `s` new secret, `x` revoke. Sessions: `x` end one, `X` end all others. Displays: `n` new (its key shown once), `x` delete |
 | Data & backups | `n` back up now; `Enter` download a kept backup, run an action (restore from a file, export, import, add a calendar from a file or a web address) or show a calendar's next events; `R` restore a kept backup; `x` delete a calendar |
 | Logs | `Space` or `p` pause; `e` / `w` / `i` / `d` level; `c` clear |
@@ -145,6 +148,10 @@ Editing a device sends only the fields that changed: its name (empty restores th
 Each automation shows what starts it in words (`sunset -15m`, `Garage Door open 10m`), its last run and its group. `‖` marks one that another automation paused, and `!` one that needs fixing, with the missing device named. The selected automation shows When, If and Then, and its last 20 runs. A dry run (`t`) evaluates it at a time you give, and sends nothing to devices.
 
 The TUI has no automation editor; write automations in the web app or as RON files.
+
+### Rotations
+
+Rotations needs homeCore v0.1.130 or later. It lists each [rotation](../rules/rotations): the presets, playlists or favorites a device plays one at a time. Each row shows its device, how many choices it has, what plays now and next, and any choice its device no longer has. You play or skip a rotation here. Make and change rotations in the web app.
 
 ### Plugins
 
@@ -190,6 +197,7 @@ GET    /plugins/{id}/command/{request_id}/stream   # SSE, streaming actions
 | Home with your own picks | yes | yes (kept by hc-tui) |
 | Rooms, devices, scenes, modes | yes | yes |
 | Helpers | yes | yes |
+| Rotations | yes | play and skip (made in the app) |
 | Automation editor | yes | no (run, dry run, enable, disable, copy, delete, repoint, groups) |
 | Alerts | yes | yes (alert rules are made in the app) |
 | Plugin settings, actions and logs | yes | yes |

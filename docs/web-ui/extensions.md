@@ -17,7 +17,7 @@ directory. homeCore never sees them.
 
 ## Installing one
 
-To install from the Catalog, open Settings › Plugins › **Catalog** and pick
+To install from the Catalog, open **Settings › Plugins › Catalog** and pick
 the **UI extensions** tab. Extensions are grouped by category. Choose one to see
 how it looks (a picture or a short video), pick its version, then
 **Install**. The app's server fetches the preview and checks it against the
@@ -75,7 +75,7 @@ To install from the Catalog, the UI server needs to reach that address and
 GitHub's release downloads. Adding from a file works offline.
 
 Extensions live in the app's data directory, so keep it on its volume. The
-app's backup in Settings › Data & backups doesn't include them; after a
+app's backup in **Settings › Data & backups** doesn't include them; after a
 restore, install them again.
 
 ## Making one

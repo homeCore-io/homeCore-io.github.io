@@ -12,7 +12,8 @@ in a language other than homeCore's own: Python or Node.js.
 homeCore never starts or stops it. You add the runtime in homeCore,
 paste the key homeCore gives you into the runtime, and from then on you
 install, update and remove its plugins from the Catalog like any other
-plugin. The [Assistant](../tools/hc-mcp) is a Python plugin and runs this way.
+plugin. The [Assistant](./assistant) is a Python plugin and runs this way;
+[Matter](./matter) is a Node.js one.
 
 One runtime holds any number of plugins, up to a limit you can set. Each
 plugin gets its own process and its own Python environment, so two plugins
@@ -220,11 +221,12 @@ What differs from the Python runtime:
   Docker bridge network doesn't carry. Its page then listens on the host's
   port 8790; set `HC_RUNTIME_PAGE_PORT` if a Python runtime on the same
   machine already has it.
-- **Which Node.** Each plugin is built for one Node.js major, 24 or 26 today,
-  and homeCore sends the runtime the newest patch of it from the registry, as
-  it does Pythons. Updates are offered on the runtime's card as **Update
-  Node.js**.
+- **Which Node.** Each plugin is built for one Node.js major (Matter's is
+  24), and homeCore sends the runtime the newest patch of it from the
+  registry, as it does Pythons. Updates are offered on the runtime's card as
+  **Update Node.js**.
 - **Nothing installs.** A Node plugin arrives with its dependencies already in
-  it, pure JavaScript, so the runtime never runs npm and the same plugin runs
-  on x86_64 and aarch64.
+  it, pure JavaScript, so the runtime never runs npm. The plugin itself suits
+  x86_64 and aarch64, but the published `hc-runtime-node` image, like the
+  Python one, is x86_64 (amd64) only for now.
 

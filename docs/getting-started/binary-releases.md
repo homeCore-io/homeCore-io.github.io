@@ -13,10 +13,10 @@ static binary: download a tarball, extract it, and run it.
 :::note Most people should use Docker
 The tarballs hold core only. The web app, which is where you install
 plugins, add people and set up the house, is not in them. The
-[Docker stack](./docker) runs core and the web app together and is the
+[Docker stack](./docker.md) runs core and the web app together and is the
 recommended install. Use a tarball when you want core outside a container,
 and run the web app beside it (see
-[Web UI overview](../web-ui/overview#getting-it)).
+[Web UI overview](../web-ui/overview.md#getting-it)).
 :::
 
 There are two kinds of release archive. Both extract to the same top-level
@@ -24,7 +24,7 @@ There are two kinds of release archive. Both extract to the same top-level
 
 | Kind | Filename | Contents |
 |---|---|---|
-| Core | `homecore-core-vX.Y.Z-linux-x86_64.tar.gz` | `homecore` binary, config template, ecosystem profiles, service templates |
+| Core | `homecore-core-vX.Y.Z-linux-x86_64.tar.gz` | `homecore` and `hc-cli` binaries, config template, ecosystem profiles, service templates |
 | Plugin | `<plugin>-vX.Y.Z-linux-x86_64.tar.gz` | One plugin under `homecore/plugins/<name>/` |
 
 Every archive has a matching `.sha256` file. The binaries are statically
@@ -36,8 +36,9 @@ That is the signed registry artifact core installs when you add a plugin
 from the web app's Catalog. You can also install it by hand (see
 [Adding plugins](#adding-plugins)).
 
-Python plugins, such as the Assistant, have no tarball here. They install
-from the Catalog into a [plugin runtime](../plugins/runtimes).
+Plugins written in Python or for Node.js, such as the Assistant and Matter,
+have no tarball here. They install
+from the Catalog into a [plugin runtime](../plugins/runtimes.md).
 
 ## Where to download
 
@@ -47,8 +48,9 @@ The tag says which component a release is for:
 
 | Tag | Component |
 |---|---|
-| `v0.1.114` | Core |
+| `v0.1.130` | Core |
 | `hc-hue-v0.2.9`, `hc-yolink-v0.1.22`, … | That plugin |
+| `hc-cli-v0.1.5` | [hc-cli](../tools/hc-cli.md) on its own, for machines that run no core |
 
 Plugins and core are versioned separately, so their numbers don't line up.
 Plugin releases land in the same list, so the release GitHub marks as
@@ -74,8 +76,8 @@ gh run download -R homeCore-io/homeCore <run-id> -n linux-x86_64
 ## Checking the download
 
 ```bash
-sha256sum -c homecore-core-v0.1.114-linux-x86_64.tar.gz.sha256
-# homecore-core-v0.1.114-linux-x86_64.tar.gz: OK
+sha256sum -c homecore-core-v0.1.130-linux-x86_64.tar.gz.sha256
+# homecore-core-v0.1.130-linux-x86_64.tar.gz: OK
 ```
 
 If the check fails, don't extract the archive.
@@ -90,7 +92,8 @@ the parent directory yourself. There is no install step after extracting.
 ```
 homecore/
 ├── bin/
-│   └── homecore                     # static musl binary
+│   ├── homecore                     # static musl binary
+│   └── hc-cli                       # command-line tool
 ├── config/
 │   ├── homecore.toml.example        # copy to homecore.toml and edit
 │   └── profiles/                    # ecosystem profiles (Tasmota, Shelly, …)
@@ -128,12 +131,12 @@ mkdir -p ~/homecore-install
 cd ~/homecore-install
 
 # Download the core archive for x86_64.
-curl -fsSLO https://github.com/homeCore-io/homeCore/releases/download/v0.1.114/homecore-core-v0.1.114-linux-x86_64.tar.gz
-curl -fsSLO https://github.com/homeCore-io/homeCore/releases/download/v0.1.114/homecore-core-v0.1.114-linux-x86_64.tar.gz.sha256
-sha256sum -c homecore-core-v0.1.114-linux-x86_64.tar.gz.sha256
+curl -fsSLO https://github.com/homeCore-io/homeCore/releases/download/v0.1.130/homecore-core-v0.1.130-linux-x86_64.tar.gz
+curl -fsSLO https://github.com/homeCore-io/homeCore/releases/download/v0.1.130/homecore-core-v0.1.130-linux-x86_64.tar.gz.sha256
+sha256sum -c homecore-core-v0.1.130-linux-x86_64.tar.gz.sha256
 
 # Extract. Produces ./homecore/
-tar -xzf homecore-core-v0.1.114-linux-x86_64.tar.gz
+tar -xzf homecore-core-v0.1.130-linux-x86_64.tar.gz
 
 # Copy the example config and start core.
 cd homecore
@@ -173,7 +176,7 @@ and run from a path you control. Order doesn't matter; each one lands under
 
 ```bash
 # Core only
-tar -xzf homecore-core-v0.1.114-linux-x86_64.tar.gz
+tar -xzf homecore-core-v0.1.130-linux-x86_64.tar.gz
 
 # Add a couple of plugins later
 tar -xzf hc-hue-v0.2.9-linux-x86_64.tar.gz
@@ -194,7 +197,7 @@ enabled = true
 The example config declares no plugins. A registry or `.tar.zst` install
 records itself in `config/plugins/managed.toml`, and core never rewrites
 your `homecore.toml`. You write a `[[plugins]]` block only for a plugin you
-unpacked or built yourself. See [Configuration](./configuration#plugins) for
+unpacked or built yourself. See [Configuration](./configuration.md#plugins) for
 the details.
 
 ## systemd registration
@@ -216,7 +219,7 @@ sudo journalctl -u homecore.service -f   # follow the logs
 The unit restarts core when it exits with an error (`Restart=on-failure`).
 A restart from the web app or the API (`POST /api/v1/system/restart`)
 exits with code 75, so systemd starts it again. See
-[systemd deployment](../administration/systemd-deployment) for a fuller
+[systemd deployment](../administration/systemd-deployment.md) for a fuller
 walkthrough.
 
 ## Architectures
@@ -232,5 +235,5 @@ either; build from source there.
 
 ## Building from source
 
-To build homeCore yourself, see [Installation](./installation). That page
+To build homeCore yourself, see [Installation](./installation.md). That page
 is also where plugin developers set up a working environment.

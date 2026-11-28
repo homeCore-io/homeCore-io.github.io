@@ -218,14 +218,14 @@ region**. The `warnings_off_<id>` notice says which one is missing.
 
 When homeCore stops the plugin, it marks its devices offline before it exits.
 
-## Known limits
-
-- Warnings cover the US and Puerto Rico (National Weather Service) and the
-  countries MeteoAlarm covers. Other places get weather but no warnings.
-- Open-Meteo's free service is for non-commercial use.
-
 ## Data
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/), under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Warnings come from
 the US National Weather Service and [MeteoAlarm](https://meteoalarm.org/).
+
+## Known limits
+
+- Warnings cover the US and Puerto Rico (National Weather Service) and the
+  countries MeteoAlarm covers. Other places get weather but no warnings.
+- Open-Meteo's free service is for non-commercial use.

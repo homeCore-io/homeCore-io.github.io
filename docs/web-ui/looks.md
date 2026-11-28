@@ -44,7 +44,7 @@ from the menu under their picture. See the
 
 **Settings › Look** sets the house's look, which everyone sees unless they
 pick their own on **Me** (or Look in Console's picture menu). Each display
-has a Look setting of its own in Settings › Displays.
+has a Look setting of its own in **Settings › Displays**.
 
 Classic and Lit each keep their own arrangement of Home and the rooms, so
 moving a card in Lit doesn't move it in Classic.
@@ -88,7 +88,7 @@ one the look filled.
 
 ## Making your own
 
-Open the look editor from Settings › Look (for the house) or Me (for
+Open the look editor from **Settings › Look** (for the house) or Me (for
 yourself). **Make** copies the chosen look under a new name, and **Change**
 opens a look of your own in the editor. Its tabs:
 

@@ -144,6 +144,19 @@ For example:
 { "action": "nightlight", "nightlight_on": true, "nightlight_duration_min": 30, "nightlight_mode": "fade" }
 ```
 
+### In rules, scenes and rotations
+
+`apply_preset`, `start_playlist`, `set_effect` and `set_palette` take their
+choices from the controller's own `presets`, `playlists`, `effects` and
+`palettes` lists. So a rule step or a scene step on a WLED offers names to
+pick from, not numbers.
+
+The same lists let a [rotation](../rules/rotations.md) play from a
+controller. Its choices can be presets, playlists, effects and palettes,
+with presets and playlists listed first. An effect or palette goes to segment
+0. A preset or playlist deleted on the controller is skipped until it is back.
+Rotations need homeCore v0.1.130 and app v0.1.93.
+
 ## Actions
 
 These plugin actions appear on the plugin's page and to the Assistant and
@@ -223,7 +236,25 @@ all of them), and control nightlight, power, sync and live data, on one
 controller or several. Presets, playlists, effects and palettes show by name,
 so a rule reads like "apply Halloween 1 on Eaves lights, fading over 2 s".
 
-### Firmware
+## Troubleshooting
+
+When a controller's WebSocket closes, the plugin checks whether the
+controller still answers. If it doesn't, the device shows offline. The plugin
+reads it on the poll interval until the WebSocket connects again, and the
+device's `connection` shows `poll` meanwhile.
+
+If **Look for controllers** finds nothing, homeCore and the controllers are
+probably on different subnets, or homeCore runs in a container on a bridge
+network. Add each controller by address, or list an address on the far side
+under Cross-subnet hosts.
+
+If a device has lost its controls in homeCore, run **Republish devices**.
+After a firmware update changes the effect list, run **Refresh effects +
+palettes**.
+
+The plugin's log is on the **Log** tab of its page.
+
+## Firmware
 
 Each controller reports which build it runs and which project publishes that
 build. The plugin checks that project's GitHub releases for the build's own
@@ -242,21 +273,6 @@ the plugin's page, adds an ordinary automation you can open and change. At
 03:00 it installs each waiting update in turn and stops at the first one that
 doesn't take.
 
-## Troubleshooting
+## Known limits
 
-When a controller's WebSocket closes, the plugin checks whether the
-controller still answers. If it doesn't, the device shows offline. The plugin
-reads it on the poll interval until the WebSocket connects again, and the
-device's `connection` shows `poll` meanwhile.
-
-If **Look for controllers** finds nothing, homeCore and the controllers are
-probably on different subnets, or homeCore runs in a container on a bridge
-network. Add
-each controller by address, or list an address on the far side under
-Cross-subnet hosts.
-
-If a device has lost its controls in homeCore, run **Republish devices**.
-After a firmware update changes the effect list, run **Refresh effects +
-palettes**.
-
-The plugin's log is on the **Log** tab of its page.
+- Presets and playlists share the controller's 250 preset slots.

@@ -77,6 +77,8 @@ hc-cli device set "Porch light" on=true brightness_pct=80
 hc-cli device set "Porch light" --json '{"on": true, "transition_ms": 2000}'
 ```
 
+`device list` takes `--type`, `--room` (a room's name or slug) and `--plugin` (such as `plugin.hue`).
+
 Name a device by its id or its name; names match without regard to case. When two devices share a name, `hc-cli` lists their ids and does nothing. Use an id in scripts.
 
 `set` takes `on`, `off` or `key=value` pairs. A value is read as JSON when it can be (`true`, `80`, `[0.3, 0.4]`) and as text otherwise.
@@ -106,6 +108,8 @@ hc-cli mode list
 hc-cli mode get "Night Mode"                 # on or off
 hc-cli mode set mode_away on
 ```
+
+`rule list` takes `--enabled`, `--disabled` and `--tag <tag>`. `hc-cli automation` is another name for `hc-cli rule`.
 
 `rule run` checks the rule's conditions first, like a real trigger would. `--skip-checks` runs its actions even when they don't hold.
 

@@ -12,18 +12,19 @@ HTTP server built in. A basic install needs no other services.
 
 There are three ways to install it. Most people should use the first:
 
-1. [Docker](./docker): download one compose file and run it. It starts
+1. [Docker](./docker.md): download one compose file and run it. It starts
    core (`hc-core`) and the web app (`hc-web-svelte`) together. The web app
    is where you install plugins, add people and set up the house.
-2. A [binary release](./binary-releases) is a pre-built static tarball of
+2. A [binary release](./binary-releases.md) is a pre-built static tarball of
    core that you extract and run. It has no web app; run that separately,
    for example from its container image (see
-   [Web UI overview](../web-ui/overview#getting-it)).
+   [Web UI overview](../web-ui/overview.md#getting-it)).
 3. Building from source is for plugin authors and core developers. The
    rest of this page covers it.
 
-Plugins written in Python, such as the [Assistant](../plugins/assistant),
-also need a [plugin runtime](../plugins/runtimes), a separate container you
+Plugins written in Python, such as the [Assistant](../plugins/assistant.md),
+or for Node.js, such as [Matter](../plugins/matter.md),
+also need a [plugin runtime](../plugins/runtimes.md), a separate container you
 can add to any of these.
 
 ## Build from source
@@ -36,7 +37,7 @@ quicker.
 
 | Requirement | Version | Notes |
 |---|---|---|
-| Rust toolchain | stable | [rustup.rs](https://rustup.rs). CI and the release images build with Rust 1.99. |
+| Rust toolchain | stable | [rustup.rs](https://rustup.rs). CI and the release images build with Rust 1.100. |
 | C compiler | any | Some dependencies compile bundled C code (SQLite, zstd, aws-lc). |
 | pkg-config | any | Usually already installed |
 | Git | any | For cloning the repo |
@@ -93,7 +94,8 @@ run `cargo build -p homecore`.
 For a full dev setup with core, plugins and the web app side by side, clone
 the workspace with `hc-scripts/workspace-clone.sh` and run
 `hc-scripts/run-dev.sh`. In that layout the homeCore repository is checked
-out as `core/`. See [Core Development › Workspace](../development/workspace).
+out as `core/`. `run-dev.sh` is not a sandbox: it runs the plugins in
+`config/homecore.dev.toml` against your real hubs and cloud accounts. See [Core Development › Workspace](../development/workspace.md).
 
 ## Installation layout
 
@@ -103,7 +105,7 @@ current working directory; `--home` or `HOMECORE_HOME` changes it
 logs and rules all live there, with nothing hidden elsewhere on the system.
 
 Core serves the API and no web UI. The web app (`hc-web-svelte`) runs
-separately and passes `/api/v1` through to core; see [Docker](./docker).
+separately and passes `/api/v1` through to core; see [Docker](./docker.md).
 
 This is the layout the binary-release tarball extracts to, plus what core
 creates on first start:
@@ -155,7 +157,7 @@ refuses to start that way. The example binds the broker to `127.0.0.1`.
 
 For a system-wide install at `/opt/homecore` under systemd, the binary
 release includes a unit template; see
-[Binary Releases › systemd registration](./binary-releases#systemd-registration).
+[Binary Releases › systemd registration](./binary-releases.md#systemd-registration).
 A source build can use the same unit from
 `scripts/service-templates/homecore.service`, or run
 `scripts/install-service.sh`, which fills in the template for you.
@@ -185,7 +187,7 @@ Check that the API is up:
 
 ```bash
 curl http://localhost:8080/api/v1/health
-# {"status":"ok","version":"0.1.114"}
+# {"status":"ok","version":"0.1.130"}
 ```
 
 ## Override paths with environment variables
@@ -209,8 +211,8 @@ current directory. For the config file, `--config` wins, then
 
 ## Next steps
 
-- [Quick Start](./quickstart): first login, a test device and a first rule
+- [Quick Start](./quickstart.md): first login, a test device and a first rule
   through the API.
-- [Configuration](./configuration): the full `homecore.toml` reference.
-- [Plugins](../plugins/overview): pick which kinds of devices homeCore
+- [Configuration](./configuration.md): the full `homecore.toml` reference.
+- [Plugins](../plugins/overview.md): pick which kinds of devices homeCore
   should talk to.

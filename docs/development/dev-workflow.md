@@ -7,19 +7,24 @@ sidebar_position: 2
 
 # Dev Workflow
 
+This page covers the day-to-day loop of working on homeCore: the
+toolchain, running core safely, the checks to run before a pull request,
+tests, and cutting a release.
+
 ## Toolchain
 
-Use the Rust version CI and the release builds use. CI pins 1.99 (the
+Use the Rust version CI and the release builds use. CI pins 1.100 (the
 `rust_version` default in hc-scripts' `rust-ci.yml` and
-`rust-release.yml`), and the Dockerfiles build from `rust:1.99-alpine`. A
+`rust-release.yml`), and the Dockerfiles build from `rust:1.100-alpine`. A
 newer local toolchain has a different clippy lint set, so code that passes
-locally can fail CI. You also need Node.js 24 for plugin screens and the
-web app, Python 3.12 for Python plugins and hc-mcp, and `just`, `gh` and
-`jq` for the recipes and release steps.
+locally can fail CI. You also need Node.js 26 for plugin screens and the
+web app (`node-ci.yml` pins 26), Python 3.15 for Python plugins and hc-mcp
+(the version `python-release.yml` builds for), and `just`, `gh` and `jq`
+for the recipes and release steps.
 
 `hc-scripts/devenv/` has a [devenv](https://devenv.sh) shell that provides
-all of this: Rust 1.99.1, Python 3.12 with uv, Node 24, `just`, `gh` and
-the build libraries. The workspace root is not a repository, so the
+all of this: Rust 1.100.0, Python 3.15 with uv, Node 26, `just`, `gh`,
+`jq` and the build libraries. The workspace root is not a repository, so the
 files are kept in hc-scripts and copied to the root once:
 
 ```bash
@@ -353,10 +358,11 @@ recipes (`just hc-web-dev`, `just clean-flutter`) are gone.
 
 ## Python plugins and hc-mcp
 
-Python plugins run in a [plugin runtime](../plugins/runtimes), never as
-children of core. To try one against a sandbox, run the runtime image
-(`ghcr.io/homecore-io/hc-runtime-python`, tagged with core's version) or
-the `hc-runtime-host` binary built from `core/runtime-host/`. Add the
+Python and Node.js plugins run in a [plugin runtime](../plugins/runtimes),
+never as children of core. To try one against a sandbox, run the runtime
+image (`ghcr.io/homecore-io/hc-runtime-python` or `hc-runtime-node`, tagged
+with core's version) or the `hc-runtime-host` binary built from
+`core/runtime-host/`. Add the
 runtime in the sandbox's web app and paste the key it shows into the
 runtime's page on port 8790. [Architecture](./architecture.md#plugin-runtimes)
 explains how core places a plugin on a runtime.
@@ -459,32 +465,11 @@ persist_to_db(&new_rule).await?;  // deadlock: write lock still held
 persist_to_db(&new_rule).await?;
 ```
 
-## Adding a new REST endpoint
+## Extending core
 
-The short version (the full checklist is in
-[Adding Features](./adding-features.md#adding-a-new-rest-endpoint)):
-
-1. Write the handler in `crates/hc-api/src/handlers.rs`, or in a file of
-   its own for a new resource type.
-2. Register the route in `router()` in `crates/hc-api/src/lib.rs`, in
-   `public` if it needs no auth and `protected` otherwise.
-3. Guard it with a scope extractor from `crates/hc-api/src/auth_middleware.rs`.
-4. Document it in `core/docs/openapi.yaml`.
-   `homecore/tests/openapi_covers_router_test.rs` fails if the spec and
-   the router disagree.
-5. Run `cargo test -p homecore --test openapi_covers_router_test`.
-
-## Adding a new action type
-
-1. Add the variant to the `Action` enum in `crates/hc-types/src/rule.rs`.
-2. Add its match arm to `run_single_action()` in
-   `crates/hc-core/src/executor.rs`.
-3. Write unit tests in `executor.rs`; the `RepeatUntil` and `Delay` tests
-   are good templates.
-4. Regenerate the rule vocabulary snapshot:
-   `UPDATE_VOCABULARY=1 cargo test -p hc-types --features schema`.
-5. Add it to the action reference in `docs/devNotes.md` and to this
-   site's [Actions](../rules/actions.md) page.
+Step-by-step checklists for a new REST endpoint, action, trigger,
+condition, notification channel, config setting or device type are in
+[Adding Features](./adding-features.md).
 
 ## Integration test
 
@@ -533,7 +518,8 @@ Day-to-day pushes to `develop` need no ceremony. Cutting a release does:
   for a plugin): it builds and archives without creating a Release.
 - The tag names the component. `v<version>` releases the server
   (tarball, checksum, the `ghcr.io` `hc-core` image, and the
-  `hc-runtime-python` runtime image).
+  `hc-runtime-python` and `hc-runtime-node` runtime images).
+  `hc-cli-v<version>` releases the command-line tool on its own.
   `hc-<name>-v<version>` releases one plugin as a signed registry
   artifact. A core release that changes plugins tags them on the same
   commit.

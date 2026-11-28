@@ -32,7 +32,25 @@ websocat "ws://localhost:8080/api/v1/events/stream?token=$TOKEN&type=device_stat
 
 Browsers can't set headers on a WebSocket upgrade, so the credential goes in `?token=`. It can be a JWT or an API key. homeCore checks it before accepting the upgrade, and a missing or invalid token gets HTTP 401. A connection from an address on `[auth].whitelist` may leave the token out. When a token is given, homeCore judges the connection by the token, even from a whitelisted address, the same as for REST.
 
-The stream only goes one way. The server sends a ping every 30 seconds and closes a connection that hasn't answered the previous one. Admins can list open connections with `GET /api/v1/ws/connections`.
+The stream only goes one way. The server sends a ping every 30 seconds and closes a connection that hasn't answered the previous one. At each ping it also checks the credential again. If the token has expired, the session has ended or the key was revoked, it closes the stream with code 1008 and the reason `token_expired` or `token_revoked`, and the client should reconnect with a current one. Admins can list open connections with `GET /api/v1/ws/connections`.
+
+## Who sees which events
+
+A caller gets only the events about things they may read through the REST API. Admins see everything. The same rule applies to the snapshot and to `GET /api/v1/events`.
+
+| Events | Needs |
+|---|---|
+| Device events, `timer_state_changed`, `mode_changed`, the alert events, `plugin_alerts` | `devices:read` |
+| `device_command_sent` | `devices:write` or `devices:command`. With `devices:read` only, codes, PINs and passwords in `command` are masked. |
+| `rule_fired`, `rule_changed`, `rule_removed`, `action_failed`, the rotation events | `automations:read` |
+| Scene events | `scenes:read` |
+| `room_changed`, `room_removed`, `room_lights_changed` | `areas:read` |
+| `plugin_registered`, `plugin_offline`, `plugin_status_changed` | `plugins:read` or `devices:read` |
+| `plugin_heartbeat` | `plugins:read` |
+| `plugin_capabilities` | `plugins:read`. With `devices:read`, only the plugin's ID and screens. |
+| `custom` from homeCore: `webhook`, `hub_variable_changed`, `system_started` | `automations:read` |
+| `custom` `mode_changed` and `device_deleted` | `devices:read` |
+| `custom` from a `FireEvent` or `PingHost` step, or any other name | admin only |
 
 ## Query parameters
 
@@ -87,7 +105,7 @@ Every event is a JSON object with its `type` and a `timestamp` (RFC 3339, UTC), 
 | `device_removed` | A device was removed | `device_id` |
 | `device_metadata_changed` | Something other than its readings changed: name, room, type, `ui_hint`, `security`, icon, button names, hardware details | `device` (the whole record) |
 | `device_schema_changed` | A device's schema changed | `device_id`, `attributes`, `actions` |
-| `device_command_sent` | A rule sent a command to a device | `device_id`, `command`, `source`, `source_id`, `correlation_id` |
+| `device_command_sent` | A rule or a rotation sent a command to a device | `device_id`, `command`, `source`, `source_id`, `correlation_id` |
 | `device_battery_low` | A battery dropped to or below the threshold (with hysteresis) | `device_id`, `device_name`, `battery_pct`, `threshold_pct` |
 | `device_battery_recovered` | A low battery climbed back above the recovery band | `device_id`, `device_name`, `battery_pct` |
 | `room_changed` | A room was created, renamed or gained an alias | `room` |
@@ -96,6 +114,9 @@ Every event is a JSON object with its `type` and a `timestamp` (RFC 3339, UTC), 
 | `scene_activated` | A native scene was activated | `scene_id`, `scene_name` |
 | `scene_changed` | A native scene was created or edited | `scene` |
 | `scene_removed` | A native scene was deleted | `scene_id` |
+| `rotation_changed` | A [rotation](../rules/rotations.md) was created or edited | `rotation` |
+| `rotation_removed` | A rotation was deleted | `rotation_id` |
+| `rotation_advanced` | A rotation moved on, or found a choice its device no longer lists | `rotation_id`, `current`, `current_name`, `missing` |
 | `rule_fired` | A rule's conditions passed and its actions ran | `rule_id`, `rule_name`, `trigger_type`, `action_count` |
 | `rule_changed` | A rule was created or changed through the API | `rule` |
 | `rule_removed` | A rule was deleted through the API | `rule_id` |
@@ -276,7 +297,7 @@ A custom event has `type` `custom`, with its own name in `event_type` and its da
 | `system_started` | The rule engine finished starting | `{}` |
 | `hub_variable_changed` | A rule set a hub variable | `{"name", "value", "prev_value"}` |
 | `webhook` | A webhook was received | `{"path", "body", "query"}` |
-| your own name | A `FireEvent` action ran | the action's payload |
+| your own name | A `FireEvent` action ran (admins only) | the action's payload |
 
 ```json
 {

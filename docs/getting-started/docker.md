@@ -9,7 +9,7 @@ sidebar_position: 5
 
 The Docker stack is the recommended way to run homeCore. It runs core and
 the web app together, and the web app is where you install plugins, add
-people and set up the house. The [binary release](./binary-releases) tarball
+people and set up the house. The [binary release](./binary-releases.md) tarball
 holds core alone, with no web app.
 
 The stack is core and the web app, side by side:
@@ -25,7 +25,8 @@ browser ─▶ host:3001 ─▶ hc-web-svelte:3000 ─┬─ /            the we
 |---|---|
 | `ghcr.io/homecore-io/hc-core` | The REST/WebSocket API and the embedded MQTT broker. |
 | `ghcr.io/homecore-io/hc-web-svelte` | The web app. Its Node server serves the app, passes `/api/v1/*` and the event stream through to core on the same origin, keeps sign-ins in httpOnly cookies, and stores the app's own data (pages, displays, looks, pictures, extensions) in `/data`. |
-| `ghcr.io/homecore-io/hc-runtime-python` | Optional. A [plugin runtime](../plugins/runtimes) for plugins written in Python, such as the [Assistant](../plugins/assistant). Run it beside the stack or on another machine. |
+| `ghcr.io/homecore-io/hc-runtime-python` | Optional. A [plugin runtime](../plugins/runtimes.md) for plugins written in Python, such as the [Assistant](../plugins/assistant.md). Run it beside the stack or on another machine. |
+| `ghcr.io/homecore-io/hc-runtime-node` | Optional. The same for plugins written for Node.js, such as [Matter](../plugins/matter.md). It uses host networking. |
 
 Plugins are not containers. Install them from the web app
 (**Settings › Plugins › Catalog**). Core downloads a signed artifact from the
@@ -115,9 +116,9 @@ volumes:
 
 The repository's file also has a commented-out `HC_GO2RTC_URL` for the app.
 Set it to your go2rtc address to get live video from cameras
-([Reolink](../plugins/reolink)). Without it, cameras show snapshots. The
+([Reolink](../plugins/reolink.md)). Without it, cameras show snapshots. The
 app's other settings are listed in the
-[Web UI overview](../web-ui/overview#ui-server-settings).
+[Web UI overview](../web-ui/overview.md#ui-server-settings).
 
 The network is declared on purpose. A stack manager such as Portainer or
 Dockhand deploys the file as it is, and on Docker's default `bridge` network
@@ -133,15 +134,16 @@ on port 3001.
 
 ## Which compose file
 
-The docker repository has three variants of the stack, plus a file for a
-plugin runtime:
+The docker repository has three variants of the stack, plus a file for each
+kind of plugin runtime:
 
 | File | Networking | Use it when |
 |---|---|---|
 | `compose.yml` | bridge | Start here. |
 | `compose.host.yml` | host | You have Hue, Sonos, WLED, Roku or Ecowitt, or discovery found nothing. |
 | `compose-dev.yml` | bridge | You want the `:dev` images. Its services, data directory (`homecore-data-dev`) and volume carry a `-dev` suffix. Change its ports to run it beside a stable stack. |
-| `compose.runtime-python.yml` | bridge | You want Python plugins, such as the Assistant. It runs a [plugin runtime](../plugins/runtimes) with its own page on port 8790, beside the stack or on another machine. |
+| `compose.runtime-python.yml` | bridge | You want Python plugins, such as the Assistant. It runs a [plugin runtime](../plugins/runtimes.md) with its own page on port 8790, beside the stack or on another machine. |
+| `compose.runtime-node.yml` | host | You want Node.js plugins, such as Matter. Linux only. Its page is also on port 8790, so set `HC_RUNTIME_PAGE_PORT` if a Python runtime runs on the same host. |
 
 What decides it is discovery. Hue, Sonos, WLED and Roku find devices over
 mDNS and SSDP, which are multicast, and a Docker bridge network does not
@@ -215,7 +217,7 @@ homecore-data/
 │   ├── homecore.toml        # main config
 │   ├── modes.toml           # modes
 │   ├── plugins/             # per-plugin configs, seeded on install
-│   └── profiles/            # ecosystem profiles
+│   └── profiles/            # ecosystem profiles and MQTT device logins
 ├── data/
 │   ├── state.redb           # device registry
 │   ├── history.db           # time-series
@@ -228,13 +230,15 @@ homecore-data/
 
 The app keeps its own data in the `app-data` named volume, mounted at
 `/data`. homeCore's backup does not include it. Save it from the app:
-**Settings › Data & backups**, then "save them too" under Back up.
+**Settings › Data & backups**, then **save them too** under Back up.
+homeCore's backup also leaves out `config/profiles/`, so copy that folder
+yourself if you use [devices that speak MQTT](../devices/mqtt-devices.md).
 
 There is no config bind-mount. On first boot the image copies its default
 config to `config/homecore.toml` inside `homecore-data`. That default works
 as shipped: core serves no UI, declares no plugins, and points at the signed
-registry. To change settings, edit the file (or use Settings › Configuration
-in the app) and run `docker compose restart homecore`. After first boot the
+registry. To change settings, edit the file (or use **Settings ›
+Configuration** in the app) and run `docker compose restart homecore`. After first boot the
 file is yours, and the image never overwrites it.
 
 An earlier compose file mounted `homecore.toml` from the clone. Deployed
@@ -259,13 +263,14 @@ first-boot config binds the broker to loopback inside the container. Plugins
 that core runs are child processes in the same container and need nothing
 more.
 
-Two things need the broker on the network: [plugin runtimes](../plugins/runtimes)
-and LAN devices such as Tasmota, Shelly or ESPHome that publish to it
-directly. For a runtime, open **Plugin runtimes** (a button on
+Two things need the broker on the network: [plugin runtimes](../plugins/runtimes.md)
+and devices such as Tasmota, Shelly or Zigbee2MQTT that publish to it
+directly. Either way, open **Plugin runtimes** (a button on
 **Settings › Plugins**) and choose **Open the broker to the network**. That
 sets `[broker] host = "0.0.0.0"`, adds the logins homeCore needs and
-restarts core. For LAN devices, set `host = "0.0.0.0"` yourself and add
-`[[broker.clients]]` logins for them.
+restarts core. **Settings › Devices over MQTT** links to the same button
+(**Open it**), and gives each device its own login. See
+[Devices that speak MQTT](../devices/mqtt-devices.md).
 
 Core refuses to start if the broker binds a non-loopback address with no
 clients configured, so it never runs an open broker by accident. If you
@@ -277,21 +282,26 @@ it creates the config, and ignores it once the config exists.
 
 ## A plugin runtime
 
-To run Python plugins, add a runtime:
+Plugins written in Python or for Node.js run in a runtime, one container
+per language. For Python:
 
 ```sh
 mkdir runtime-python-data
 docker compose -f compose.runtime-python.yml up -d
 ```
 
-1. In the app, open **Settings › Plugins › Plugin runtimes** and choose
-   **Add runtime**. It shows a connection key once. If it says runtimes
-   can't reach the broker, choose **Open the broker to the network** there.
+For Node.js, use `runtime-node-data` and `compose.runtime-node.yml` in the
+same way. Matter, a Node.js plugin, also needs a host with IPv6.
+
+1. In the app, open **Settings › Plugins › Plugin runtimes**, choose
+   **Add runtime** and pick the language. It shows a connection key once.
+   If it says runtimes can't reach the broker, choose
+   **Open the broker to the network** there.
 2. Open `http://<runtime-host>:8790`, paste the key and choose **Connect**.
    Or set `HC_RUNTIME_KEY` in the compose file before starting it.
 
-Then install Python plugins from the Catalog as usual, and homeCore places
-them on the runtime. See [Plugin Runtimes](../plugins/runtimes) for its
+Then install plugins from the Catalog as usual, and homeCore places them on
+the runtime. See [Plugin Runtimes](../plugins/runtimes.md) for its
 settings.
 
 ## Image tags
@@ -299,7 +309,7 @@ settings.
 | Tag | Meaning |
 |---|---|
 | `:latest` | Most recent tagged release. What `compose.yml` tracks. |
-| `:0.1.114` | A specific release, which never changes. Image tags drop the `v`. |
+| `:0.1.130` | A specific release, which never changes. Image tags drop the `v`. |
 | `:dev` | The latest build from a hand run of the release workflow on `develop`. Changes. |
 | `:dev-<sha7>` | A specific develop build, which never changes. |
 
@@ -313,8 +323,9 @@ tag the pull costs almost nothing.
 To pin the stack, set both image versions. Don't expect the numbers to
 match: core and the app are released on their own schedules, so `hc-core`
 and `hc-web-svelte` versions are often far apart. The
-[release notes](../release-notes) say which core version each app release
-needs. The runtime image `hc-runtime-python` is tagged with core's version.
+[release notes](../release-notes.md) say which core version each app release
+needs. The runtime images, `hc-runtime-python` and `hc-runtime-node`, are tagged
+with core's version.
 
 ## External Mosquitto (optional, for per-topic access control)
 
@@ -349,7 +360,7 @@ tar -czf homecore-backup-$(date +%Y%m%d).tar.gz homecore-data
 docker compose start
 ```
 
-For a backup that leaves out runtime state, use Settings › Data & backups,
+For a backup that leaves out runtime state, use **Settings › Data & backups**,
 or the API. The API works through the app's proxy or against core directly:
 
 ```bash
@@ -359,7 +370,7 @@ curl -s -X POST http://localhost:3001/api/v1/system/backup \
 ```
 
 Core also makes one by itself, daily by default, in `homecore-data/backups/`.
-See [Administration › Backup & Restore](../administration/backup-restore)
+See [Administration › Backup & Restore](../administration/backup-restore.md)
 for the full workflow. Remember the app's data is separate (see
 [Persistence](#persistence)).
 
@@ -370,12 +381,12 @@ docker compose pull          # newest image at the configured tag
 docker compose up -d         # recreates containers; the bind-mount is kept
 ```
 
-Installed plugins are updated separately, from Settings › Plugins (Update,
+Installed plugins are updated separately, from **Settings › Plugins** (Update,
 or **Update all** when several are waiting). They live in the data
 directory, not the image, so pulling a new core doesn't change them.
-Settings › System says when a newer core or app is out.
+**Settings › System** says when a newer core or app is out.
 
-Before upgrading, read the [release notes](../release-notes) for any
+Before upgrading, read the [release notes](../release-notes.md) for any
 upgrade steps.
 
 ## Health checks
@@ -388,7 +399,7 @@ docker compose ps            # both services running, homecore healthy
 
 curl http://localhost:3001/api/v1/health     # through the app's proxy
 curl http://localhost:8080/api/v1/health     # core directly
-# {"status":"ok","version":"0.1.114"}
+# {"status":"ok","version":"0.1.130"}
 ```
 
 Check both. If core answers and the proxied call doesn't, the problem is

@@ -28,9 +28,9 @@ Example response:
 
 ```json
 {
-  "version": "0.1.114",
+  "version": "0.1.130",
   "uptime_seconds": 86400,
-  "started_at": "2026-11-16T08:00:00Z",
+  "started_at": "2026-11-27T08:00:00Z",
   "rules_total": 67,
   "rules_enabled": 61,
   "devices_total": 142,
@@ -39,7 +39,7 @@ Example response:
   "history_db_bytes": 52428800,
   "timezone": "America/New_York",
   "temperature_unit": "°F",
-  "last_backup_at": "2026-11-17T03:00:00Z"
+  "last_backup_at": "2026-11-28T03:00:00Z"
 }
 ```
 

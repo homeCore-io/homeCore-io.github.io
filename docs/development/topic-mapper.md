@@ -13,13 +13,19 @@ firmware) work with homeCore without a dedicated plugin. A profile file
 describes how to translate the device's native topics and payloads into
 homeCore's canonical ones, and back again for commands.
 
+This page is the reference for writing and debugging profiles. To set up
+Tasmota, Shelly or Zigbee2MQTT devices in the app, see
+[Devices That Speak MQTT](../devices/mqtt-devices.md).
+
 ---
 
 ## How it works
 
-When at least one profile is loaded, core subscribes to every topic
-(`#`). The state bridge offers each incoming message to the
-`EcosystemRouter` before its own handling:
+Core subscribes to every topic on the broker (`#`), so a profile turned on
+later can take in its devices, and the app can list topics no profile took
+in. `ProfileSet` (`crates/hc-core/src/profiles.rs`) holds the profiles
+folder. The state bridge asks it for the current router on every message
+and offers the message to the `EcosystemRouter` before its own handling:
 
 1. The router compares the topic with the `state_topics` patterns of
    every loaded profile, then the `availability_topics` patterns. The
@@ -49,12 +55,21 @@ device's native topic instead of being handled as a plugin command.
 
 ## Activating a profile
 
-Profiles are loaded from the profiles directory, `config/profiles/` by
-default (`[profiles] dir` in `homecore.toml`). Files in
-`config/profiles/examples/` are reference copies, and homeCore doesn't
-load them.
+Profiles live in the profiles folder, `config/profiles/` by default
+(`[profiles] dir` in `homecore.toml`). homeCore loads every `.toml` file
+there except `device-types.toml` (the device type catalog) and
+`logins.toml` (device logins), and every `.rhai` file
+([Rhai transforms](#rhai-transforms)). Several profiles can be on at once.
 
-To activate a profile, copy it out of `examples/`:
+The four reference profiles are built into homeCore, so they are there to
+turn on even in a Docker image. The usual way is the app: **Turn on** in
+**Settings › Devices over MQTT** copies the profile into the folder, with
+the type catalog and any transforms it uses. **Turn off** renames the file
+to `<file>.off`, changes and all, so it can be turned on again. The
+`/api/v1/mqtt` endpoints (admin) do the same for other clients.
+
+By hand, copy a file out of `config/profiles/examples/`, which homeCore
+never loads itself:
 
 ```bash
 cp config/profiles/examples/tasmota.toml config/profiles/tasmota.toml
@@ -63,11 +78,11 @@ cp config/profiles/examples/zigbee2mqtt.toml config/profiles/zigbee2mqtt.toml
 cp config/profiles/examples/custom-transforms.rhai config/profiles/
 ```
 
-At startup homeCore loads every `.toml` file in the directory except
-`device-types.toml`, which is the device type catalog and is loaded
-separately, and every `.rhai` file ([Rhai transforms](#rhai-transforms)). Several profiles can be active at once. A file that fails to
-parse is logged and skipped. Profiles are read once, so restart homeCore
-after changing one.
+A change made in the app applies at once, with no restart. After editing
+files by hand, choose **Read the folder again** on the page (or
+`POST /api/v1/mqtt/reload`), or restart homeCore. A file that doesn't load
+is logged ("Ecosystem profile doesn't load; leaving it out") and listed in
+the app with its error; the other profiles still load.
 
 ---
 
@@ -388,8 +403,8 @@ fn kitchen_power(payload) {
   function defined in two files is taken from the later file in name
   order, with a warning.
 - At startup homeCore warns about any `transform` that names no loaded
-  function. Scripts, like profiles, are read once, so restart homeCore
-  after changing one.
+  function. Scripts are read again whenever the profiles folder is, so a
+  change applies after **Read the folder again** or a restart.
 - A transform runs at most 100,000 operations and 16 nested calls, so a
   mistaken loop stops instead of holding up the router.
 
@@ -492,8 +507,10 @@ under `[ecosystem.devices]`; the profile's end has an example.
    command topic.
    Then [say what the devices are](#saying-what-a-device-is), so they get a
    schema and the app shows their controls.
-6. Test it on a sandbox homeCore, not the house: copy it into that
-   sandbox's `config/profiles/`, restart, and watch the log.
+6. Test it on a sandbox homeCore, not the house. Paste it into the
+   sandbox app's profile editor and use **Try it** on a message, or copy
+   it into the sandbox's `config/profiles/`, read the folder again, and
+   watch the log.
 
    ```bash
    RUST_LOG=info,hc_topic_map=debug,hc_core::state_bridge=debug cargo run -p homecore -- --home /tmp/hc-dev
@@ -507,8 +524,9 @@ under `[ecosystem.devices]`; the profile's end has an example.
    router's unit tests load every example profile, and
    `tests/shelly_profiles.rs` and `tests/tasmota_profile.rs` check real
    topics end to end), then commit the file to
-   `config/profiles/examples/`. Operators copy it into
-   `config/profiles/` to activate it.
+   `config/profiles/examples/`. To offer it in the app's list of
+   ecosystems, also add it to `PROFILES` in
+   `crates/hc-topic-map/src/shipped.rs`.
 
 ---
 
@@ -528,7 +546,7 @@ Common problems:
 | Symptom | Cause | Fix |
 |---|---|---|
 | Device never appears | The pattern doesn't match the topic (often a different number of segments) | Turn on `hc_core::state_bridge=debug` and look for "No ecosystem profile match" lines |
-| Profile not loaded | File is in `examples/`, or failed to parse | Check the startup log for "Loaded ecosystem profile" or "Failed to parse profile" |
+| Profile not loaded | File is in `examples/`, ends in `.off`, or doesn't parse | The app lists a file that doesn't load with its error; the log says "Ecosystem profile doesn't load". "Ecosystem profiles loaded" gives the count |
 | Attributes missing | `field_map` is present and the key isn't in it | Add the key to `field_map`, or remove `field_map` entirely for full passthrough |
 | `on` attribute is a string, not a bool | Missing `coerce` | Add `on = "onoff_to_bool"` to `[coerce]` |
 | Commands not reaching device | `source` pattern wrong or attribute name mismatch | Check that `source` matches the homeCore device ID exactly |

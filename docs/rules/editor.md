@@ -47,7 +47,9 @@ The editor offers these kinds by name. Everything else is under "Something else"
 |---|---|---|
 | When | A device changes, A time of day, Sunrise or sunset, A mode changes, homeCore starts, Every so often, A webhook is called, An alert | `DeviceStateChanged`, `TimeOfDay`, `SunEvent`, `ModeChanged`, `SystemStarted`, `Periodic`, `WebhookReceived`, the alert triggers |
 | Only if | A device is…, A mode is on or off, It's between two times, Any of these, An alert is (or isn't) active | `DeviceState`, `ModeIs`, `TimeWindow`, `Or`, `AlertActive` / `NoAlertActive` / `TriggerAlertActive` |
-| Do | Set a device, Run a scene, A room's lights, Wait, If / otherwise, Tell someone, At the same time, Turn a mode on or off, Act on alerts | `SetDeviceState`, `ActivateScenePerMode`, `RoomOn` / `RoomOff`, `Delay`, `Conditional`, `Notify`, `Parallel`, `SetMode`, the alert steps |
+| Do | Set a device, Run a scene, A room's lights, Play from a rotation, Wait, If / otherwise, Tell someone, At the same time, Turn a mode on or off, Act on alerts | `SetDeviceState`, `ActivateScenePerMode`, `RoomOn` / `RoomOff`, `PlayFromRotation` / `AdvanceRotation`, `Delay`, `Conditional`, `Notify`, `Parallel`, `SetMode`, the alert steps |
+
+The alert, room and rotation choices appear only when your homeCore supports them.
 
 An if/otherwise step reads **If**, **Then**, **Otherwise, if** and **Otherwise**. Its question can be checks or a Rhai script ("Asks (a script)").
 
