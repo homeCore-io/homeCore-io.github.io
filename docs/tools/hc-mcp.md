@@ -20,9 +20,9 @@ Both serve tools from one list (`hc_mcp/registry.py`), so a tool added there sho
 
 ## Tools
 
-The MCP server has 50 tools: 35 that only read, and 15 that change things. Each write tool belongs to a category that you switch on with `HC_MCP_ALLOW_WRITE`. The server also serves homeCore's skills as prompts and resources (see [Skills](#skills)).
+The MCP server has 53 tools: 36 that only read, and 17 that change things. Each write tool belongs to a category that you switch on with `HC_MCP_ALLOW_WRITE`. The server also serves homeCore's skills as prompts and resources (see [Skills](#skills)).
 
-### Read-only (always on, 35 tools)
+### Read-only (always on, 36 tools)
 
 | Tool | Endpoint | Purpose |
 |---|---|---|
@@ -32,7 +32,7 @@ The MCP server has 50 tools: 35 that only read, and 15 that change things. Each 
 | `plugin_status(plugin_id)` | `GET /plugins/:id` | One plugin in detail |
 | `plugin_capabilities(plugin_id)` | `GET /plugins/:id/capabilities` | Declared actions and device schemas |
 | `list_plugin_actions` | capabilities of every plugin | Every plugin's declared actions in one flat list |
-| `list_devices` | `GET /devices` | All registered devices and their state |
+| `list_devices(query, room, device_type)` | `GET /devices` | Registered devices and their state: all, or those matching words in a name, id, room or type, a room, or a device type |
 | `device_state(device_id)` | `GET /devices/:id` and `/schema` | One device's current state and schema |
 | `device_history(device_id, ...)` | `GET /devices/:id/history` | Time series, optionally for one attribute and time window |
 | `list_rules` | `GET /automations` | All automations |
@@ -59,6 +59,7 @@ The MCP server has 50 tools: 35 that only read, and 15 that change things. Each 
 | `list_backups` | `GET /system/backups` | The scheduled backups homeCore keeps (admin) |
 | `list_scenes` | `GET /scenes` | The house's scenes, by id and name |
 | `list_rooms` | `GET /areas` | The house's rooms, by id and name |
+| `list_rotations` | `GET /rotations` | The house's [rotations](../rules/rotations), with what plays now and next and any choice that's missing |
 | `list_skills` | none (shipped with hc-mcp) | The skills hc-mcp carries and their files |
 | `read_skill(name, file)` | none (shipped with hc-mcp) | One file of a skill; `file` defaults to `SKILL.md` |
 
@@ -73,6 +74,8 @@ The MCP server has 50 tools: 35 that only read, and 15 that change things. Each 
 | `run_scene(scene_id)` | `POST /scenes/:id/activate` | Run a scene |
 | `room_lights(room_id, on)` | `POST /areas/:id/on` or `/off` | A room's lights only, restored as they were |
 | `acknowledge_alert(alert_id)` | `POST /alerts/:id/acknowledge` | Mark an alert seen; it stays until it clears |
+| `play_rotation(rotation_id, device_id)` | `POST /rotations/:id/play` | Play a rotation's choice for now, on its device or another of the same kind |
+| `skip_rotation(rotation_id)` | `POST /rotations/:id/advance` | Move a rotation on without playing |
 
 ### Rule changes (category `rule_mutations`)
 
