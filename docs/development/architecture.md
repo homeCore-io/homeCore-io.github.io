@@ -7,6 +7,10 @@ sidebar_position: 3
 
 # Architecture
 
+This page describes how core works inside: its processes, event buses,
+rule engine, plugin supervision and runtimes. Read it before changing
+core itself.
+
 ## Overview
 
 homeCore is a set of Rust crates wired together in the `homecore` binary.
@@ -51,7 +55,7 @@ state_bridge  ──── reads redb, computes diff ──────► pub_b
 |---|---|---|
 | `homecore` | Broker, rule engine, state store, REST and WebSocket API, plugin supervisor | n/a |
 | Rust plugins | Child processes `homecore` starts from `[[plugins]]` or installs from the Catalog | MQTT, plus REST when the plugin asks for a key |
-| `hc-runtime-host` | A container the operator runs. It hosts Python plugins (and later other languages) | MQTT and REST, with the key an admin pasted into it |
+| `hc-runtime-host` | A container the operator runs. It hosts Python and Node.js plugins | MQTT and REST, with the key an admin pasted into it |
 | UI server (`hc-web-svelte`) | Node server that serves the web app and passes `/api/v1` and the event stream through to core | HTTP and WebSocket |
 | `hc-tui`, `hc-mcp`, scripts | API clients | HTTP and WebSocket |
 
@@ -492,6 +496,10 @@ The embedded broker checks two kinds of login at CONNECT:
   secret (hashed in the store), and the `[homecore] password` in the
   config file of each plugin core installed or placed on a runtime. A
   login works the moment core makes it and stops when core removes it.
+- Device logins for MQTT devices that connect on their own (Tasmota,
+  Shelly, Zigbee2MQTT), made in the app and kept hashed in `logins.toml`
+  in the profiles folder (`hc_api::mqtt_logins::DeviceLogins`). These are
+  also checked live.
 
 The broker starts before the state store opens, so until `BrokerLogins`
 is filled in only `[[broker.clients]]` can log in. Nothing else connects
@@ -591,10 +599,12 @@ capabilities, UI files and so on).
 
 ## Plugin runtimes
 
-A plugin runtime hosts plugins that aren't native binaries. Today that
-means Python. The runtime is a container (`ghcr.io/homecore-io/hc-runtime-python`,
-published with every core release) running `hc-runtime-host`, a binary
-from `core/runtime-host/`. The operator runs it; core never starts or
+A plugin runtime hosts plugins that aren't native binaries: today Python
+and Node.js. The runtime is a container (`ghcr.io/homecore-io/hc-runtime-python`
+or `hc-runtime-node`, both published with every core release) running
+`hc-runtime-host`, a binary from `core/runtime-host/`. Each image is the
+same host binary with its own base and adapter
+(`core/docker/Dockerfile.runtime-<kind>`). The operator runs it; core never starts or
 stops it.
 
 1. An admin adds the runtime in homeCore (`POST /plugin-runtimes`). Core
@@ -688,8 +698,8 @@ the devices, plus hub variables or trigger context where they apply. The
 engine caches compiled scripts (`get_or_compile_ast`), so a script is
 parsed once.
 
-The topic mapper has its own small Rhai engine for profile transforms.
-The server does not currently load any scripts into it; see
+The topic mapper has its own small Rhai engine for profile transforms. It
+loads every `.rhai` file in the profiles folder; see
 [Rhai transforms](./topic-mapper.md#rhai-transforms).
 
 ---
@@ -709,6 +719,8 @@ The server does not currently load any scripts into it; see
 | `crates/hc-core/src/glue/` | Glue devices: switches, counters, numbers, groups and the rest |
 | `crates/hc-core/src/mode_manager.rs` | Solar and boolean mode devices |
 | `crates/hc-core/src/rule_loader.rs` | RON rule file loading, UUID write-back, hot-reload watcher |
+| `crates/hc-core/src/rotations.rs` | Playing and advancing a rotation, shared by rule steps and the API |
+| `crates/hc-core/src/profiles.rs` | `ProfileSet`: the ecosystem profiles folder, reloaded while homeCore runs |
 | `crates/hc-mqtt-client/src/lib.rs` | rumqttc client, `internal_bus` publisher, `PublishHandle` |
 | `crates/hc-state/src/lib.rs` | redb device registry, SQLite history, `StateStore` (stores in `*_store.rs`) |
 | `crates/hc-api/src/lib.rs` | `AppState`, the axum `router()` |
@@ -729,5 +741,5 @@ The server does not currently load any scripts into it; see
 | `crates/hc-notify/src/lib.rs` | `NotificationService`, Pushover, email and Telegram delivery |
 | `crates/hc-broker/src/lib.rs` | rumqttd embedded broker startup, optional TLS, credentials, live logins |
 | `crates/hc-config/src/lib.rs` | The shape of `homecore.toml`, and its descriptor for the UI |
-| `crates/hc-cli/src/main.rs` | `hc-cli`: setup, users, API keys, broker config generation |
+| `crates/hc-cli/src/main.rs` | `hc-cli`: devices, scenes, rules, modes, logs and events, plus setup, users, API keys, audit and broker config generation |
 | `runtime-host/src/main.rs` | `hc-runtime-host`: the runtime page, check-in, reconcile, plugin supervision |

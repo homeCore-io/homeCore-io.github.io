@@ -242,23 +242,32 @@ cards.
 
 ## Troubleshooting
 
-- Every device and scene reads offline until the plugin has a session with
-  the bridge, and again whenever the session drops or the plugin stops.
-- The plugin sends a keepalive every 60 seconds. A bridge that doesn't answer
-  within 10 seconds, or that sends nothing at all for 150 seconds, is treated
-  as gone, so a bridge that drops off without closing the connection is
-  noticed in about 70 seconds. Connecting times out after 10 seconds.
-- Every command reports how it went. The device's `last_command_error` holds
-  the reason a command failed, in words, and clears once one works. A
-  `plugin_command_result` event goes out too (on MQTT,
-  `homecore/events/plugin_command_result`). If the bridge rejects a command,
-  the state the plugin published for it is put back.
-- While the bridge is offline, commands fail right away. They are never
-  queued, and a command that waited more than 30 seconds isn't sent.
-- A device that never shows up usually has no Kind set, or its integration ID
-  isn't on the bridge (`not_on_bridge`).
-- The plugin keeps scene IDs and learned Pico layouts in
-  `.caseta-memory.json` beside its config file.
+| Problem | What to check |
+|---|---|
+| Every device reads offline | The plugin has no session with the bridge. Look for `bridge_unreachable` or `bad_credentials`, check Bridge host, and check that Telnet Support is on. |
+| `bad_credentials` | The integration login. From the factory it's `lutron` / `integration`. |
+| A device never shows up | It has a Kind, and its integration ID is on the bridge (`not_on_bridge`). The log names each row skipped for having no Kind. |
+| A command did nothing | Read the device's `last_command_error`. |
+| A switch is marked "dims" | Change it in the Lutron app first, then set its Kind to Dimmer. |
+
+Devices and scenes read offline until the plugin has a session with the
+bridge, and again whenever the session drops or the plugin stops.
+
+The plugin sends a keepalive every 60 seconds. A bridge that doesn't answer
+within 10 seconds, or that sends nothing at all for 150 seconds, is treated
+as gone, so a bridge that drops off without closing the connection is noticed
+in about 70 seconds. Connecting times out after 10 seconds.
+
+Every command reports how it went. `last_command_error` holds the reason a
+command failed, in words, and clears once one works. A
+`plugin_command_result` event goes out too (on MQTT,
+`homecore/events/plugin_command_result`). If the bridge rejects a command,
+the state the plugin published for it is put back. While the bridge is
+offline, commands fail right away. They are never queued, and a command that
+waited more than 30 seconds isn't sent.
+
+The plugin keeps scene IDs and learned Pico layouts in `.caseta-memory.json`
+beside its config file.
 
 ## Known limits
 

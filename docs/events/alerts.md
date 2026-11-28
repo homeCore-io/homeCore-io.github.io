@@ -7,7 +7,7 @@ sidebar_position: 2
 
 # Alerts
 
-An alert is something in the house that needs attention: a leak, smoke, a jammed lock, a device or plugin that is offline, a low battery, or a condition you defined yourself. homeCore works out the alerts itself, so every screen shows the same list and nothing depends on a screen being open. The web app shows them on the **Alerts** page, and you set up your own under **Settings › Alerts**.
+An alert is something in the house that needs attention: a leak, smoke, carbon monoxide, a jammed lock, a device or plugin that is offline, a low battery, or a condition you defined yourself. homeCore works out the alerts itself, so every screen shows the same list and nothing depends on a screen being open. The web app shows them on the **Alerts** page, and you set up your own under **Settings › Alerts**.
 
 homeCore recalculates the whole set whenever something relevant changes and every 30 seconds, then announces the difference. A new alert, or one whose wording changed, is an `alert_raised` event. One whose condition ended is `alert_cleared`. Because the set is worked out whole each time, a missed event or a restart can't leave a stale alert behind.
 
@@ -17,6 +17,7 @@ homeCore recalculates the whole set whenever something relevant changes and ever
 |---|---|---|
 | `wet` | A device reports `water_detected` (or the older `leak` or `wet`) as true | critical |
 | `smoke` | A device reports `smoke` or `smoke_detected` as true | critical |
+| `carbon_monoxide` | A device reports `co_detected` as true | critical |
 | `jammed` | A device reports `jammed: true`, or a `last_alert` that mentions a jam | critical |
 | `offline` | A device has been unavailable for 5 minutes, or a plugin homeCore runs has been down for 1 minute | warning |
 | `low_battery` | A battery is at or below the `[battery]` threshold, until it climbs past the recovery band, or a device reports `battery_low: true` | warning |
@@ -139,7 +140,7 @@ An alert is shown in the app either way. It is also sent as a notification when:
 
 - it comes from a time rule with `notify` set,
 - it is a plugin kind with `notify` set,
-- it is a built-in kind (wet, smoke, jammed, offline) and `[alerts] notify_channel` is set in `homecore.toml`, or
+- it is a built-in kind (wet, smoke, carbon monoxide, jammed, offline) and `[alerts] notify_channel` is set in `homecore.toml`, or
 - it is a low battery and `[battery] notify_channel` is set.
 
 ```toml

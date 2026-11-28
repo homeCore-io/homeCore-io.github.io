@@ -20,6 +20,7 @@ const PLUGINS: Array<[string, string, string, string, string]> = [
   ['Lu', 'Lutron RadioRA2', 'Lights and keypads', '#1f5f8b', 'lutron'],
   ['Ca', 'Lutron Caséta', 'Lights and shades', '#1f5f8b', 'caseta'],
   ['Zw', 'Z-Wave JS', 'Z-Wave devices', '#3f6b3a', 'zwave'],
+  ['MT', 'Matter', 'Matter devices', '#3f6b3a', 'matter'],
   ['Yo', 'YoLink', 'Sensors, locks, plugs', '#3f6b3a', 'yolink'],
   ['IS', 'ISY / IoX', 'Insteon, Z-Wave, Zigbee', '#3f6b3a', 'isy'],
   ['So', 'Sonos', 'Speakers', '#7a3b74', 'sonos'],
@@ -60,8 +61,8 @@ export default function Home(): ReactNode {
         <section className={styles.hero}>
           <div className={styles.wrap}>
             <div className={styles.heroText}>
-              <Link to="/docs/release-notes" className={styles.news}>
-                <span>New</span>The Console is now the app's default look
+              <Link to="/docs/rules/rotations" className={styles.news}>
+                <span>New</span>Rotations: presets and playlists that change on their own
               </Link>
               <h1>
                 Home automation that runs on <em>your own hardware</em>.

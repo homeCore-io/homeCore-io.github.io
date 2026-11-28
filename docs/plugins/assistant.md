@@ -10,16 +10,22 @@ sidebar_position: 17
 The Assistant adds an **Ask** button to every page of the homeCore app. It
 opens a chat with Claude about your house. People can ask what is on, why
 something happened, or how to set something up, and they can ask it to turn
-things on and off or write an automation. It answers from the house as it is
-right now, using the same tools as the [hc-mcp MCP server](../tools/hc-mcp).
+things on and off, play or skip a [rotation](../rules/rotations.md), or write
+an automation. It answers from the house as it is right now, using the same
+tools as the [hc-mcp MCP server](../tools/hc-mcp.md).
 
-Its plugin id is `plugin.mcp`. It has no devices of its own.
+Its plugin id is `plugin.mcp`. The latest version is 0.1.7. It has no devices
+of its own.
 
 ## Before you start
 
-- homeCore core v0.1.110 or later and app v0.1.74 or later.
-- A [Python plugin runtime](./runtimes) connected to homeCore. The Assistant
-  is a Python plugin, so it runs in a runtime and not beside the core.
+- homeCore core v0.1.119 or later, and app v0.1.74 or later. The Assistant
+  runs on Python 3.15, which homeCore fetches for the runtime from v0.1.119.
+  On an older core the Catalog offers only version 0.1.4. Rotations need core
+  v0.1.130.
+- A [Python plugin runtime](./runtimes.md) connected to homeCore. The
+  Assistant is a Python plugin, so it runs in a runtime and not beside the
+  core.
 - A Claude API key from [console.anthropic.com](https://console.anthropic.com).
   Questions, and the house details needed to answer them, are sent to
   Anthropic.
@@ -51,7 +57,7 @@ saved, with a **Replace** button.
 | Claude API key | none | The key the chat uses. Without it the chat can't answer. |
 | Model | Claude Sonnet 5.5 | Also offered: Claude Opus 5.5 and Claude Haiku 4.5. |
 | Answer questions | always on | Devices, rooms, history, what ran and why. |
-| Control devices | on | Lights, scenes, thermostats and other devices. |
+| Control devices | on | Lights, scenes, thermostats, rotations and other devices. |
 | Make and change automations | on | Create, edit, turn on or off, and delete automations. |
 | Locks, doors and security | off | Allows commands to devices that count for security. |
 | Ask before every change | on | Shows what it is about to do and waits for a yes. |
@@ -67,13 +73,13 @@ runtime, so an update keeps the key and the chats. You can move it with the
 `HC_MCP_DATA_DIR` environment variable or `data_dir` under `[assistant]` in
 the plugin's config file.
 
-## What it may do
+### What it may do
 
 For the chat to make a change for someone, the switch for that kind of
 change must be on, and both the person asking and the plugin's own access
-must hold the homeCore permission it needs. A household member
-can ask questions and control devices but can't change automations, because
-their account can't.
+must hold the homeCore permission it needs. A household member can ask
+questions and control devices but can't change automations, because their
+account can't.
 
 With **Ask before every change** on, every change shows a card first that
 says what will happen. The person presses a button to go ahead, or replies
@@ -83,17 +89,22 @@ on** and **Save, turned off**.
 
 A request that touches a device that counts for security is refused while
 **Locks, doors and security** is off, and the reply says where to turn it on.
+Playing a rotation on a lock or door counts too.
 
 Running other plugins' actions is off and has no switch on the page yet.
 
 Asked how to install homeCore, add a plugin, a runtime or a person, or write
-a plugin, it reads the matching [homeCore skill](../tools/skills) and walks
+a plugin, it reads the matching [homeCore skill](../tools/skills.md) and walks
 through it, naming the screen for each step.
 
 ## Devices
 
 The Assistant controls other plugins' devices through homeCore and publishes
 none of its own.
+
+On a large house it finds devices by narrowing the list by name, room or
+type. A list too long to show whole names every device without its
+readings, and the Assistant then reads the one it needs.
 
 ## Actions
 
@@ -147,10 +158,12 @@ is wrong:
   Assistant with it.
 
 The plugin's log lines go to homeCore's log, under the plugin `plugin.mcp`.
+When a chat stops early, the log says why: a failed call to Claude, a tool
+that failed, or the step limit.
 
 ## Known limits
 
 - One reply can make at most 12 rounds of tool calls before it stops.
-- A tool result longer than 40,000 characters is cut short; ask about fewer
-  devices at a time.
+- A tool result longer than 40,000 characters is cut at a whole entry, and
+  says how many it left out. Ask about fewer devices at a time.
 - It can't run other plugins' actions from the chat yet.

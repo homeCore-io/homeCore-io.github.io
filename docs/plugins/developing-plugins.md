@@ -47,12 +47,12 @@ repository's `cargo fmt`, `clippy` and `test` cover homeCore, the SDK and
 every plugin together, so a change that breaks a plugin fails at once.
 
 For a Rust plugin outside the homeCore repository, pin a core release tag,
-the newest when you start (v0.1.117 at the time of writing, with SDK 0.6.5).
+the newest when you start (v0.1.130 at the time of writing, with SDK 0.6.5).
 The SDK re-exports `hc-types`, the types plugins and homeCore share, so the
 tag keeps them from changing under you:
 
 ```toml
-plugin-sdk-rs = { git = "https://github.com/homeCore-io/homeCore", tag = "v0.1.117" }
+plugin-sdk-rs = { git = "https://github.com/homeCore-io/homeCore", tag = "v0.1.130" }
 ```
 
 No `path` key is needed. Cargo finds `plugin-sdk-rs` by package name among
@@ -527,7 +527,7 @@ ship one through the Catalog, see
 
 [Install it](#installing-an-sdk) first. Extend `PluginBase`, implement
 `onCommand` and call `run()`. It has the same shape as the Python SDK, built
-on mqtt.js 5, and needs Node.js 18 or later. It has no config loader, so read
+on mqtt.js 5, and needs Node.js 22 or later. It has no config loader, so read
 `[homecore]` from the file yourself with any TOML parser:
 
 ```javascript
@@ -593,7 +593,8 @@ To put one in the Catalog, see
 
 ## .NET SDK (`hc-plugin-sdk-dotnet`)
 
-[Install it](#installing-an-sdk) first. The SDK targets .NET 8. Like Node.js,
+[Install it](#installing-an-sdk) first. Release v0.4.6 targets .NET 8; the SDK's
+`develop` branch has moved to .NET 10, since .NET 8's support ended. Like Node.js,
 it has no config loader; the SDK's README reads `[homecore]` with Tomlyn and
 fills `PluginOptions` from it.
 
@@ -642,7 +643,8 @@ protocol, notices, actions (streaming included), who called, the plugin's own
 REST access, alerts, its own screens, and stopping cleanly. Some newer
 features are in the Rust SDK only; the [matrix](#sdk-feature-matrix) lists
 them. The Rust SDK is the reference, and new protocol features land there
-first. Only Rust and Python plugins can be released to the Catalog so far.
+first. Rust, Python and Node.js plugins can be released to the Catalog; .NET
+plugins can't yet.
 
 ### SDK feature matrix
 
@@ -660,24 +662,22 @@ first. Only Rust and Python plugins can be released to the Catalog so far.
 | Device persistence and reconcile | yes | yes | yes | yes |
 | Other devices' state (`subscribe_state`) | yes | yes | yes | yes |
 | Devices offline on SIGTERM, with a stop hook | yes | yes | yes | yes |
-| Files sent to actions (`upload_chunk`) | yes | no | no | no |
+| Files sent to actions (`upload_chunk`) | yes | no | yes (0.4.7) | no |
 | Pictures it keeps (`with_files_dir`) | yes | no | no | no |
-| Actions answered asynchronously (`with_async_handler`) | yes | no | no | no |
+| Actions answered asynchronously (`with_async_handler`; in Node.js, a promise from `onAction`) | yes | no | yes | no |
 | Other devices' availability and schemas | yes | no | no | no |
 | Learned state kept by homeCore (`persist_state`) | yes | no | no | no |
 | The house's location (`house_location`) | yes | no | no | no |
 | Typed config descriptor builders, conformance checks | yes | no | no | no |
-| Released to the Catalog | yes | yes | no | no |
+| Released to the Catalog | yes | yes | yes | no |
 
 ## Management protocol
 
-With management enabled, the SDK publishes a heartbeat to
-`homecore/plugins/{id}/heartbeat` at the interval you choose (60 seconds in
-the first-party plugins; homeCore marks a plugin offline after 90 seconds
-without one) and answers homeCore's management commands itself: `ping`,
-`get_config`, `set_config`, `set_log_level`, `api_access`, `cancel`,
-`respond` and `ui_file`. The [Overview](./overview#management-protocol) lists
-them.
+With management enabled, the SDK sends a heartbeat at the interval you
+choose (60 seconds in the first-party plugins) and answers homeCore's
+management commands itself. You write none of it. The
+[Overview](./overview#management-protocol) lists the topics, the commands
+and the heartbeat timeout.
 
 Log lines go to `homecore/plugins/{id}/logs`, so they show up in
 Settings › Logs and on the plugin's **Log** tab beside homeCore's own.
@@ -926,15 +926,17 @@ The Z-Wave plugin's `inclusion.rs` is a thorough example of all of these.
 
 ### Files sent to an action
 
-`POST /api/v1/plugins/{id}/upload/{action}` sends a file of up to 32 MiB to
-one of your actions, such as a firmware image or a backup to restore.
-homeCore checks the action's role, sends the file to the plugin in pieces
-over the management channel (`upload_chunk`), and then runs the action. The
-SDK passes the action a `file_path` param: a local file, which it removes
-once the action has replied, so copy it first if a streaming action keeps
-working with it. Query parameters arrive as params, as strings. From a
-plugin's own screen, use `host.upload(action, file, params)`. This is Rust
-only for now; hc-wled's `install_firmware_file` is the example.
+An action can be sent a file, such as a firmware image or a backup to
+restore. [Files sent to an action](./capabilities#files-sent-to-an-action)
+has the REST side. The Rust SDK and the Node.js SDK (0.4.7 and later) take
+the pieces in for you and pass the action a `file_path` param: a local file.
+Declare the action on the manifest like any other; homeCore refuses a file
+for an action it doesn't list.
+
+The Rust SDK removes the file once the action has replied, so a streaming
+action that keeps working with it must copy it first. The Node.js SDK waits
+until a streaming action's stream has ended. hc-wled's
+`install_firmware_file` is the example:
 
 ```rust
 "install_firmware_file" => {
@@ -975,6 +977,10 @@ How the built screens reach an installed plugin depends on the language:
   [tool.hatch.build.targets.wheel.force-include]
   "ui" = "hc_mcp/ui"
   ```
+
+- Node.js: list `ui/dist/**` in `files` and name it in `homecore.ui` in
+  `package.json` (see [Releasing a Node.js plugin](#releasing-a-nodejs-plugin)).
+  The SDK's `ui.findDir(__dirname)` finds it.
 
 ## Raw MQTT (any language)
 
@@ -1188,6 +1194,42 @@ a `requires_role` (`device_actions::Role`).
 Declare an action only if the command path really accepts it, and back that
 with a test (see [Let the build check it](#let-the-build-check-it)).
 Otherwise people get a control that does nothing.
+
+### Choices a rotation can play
+
+A [rotation](../rules/rotations.md) plays one of a device's commands at a
+time, such as a WLED preset or a Sonos playlist. Each choice is a command as
+the device takes it, `{"action": "play_playlist", "playlist": "Chill"}`.
+homeCore needs nothing new from the plugin. It reads the device's declared
+actions:
+
+- Saving a rotation refuses a choice whose `action` the device's schema
+  doesn't declare (only checked when the schema declares actions).
+- For a param with `options_from` set to one of the device's own attributes,
+  the app offers that list to pick from, and homeCore names each choice the
+  way the list does.
+- A choice whose value is no longer in that list (a deleted playlist) is
+  skipped and flagged missing. An empty list counts as "not reported yet",
+  so nothing is flagged while a device starts up.
+
+So publish the list as a state attribute, and point the action's param at
+it:
+
+```rust
+Action::new("play_playlist")
+    .label("Play a playlist")
+    .sentence("play the playlist {playlist} on {device}")
+    .param(
+        Param::enum_("playlist")
+            .label("Playlist")
+            .required()
+            .options_from(Source::attribute("available_playlists")),
+    )
+```
+
+For a list of objects, `.label_key("name").value_key("id")` says which key
+to show and which to send. hc-wled (`presets`, `effects`) and hc-sonos
+(`available_playlists`, `available_favorites`) are the examples.
 
 ### A device that takes pictures
 
@@ -1561,6 +1603,12 @@ run your plugin from a `[[plugins]]` entry pointing at
 `POST /api/v1/plugins/install {"path": "/abs/path/to/plugin.tar.zst"}`, which
 proves the release layout.
 
+A plugin that asks for REST access (`api_scopes`) gets a key only if homeCore
+knows it: a `[[plugins]]` entry, an install, a place on a runtime, or a
+`[[broker.clients]]` login of its own. If you start the binary by hand with
+none of those, give it a `[[broker.clients]]` entry. See
+[The plugin's own REST access](./capabilities#the-plugins-own-rest-access).
+
 ## Distributing a plugin
 
 Plugins ship as `.tar.zst` packages listed in the
@@ -1632,7 +1680,7 @@ jobs:
     with:
       plugin_dir: .
       sdk_ref: v0.5.6   # the SDK tag built into the package
-      python_version: '3.13'   # optional; the newest supported if left out
+      python_version: '3.13'   # optional; the newest (3.15) if left out
     secrets: inherit
 ```
 
@@ -1649,8 +1697,9 @@ Assistant, is the working example: its `pyproject.toml` and
 A package holds compiled wheels (pydantic-core, cryptography and the like)
 that load on one Python version only, so each plugin is built for one, and
 the runtime gives it exactly that one. Set `python_version` to the version you
-develop and test on. The registry publishes 3.12, 3.13 and 3.14 today; the
-build fails early, listing the versions it has, if you ask for another.
+develop and test on. The registry publishes 3.12, 3.13, 3.14 and 3.15
+today; the build fails early, listing the versions it has, if you ask for
+another.
 
 Use the same Python locally. The registry's Pythons are the
 python-build-standalone builds that uv installs, so `uv python install 3.13`

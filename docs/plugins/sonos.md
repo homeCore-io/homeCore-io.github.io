@@ -131,7 +131,7 @@ something changes.
 | `night_mode`, `speech_enhancement` | On a soundbar only |
 | `sleep_timer_ends_at` | When the group's sleep timer stops the music, or null |
 | `available_favorites`, `available_playlists` | Names of the household's favorites and playlists, read every five minutes |
-| `available_favorite_items` | The favorites with title and artwork |
+| `available_favorite_items`, `available_playlist_items` | The favorites and playlists with title and artwork |
 | `last_command_error` | Why the last command failed. Null once one succeeds. |
 
 A speaker's registration also carries its model and firmware version.
@@ -231,6 +231,20 @@ ahead.
 New groups show up at once. The plugin listens for Sonos's group change
 events, reads the groups again right after it groups speakers itself, and
 checks every five minutes for anything the events missed.
+
+### In rules, scenes and rotations
+
+`play_favorite` and `play_playlist` take their choices from the speaker's
+`available_favorites` and `available_playlists`. So a rule step or a scene
+step on a speaker offers the household's favorites and playlists as a list to
+pick from, instead of a name to type.
+
+The same lists let a [rotation](../rules/rotations.md) play from a speaker.
+Tick the favorites and playlists it chooses among (and an input, on a speaker
+that has one), and a rule's **Play from a rotation** step plays one. A
+favorite or playlist removed in the Sonos app is skipped until it is back.
+While a speaker is starting up and its lists are still empty, every choice
+counts as there. Rotations need homeCore v0.1.130 and app v0.1.93.
 
 ## Actions
 
@@ -389,5 +403,5 @@ so keep that port inside your home network.
 
 - Queue management is only in the plugin's HTTP API, not in homeCore
   commands.
-- The plugin raises no alerts; an offline speaker shows on its device and the
-  plugin's page.
+- Sonos alarms can be switched on and off, but not made or changed. Use the
+  Sonos app for that.

@@ -7,8 +7,22 @@ sidebar_position: 1
 
 # Users & Authentication
 
+This page covers who can use homeCore and what each of them may do:
+people and their roles, sign-in and sessions, API keys, displays and
+PINs, and the keys homeCore makes for plugins.
+
 Every REST and WebSocket caller signs in with a JWT (HS256) or an API key.
 Each route needs a scope, and a person's scopes come from their role.
+
+:::caution Upgrading to v0.1.129 or later
+Two changes can stop something that worked before:
+
+- A plugin gets its REST key only if homeCore knows it. See
+  [Plugin keys](#plugin-keys).
+- The deprecated `[auth].whitelist` no longer overrides a token on the
+  log stream or plugin action streams. See
+  [The IP whitelist](#the-ip-whitelist-tokenless-admin-deprecated).
+:::
 
 In the web app, people are managed under **Settings › People & access**.
 That screen links to **API keys** and **Displays**, and has **+ Add a
@@ -74,6 +88,8 @@ What the less obvious scopes cover:
 
 - `devices:command` commands a device. `devices:write` does that too, and
   also renames, moves and deletes devices and makes helpers and modes.
+- `devices:read` on its own still sees the commands sent to devices in
+  the event stream, but with codes, PINs and passwords masked.
 - `scenes:run` activates a scene. `scenes:write` also allows it.
 - `content:read` and `content:write` cover what the web app keeps for the
   house, such as widget templates, icon rules and uploaded pictures.
@@ -332,9 +348,25 @@ is when the check started.
 
 ### Plugin keys
 
-A plugin that declares `api_scopes` gets its own key from homeCore every
-time it starts, delivered over MQTT. The previous key is deleted then, and
-the key goes when the plugin is uninstalled. These keys:
+A plugin that declares `api_scopes` gets its own key from homeCore each
+time it publishes its manifest, which it does when it starts. The key is
+delivered over MQTT. The previous key is deleted then, and the key goes
+when the plugin is uninstalled. If the plugin never takes the key, homeCore
+deletes it.
+
+Since v0.1.129, homeCore gives a key only to a plugin it knows:
+
+- listed in `[[plugins]]` in `homecore.toml`;
+- installed from the Catalog, or placed on a plugin runtime;
+- or given its own `[[broker.clients]]` login.
+
+Before that, anything on the broker could ask for a key under any plugin
+id. A plugin you run yourself with none of these no longer gets a key, and
+homeCore logs "a manifest asked for REST access for a plugin homeCore
+doesn't have". Give it a `[[broker.clients]]` entry (see
+[MQTT Broker](./broker.md#logins)).
+
+These keys:
 
 - are labeled `plugin <plugin_id>`, belong to no person, and show in the
   API keys list under their plugin;
@@ -422,12 +454,14 @@ proxy can require sign-in while core's port stays open to whitelisted
 hosts. Check what is actually listening.
 :::
 
-A `Bearer` token, when present, always wins, so a whitelisted caller who
-sends a token gets their real identity. The audit log records whitelisted
-requests with actor type `local_admin`.
+A token, when present, always wins, so a whitelisted caller who sends one
+gets their real identity. Before v0.1.129 the log stream and plugin action
+streams let a whitelisted address in as admin even when it sent a
+person's token. The audit log records whitelisted requests with actor
+type `local_admin`.
 
-The whitelist is deprecated and logs a warning on every use. Use one of
-these instead:
+The whitelist is deprecated, logs a warning on every use, and will be
+removed in a future release. Use one of these instead:
 
 - `[auth.admin_uds]`, an admin-only Unix socket for tools on the same
   machine, such as `hc-cli`:

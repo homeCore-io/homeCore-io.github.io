@@ -193,7 +193,7 @@ As a rule of thumb, use tags when you want the label to travel with the rule. Us
 |---|---|---|
 | `tag` | `?tag=deck` | Only rules carrying this tag |
 | `trigger` | `?trigger=time_of_day` | Only rules with a trigger of this type, in `trigger` or `triggers` |
-| `device_id` | `?device_id=yolink_abc` | Only rules referencing this device in a trigger, condition or action. Matching uses the real device ID, so it finds rules written with `device: "canonical.name"` too. |
+| `device_id` | `?device_id=yolink_abc` | Only rules referencing this device in a trigger, condition or action, or playing a rotation on it. Matching uses the real device ID, so it finds rules written with `device: "canonical.name"` too. |
 | `stale` | `?stale=true` | Only rules with an `error` field (broken, or referencing a deleted device) |
 | `limit` | `?limit=10` | Pagination: at most this many rules |
 | `offset` | `?offset=20` | Pagination: skip this many first |

@@ -13,7 +13,7 @@ These send notifications:
 
 - the `Notify` rule action, and `notify(…)` in a rule script
 - the battery watcher, through `[battery] notify_channel` (see [Battery monitoring](../devices/battery-monitoring.md))
-- homeCore's built-in alerts for something wet, smoky, jammed or offline, through `[alerts] notify_channel`. With it unset, those alerts show in the app but aren't sent.
+- homeCore's built-in alerts (wet, smoke, carbon monoxide, jammed, offline), through `[alerts] notify_channel`. With it unset, those alerts show in the app but aren't sent.
 - a time rule in **Settings › Alerts**, or a plugin's alert kind, that names a channel (see [Alerts](./alerts.md))
 
 ## Configuration

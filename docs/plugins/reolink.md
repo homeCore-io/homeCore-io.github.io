@@ -221,8 +221,8 @@ its model and its cameras, and the plugin's screens use it.
 | go2rtc isn't answering (`go2rtc_unreachable`) | warning | Cameras still report what they see, but there's no live video. |
 
 All are on by default and clear by themselves. The plugin also shows a notice
-on its page when no cameras are configured, and when no go2rtc address is
-set.
+on its page when no cameras are configured (`no_cameras_configured`), and when
+no go2rtc address is set (`no_live_video`).
 
 ## Screens and cards
 

@@ -7,6 +7,9 @@ sidebar_position: 4
 
 # Backup & Restore
 
+This page covers what a homeCore backup holds and leaves out, how to make
+and keep backups, and how to put one back.
+
 A homeCore backup is one zip file. You can make one when you like,
 homeCore also makes them on a schedule, and either kind can be checked
 and restored over the API or in the web app under **Settings › Data &
@@ -19,7 +22,7 @@ Every backup and restore endpoint is for admins: a person with the
 
 | Path in the archive | Contents |
 |---|---|
-| `state.redb` | Devices, people, API keys (display and plugin keys too), PINs, scenes, rooms, alert rules, plugin runtimes and other state |
+| `state.redb` | Devices, helpers, people, API keys (display and plugin keys too), PINs, scenes, rooms, rotations, alert rules, plugin runtimes and other state |
 | `history.db` | Attribute history (SQLite) |
 | `config/homecore.toml` | Main configuration |
 | `config/modes.toml` | Mode configuration, if present |
@@ -47,6 +50,14 @@ Not included:
   keeps these in its own `/data`. On the **Back up** card, **save them
   too** downloads a copy, and the **Restore** card can put a saved copy
   back.
+- The profiles folder (`config/profiles/` by default) used by
+  [Devices that speak MQTT](../devices/mqtt-devices.md). It holds your
+  ecosystem profiles, the types and names you gave those devices, the
+  device type catalog and the device logins (`logins.toml`). Copy the
+  folder yourself. Without it, a restored house has no ecosystems turned
+  on, and its MQTT devices can't log in.
+- Matter pairings. The Matter plugin keeps them on its runtime; back them
+  up from its own page. See [Matter](../plugins/matter.md).
 - The audit log (`audit.db`). Copy it yourself if you want to keep it.
 - The JWT signing secret (`data/jwt_secret`). Restoring onto a new
   machine works, but tokens from the old one aren't accepted there, so
@@ -209,7 +220,10 @@ keys. Make a backup of the current state first if you might need it.
    backup.
 4. Restore the web app's own copy on the **Restore** card, if you saved
    one.
-5. If plugin runtimes ran elsewhere, they keep their keys, because the
+5. Copy your profiles folder back to `config/profiles/`, if you use
+   devices over MQTT, then choose **Read the folder again** in
+   **Settings › Devices over MQTT**.
+6. If plugin runtimes ran elsewhere, they keep their keys, because the
    runtime records are in `state.redb`. Check they connect on **Settings ›
    Plugins › Plugin runtimes**.
 

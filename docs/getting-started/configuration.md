@@ -320,16 +320,17 @@ some other way, set the environment variable
 carries on. A broker port that is already in use also stops core at
 startup, with an error naming the port.
 
-The Plugin runtimes screen in the app (Settings › Plugins › Plugin runtimes)
+The **Plugin runtimes** screen in the app (a button on **Settings › Plugins**)
 can open the broker for you: **Open the broker to the network** sets
 `host = "0.0.0.0"`, adds a login for core if there is none, and restarts.
+**Settings › Devices over MQTT** links to the same button (**Open it**).
 
 When `external_url` is set, `host`, `port`, `v5_port` and the TLS keys go
 unused, and the open-broker check doesn't apply. Core's own client logs in
 as `internal.core` with that entry's password from `[[broker.clients]]`.
 Plugins installed from the Catalog are given the external address; point
 plugins you already have at it in their own settings. See
-[External Mosquitto deployment](../administration/broker#external-mosquitto-deployment).
+[External Mosquitto deployment](../administration/broker.md#external-mosquitto-deployment).
 
 `[[broker.clients]]` entries:
 
@@ -342,28 +343,30 @@ plugins you already have at it in their own settings. See
 
 Core's own client uses the entry with `id = "internal.core"`, so once you
 add any clients, add that one too. With clients listed, the broker also
-accepts the logins core makes itself: each plugin runtime's, and the one in
-each installed plugin's settings.
+accepts the logins homeCore makes itself: each plugin runtime's, the one in
+each installed plugin's settings, and the device logins made in
+**Settings › Devices over MQTT**, which are kept hashed in `logins.toml` in
+the [profiles folder](#profiles).
 
 :::warning
-The embedded broker checks logins but does not enforce per-topic access: it records `allow_pub` and `allow_sub` and ignores them. `hc-cli broker generate-mosquitto-config` turns them into a Mosquitto ACL file; see [the broker deployment guide](../administration/broker#external-mosquitto-deployment).
+The embedded broker checks logins but does not enforce per-topic access: it records `allow_pub` and `allow_sub` and ignores them. `hc-cli broker generate-mosquitto-config` turns them into a Mosquitto ACL file; see [the broker deployment guide](../administration/broker.md#external-mosquitto-deployment).
 :::
 
 ### `[storage]`
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `state_db_path` | string | `"data/state.redb"` | The redb state database (devices, rules, users, scenes, plugin runtimes, battery latches). Relative to `HOMECORE_HOME`. |
+| `state_db_path` | string | `"data/state.redb"` | The redb state database (devices, users, API keys, scenes, rooms, rotations, plugin runtimes, battery latches). Relative to `HOMECORE_HOME`. |
 | `history_db_path` | string | `"data/history.db"` | The SQLite history database. |
 
 ### `[profiles]`
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `dir` | string | `"config/profiles"` | Folder of ecosystem profile TOML files (Tasmota, Shelly, Zigbee2MQTT and others) that map their topics to homeCore's. Core also reads the device type registry from `device-types.toml` in this folder. |
+| `dir` | string | `"config/profiles"` | Folder of ecosystem profile TOML files (Tasmota, Shelly, Zigbee2MQTT and others) that map their topics to homeCore's. Core also reads the device type catalog from `device-types.toml` and the device logins from `logins.toml` in this folder. homeCore's backup leaves this folder out. |
 
 Topic maps belong in these profile files. A `[[topic_map]]` block in
-`homecore.toml` is not read. [Devices that speak MQTT](../devices/mqtt-devices) sets them up; [Topic mapper](../development/topic-mapper) has every setting.
+`homecore.toml` is not read. [Devices that speak MQTT](../devices/mqtt-devices.md) sets them up from **Settings › Devices over MQTT**, with no restart; [Topic mapper](../development/topic-mapper.md) has every setting.
 
 ### `[rules]`
 
@@ -410,7 +413,7 @@ If the section is missing, core uses latitude `38.9072` and longitude
 local times; storage stays in UTC. If it is unset or can't be read, core
 uses UTC and logs why at startup.
 
-The app's own setting, Settings › System › Units and region, sets the
+The app's own setting, **Settings › System › Units and region**, sets the
 household's temperature unit for the app and for notifications too.
 
 ### `[battery]`
@@ -448,8 +451,8 @@ or offline.
 ### `[backup]`
 
 Backups core makes on a schedule. Each is the same zip archive that
-`POST /api/v1/system/backup` and Settings › Data & backups produce; see
-[Backup & Restore](../administration/backup-restore).
+`POST /api/v1/system/backup` and **Settings › Data & backups** produce; see
+[Backup & Restore](../administration/backup-restore.md).
 
 | Key | Type | Default | Description |
 |---|---|---|---|
@@ -489,7 +492,7 @@ Top-level keys:
 | `time_display` | string | `"local"` | Timestamps in `"local"` time or `"utc"`. |
 
 When the `RUST_LOG` environment variable is set, it overrides these levels
-for stderr and file output. Settings › System in the app can also change
+for stderr and file output. **Settings › System** in the app can also change
 core's log level while it runs.
 
 `[logging.stderr]`:
@@ -524,7 +527,7 @@ default. It takes the same keys as `[logging.file]`, with its own defaults
 when `dir` is unset.
 
 `[logging.stream]` controls the live `/api/v1/logs/stream` WebSocket that
-Settings › Logs reads:
+**Settings › Logs** reads:
 
 | Key | Type | Default | Description |
 |---|---|---|---|
@@ -548,7 +551,7 @@ Settings › Logs reads:
 
 Channels go in a list under `[[notify.channels]]`. A rule's `Notify` action
 names a channel by its `name`. The reserved name `"all"` sends to every
-channel. Settings › Notifications in the app lists the channels, sends a
+channel. **Settings › Notifications** in the app lists the channels, sends a
 test, and shows which automations use each.
 
 ```toml
@@ -608,15 +611,15 @@ static mount for anyone hosting their own bundle.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `dir` | string | `"config/calendars"` | Folder of `.ics` calendar files. Reloaded on change. You can also add calendars in Settings › Data & backups. |
+| `dir` | string | `"config/calendars"` | Folder of `.ics` calendar files. Reloaded on change. You can also add calendars in **Settings › Data & backups**. |
 | `expansion_days` | integer | `400` | How many days ahead to expand repeating events. |
 
 ### Helpers (glue devices)
 
 Helper definitions can also live in `<base>/config/glue.toml`, a fixed path
 that `homecore.toml` can't change. Devices listed there are created at
-startup if they don't already exist. Most people add helpers in Settings ›
-Helpers instead. See [Virtual devices](../devices/virtual-devices.md) for
+startup if they don't already exist. Most people add helpers in **Settings ›
+Helpers** instead. See [Virtual devices](../devices/virtual-devices.md) for
 the file format.
 
 ### `[[plugins]]`
@@ -634,6 +637,11 @@ sticks without homeCore editing your file. Plugins on a
 
 Write a `[[plugins]]` block for a plugin you built or unpacked yourself and
 want run from a path you control.
+
+Since v0.1.129, a plugin gets a REST key only if homeCore knows it: listed
+here, installed from the Catalog, placed on a runtime, or given its own
+`[[broker.clients]]` login. A plugin you start yourself, outside homeCore,
+needs that login.
 
 | Key | Type | Description |
 |---|---|---|
@@ -675,7 +683,7 @@ artifact's SHA-256 before unpacking anything. See
 ### `[plugin_runtimes]`
 
 Plugin runtimes are containers you run yourself that host plugins written
-in Python. You add one on the **Plugin runtimes** screen (a button on
+in Python or for Node.js. You add one on the **Plugin runtimes** screen (a button on
 **Settings › Plugins**), which shows the key to paste into it. See
 [Plugin Runtimes](../plugins/runtimes.md).
 
@@ -711,7 +719,7 @@ join them from homeCore's device data if you need them.
 ## modes.toml reference
 
 Modes live in a separate file, `config/modes.toml` under the base
-directory, which core reloads when it changes. The API and Settings › Modes
+directory, which core reloads when it changes. The API and **Settings › Modes**
 write to the same file. `mode_night` and `mode_day` are built in: core
 writes them on first start if they're missing, and the API won't delete
 them.
@@ -798,12 +806,12 @@ signing secret and location, comes from the config file.
 
 | Variable | Effect |
 |---|---|
-| `HOMECORE_HOME` | Base directory (see [Installation](./installation#override-paths-with-environment-variables)). |
+| `HOMECORE_HOME` | Base directory (see [Installation](./installation.md#override-paths-with-environment-variables)). |
 | `HOMECORE_CONFIG` | Config file path. |
 | `RUST_LOG` | Log filter; overrides the `[logging]` levels. |
 | `HC_ALLOW_ANONYMOUS_REMOTE_BROKER` | Set to `1` to allow a non-loopback broker with no clients (see [`[broker]`](#broker)). |
 
 The Docker image's entrypoint reads a few more (`HOMECORE_UID`,
-`HOMECORE_GID`, `HC_BROKER_BIND`); see [Docker](./docker). The web app's
+`HOMECORE_GID`, `HC_BROKER_BIND`); see [Docker](./docker.md). The web app's
 server has its own; see the
-[Web UI overview](../web-ui/overview#ui-server-settings).
+[Web UI overview](../web-ui/overview.md#ui-server-settings).

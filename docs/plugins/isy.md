@@ -52,27 +52,24 @@ then subscribes to the event stream at `/rest/subscribe` for live updates.
 Disabled nodes are skipped, and a node removed from the controller is removed
 from homeCore the next time the plugin starts or reconnects.
 
-## Connection
-
 If the controller drops the connection or can't be reached, the plugin marks
 every ISY device unavailable, raises `controller_unreachable`, and reconnects
 on its own. It waits 2 seconds, then doubles the wait up to 60 seconds. Once a
 connection has stayed up for 60 seconds, the wait goes back to 2 seconds. A
-reconnect loads the node list and every node's values again, so each device's
-state is current, and then clears the notice. Commands sent while the
-controller is offline are dropped, with a line in the log.
+reconnect loads the node list and every node's values again, then clears the
+notice. Commands sent while the controller is offline are dropped, with a
+line in the log.
 
-The plugin also watches for a connection that stays open but goes quiet. The
-ISY sends a heartbeat on the event stream and says how long until the next
-one. If nothing arrives for three heartbeat intervals (never less than 60
-seconds or more than 15 minutes), or for 5 minutes before the first heartbeat
-says the interval, the plugin treats the connection as dropped and reconnects
-as above.
+A connection that stays open but goes quiet counts as dropped. The ISY sends
+a heartbeat on the event stream and says how long until the next one. If
+nothing arrives for three heartbeat intervals (never less than 60 seconds or
+more than 15 minutes), or for 5 minutes before the first heartbeat says the
+interval, the plugin reconnects as above.
 
-A refused login is handled differently, since retrying the same username and
-password won't help. The plugin raises `auth_refused`, logs why, and exits
-with an error. homeCore restarts it with its usual backoff, and the notice clears once
-a login succeeds.
+A refused login isn't retried, since the same username and password won't
+work the second time. The plugin raises `auth_refused`, logs why, and exits
+with an error. homeCore restarts it with its usual backoff, and the notice
+clears once a login succeeds.
 
 ## Settings
 
@@ -133,7 +130,9 @@ unit of measure (UOM) of its main value:
 | Thermostats (category 5) | `thermostat` |
 | ISY scenes | `scene` |
 
-A node that matches none of these is published as a `switch`.
+A level node (UOM 100 or 51) outside category 1 is a `sensor`. A node that
+matches none of these is a `light` if it's Insteon category 1, and a `switch`
+otherwise.
 
 ### What each device reports and takes
 
@@ -241,6 +240,11 @@ The plugin raises no device alerts. It shows these notices on its own page:
 | `not_configured` | error | No controller address is set. |
 | `controller_unreachable` | error | The controller isn't answering, or its event stream has gone quiet. Every device it serves is marked unavailable while the plugin reconnects. It clears once the plugin loads the node list again. |
 | `auth_refused` | error | The controller refused the username and password. The plugin exits and homeCore restarts it. It clears once a login succeeds. |
+
+## Screens and cards
+
+The plugin ships no screens of its own. Its devices use the app's standard
+cards and panels.
 
 ## Troubleshooting
 

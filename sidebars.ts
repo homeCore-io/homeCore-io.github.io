@@ -48,6 +48,7 @@ const sidebars = {
         'rules/actions',
         'rules/advanced',
         'rules/tags-groups',
+        'rules/rotations',
         'rules/examples',
         'rules/alert-automations',
       ],
@@ -57,6 +58,7 @@ const sidebars = {
       label: 'Devices and plugins',
       items: [
         'devices/overview',
+        'devices/mqtt-devices',
         'devices/battery-monitoring',
         'plugins/overview',
         'plugins/runtimes',
@@ -70,6 +72,7 @@ const sidebars = {
             'plugins/hue',
             'plugins/isy',
             'plugins/lutron',
+            'plugins/matter',
             'plugins/mysa',
             'plugins/nuheat',
             'plugins/reolink',

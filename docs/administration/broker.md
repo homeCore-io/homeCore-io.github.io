@@ -7,6 +7,10 @@ sidebar_position: 3
 
 # MQTT Broker
 
+This page covers the MQTT broker that homeCore, its plugins and your MQTT
+devices talk through: where it listens, who may log in, and how to swap
+it for an external Mosquitto.
+
 homeCore embeds an MQTT broker ([rumqttd](https://github.com/bytebeamio/rumqtt))
 that starts with the server. For a single host or a homelab it is all you
 need, with no separate broker to run.
@@ -72,6 +76,11 @@ including `status`, `heartbeat`, `logs`, `capabilities`, `alerts`,
 plugin SDKs handle those. `{plugin_id}` is the full id, such as
 `plugin.hue`.
 
+Devices that speak MQTT themselves (Tasmota, Shelly, Zigbee2MQTT) use
+their own topics. Since v0.1.126 homeCore listens to every topic on the
+broker, so it can show what no ecosystem takes in. See
+[Devices that speak MQTT](../devices/mqtt-devices.md).
+
 ## Without credentials (loopback only)
 
 With no `[[broker.clients]]` entries, the broker accepts any connection
@@ -123,14 +132,17 @@ connection for a username and password. It accepts:
 2. a plugin listed in `[[plugins]]`, or installed or placed by homeCore,
    using the `plugin_id` and `password` from the `[homecore]` table of its
    own config file;
-3. a plugin runtime, with the key homeCore made when the runtime was
-   added.
+3. a plugin runtime, with its plugin id and the key homeCore made when the
+   runtime was added;
+4. a device login made in **Settings › Devices over MQTT** (since
+   v0.1.126). See [Device logins](#device-logins).
 
-Logins 2 and 3 are checked against homeCore's current state. A plugin's
+Logins 2 to 4 are checked against homeCore's current state. A plugin's
 login works as soon as it is installed and stops when it is removed, and
 you don't need a `[[broker.clients]]` entry for each plugin. Add one only
-for clients homeCore doesn't know about, such as a device, a script, or a
-plugin you start yourself.
+for clients homeCore doesn't know about, such as a script or a plugin you
+start yourself. A plugin you start yourself also needs that entry to get
+its REST key (see [Plugin keys](./users-auth.md#plugin-keys)).
 
 ```toml
 [broker]
@@ -178,6 +190,25 @@ external broker's ACL. For real topic isolation you need an external
 broker; see the next section.
 :::
 
+### Device logins
+
+A device such as a Tasmota plug or Zigbee2MQTT gets its own login from its
+ecosystem's **Logins** tab in **Settings › Devices over MQTT** (admins
+only). homeCore makes the password and shows it once. The logins are kept
+in `logins.toml` in the profiles folder, each password hashed.
+
+- A login works the moment it is made.
+- **New password** or **Remove** shuts the old one out and pushes a device
+  connected with it off the broker.
+- A device login can't use a client id that homeCore, a plugin or a
+  `[[broker.clients]]` entry uses, and its user name can't start with
+  `plugin.`, `internal.` or `core.`.
+
+On the embedded broker a device login can read and publish any topic, as
+any other login can. Device logins are checked only by the embedded
+broker. An external Mosquitto knows only its own password file, so add
+devices there yourself.
+
 
 ## External Mosquitto deployment
 
@@ -213,6 +244,8 @@ When `external_url` is set:
 - Mosquitto knows only what is in its password and ACL files. Every
   plugin and runtime needs a `[[broker.clients]]` entry with the same
   password as its own config, so `hc-cli` can write it into those files.
+- Device logins from **Settings › Devices over MQTT** don't reach
+  Mosquitto. Give each device a login in Mosquitto's own files.
 
 The port defaults to 1883 when the URL leaves it out. `tcp://host:port`
 and a bare `host:port` work too. homeCore refuses to start with
@@ -369,3 +402,7 @@ Device state and availability are published retained. A new subscriber,
 including homeCore after a restart, gets the last known state of every
 device as soon as it subscribes, so homeCore has a current picture of the
 house at startup even before plugins publish again.
+
+Before v0.1.129, homeCore heard at most 100 retained messages after a
+restart. A larger house came back with stale devices, and plugins with no
+actions or REST access until they published again.

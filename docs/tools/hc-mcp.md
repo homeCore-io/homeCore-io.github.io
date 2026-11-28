@@ -7,7 +7,9 @@ sidebar_position: 1
 
 # hc-mcp
 
-`hc-mcp` is the [Model Context Protocol](https://modelcontextprotocol.io) server for homeCore. It gives an MCP client (Claude Desktop, Claude Code and others) typed tools to inspect a running homeCore, command devices, edit automations and run plugin actions. It is written in Python and lives at [homeCore-io/hc-mcp](https://github.com/homeCore-io/hc-mcp).
+This page explains how hc-mcp works and how to run it as an MCP server on your own machine.
+
+`hc-mcp` is the [Model Context Protocol](https://modelcontextprotocol.io) server for homeCore. It gives an MCP client (Claude Desktop, Claude Code and others) typed tools to inspect a running homeCore, command devices, edit automations and run plugin actions. It is written in Python and lives at [homeCore-io/hc-mcp](https://github.com/homeCore-io/hc-mcp). The current release is v0.1.7.
 
 The same package runs two ways:
 
@@ -32,7 +34,7 @@ The MCP server has 53 tools: 36 that only read, and 17 that change things. Each 
 | `plugin_status(plugin_id)` | `GET /plugins/:id` | One plugin in detail |
 | `plugin_capabilities(plugin_id)` | `GET /plugins/:id/capabilities` | Declared actions and device schemas |
 | `list_plugin_actions` | capabilities of every plugin | Every plugin's declared actions in one flat list |
-| `list_devices(query, room, device_type)` | `GET /devices` | Registered devices and their state: all, or those matching words in a name, id, room or type, a room, or a device type |
+| `list_devices(query, room, device_type)` | `GET /devices`, filtered here | Registered devices and their state. All of them, or only those that match (see below) |
 | `device_state(device_id)` | `GET /devices/:id` and `/schema` | One device's current state and schema |
 | `device_history(device_id, ...)` | `GET /devices/:id/history` | Time series, optionally for one attribute and time window |
 | `list_rules` | `GET /automations` | All automations |
@@ -62,6 +64,12 @@ The MCP server has 53 tools: 36 that only read, and 17 that change things. Each 
 | `list_rotations` | `GET /rotations` | The house's [rotations](../rules/rotations), with what plays now and next and any choice that's missing |
 | `list_skills` | none (shipped with hc-mcp) | The skills hc-mcp carries and their files |
 | `read_skill(name, file)` | none (shipped with hc-mcp) | One file of a skill; `file` defaults to `SKILL.md` |
+
+`list_devices` takes three optional filters, which hc-mcp applies after it fetches the list. Use them on a large house:
+
+- `query`: words to find in a device's name, id, room or type, such as `driveway camera`. Every word must match. A plural also finds the singular, so `cameras` finds a camera.
+- `room`: part of a room's name.
+- `device_type`: an exact type, such as `light`, `camera` or `lock`.
 
 `correlation_trace` filters on the client side, so it only sees what is still in the event ring buffer (the last 1000 events).
 
@@ -181,7 +189,7 @@ Each write category is switched on separately. For example, `device_commands` le
 
 Calling a write tool whose category is off returns a `PermissionError` that says what to set. Both checks apply: the category must be on in hc-mcp, and the API key must hold the scope homeCore requires for the call.
 
-A change that touches a device that counts for security (locks, doors, windows, covers, garages, alarms, or any device marked Security) also needs `security` in the list. That covers a device command, a scene or automation that names one, and a plugin action that names one or belongs to a plugin that owns one. Read-only actions never count. `all` includes it.
+A change that touches a device that counts for security (locks, doors, windows, covers, garages, alarms, or any device marked Security) also needs `security` in the list. That covers a device command, a scene, rotation or automation that names one, and a plugin action that names one or belongs to a plugin that owns one. Read-only actions never count. `all` includes it.
 
 ### Connect a Claude client
 
@@ -240,6 +248,13 @@ Other plugins' actions (`plugin_actions`) are off and not on the settings page y
 
 A tool that changes something stops on a confirm card that says what will happen, unless "Ask before every change" is off. The card waits up to 10 minutes for an answer. A new automation is shown as When / Only if / Do, with buttons for "Save and turn on" and "Save, turned off", or you can reply asking for changes. One reply runs at most 12 rounds of tool calls.
 
+### Long results
+
+The chat keeps each tool result under 40,000 characters, so a big house still fits:
+
+- A device list that is too long lists every device by name, room and type, without its attributes, and says to use `device_state` or the `list_devices` filters.
+- Any other long list is cut at a whole entry and says how many it left out.
+
 ### The chat stream
 
 The chat is the plugin's streaming action `chat`, declared `requires_role: signed_in`, so anyone signed in may use it. Its screen (`hc-mcp-chat`, in the slot `app.assistant`) starts a reply with `host.stream` and answers a confirm card with `host.respond`. Everything rides on the ordinary stream stages:
@@ -257,7 +272,7 @@ The plugin's other actions are `chats`, `chat_get` and `chat_delete` (for anyone
 
 Settings and one folder of chats per person go in the plugin's data folder: `HC_MCP_DATA_DIR`, else `[assistant].data_dir` in the config, else (in a runtime) `.../plugins/plugin.mcp/data` so an upgrade keeps it, else `hc-mcp-data` beside the config file. Chats never go to homeCore. Questions, and the house details needed to answer them, go to Anthropic.
 
-The plugin never exits over a missing key, an API failure or REST access that hasn't arrived. It logs the problem, raises a notice on its page and says so in the chat.
+The plugin never exits over a missing key, an API failure or REST access that hasn't arrived. It logs the problem, raises a notice on its page and says so in the chat. When a chat stops early (a failed call to Claude, a tool that failed, or the 12-round limit), the reason goes to homeCore's log as well as the chat.
 
 ### Releasing it
 

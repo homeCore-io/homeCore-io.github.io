@@ -77,7 +77,7 @@ The bar along the bottom shows up to two things playing in the house, each with 
 
 ## On a phone
 
-A phone has a bar along the bottom with **Home**, **Rooms**, **Everywhere** and, when the house has cameras, **Cameras**. Home is the same screen in one column: scenes sit two across, and the weather's details open with **Show more**.
+A phone has a bar along the bottom with **Home**, **Rooms**, **Everywhere** and, when the house has cameras, **Cameras**. Home is the same screen in one column: scenes sit two across, and the weather's details open with **Next 24 hours and 7 days** (**Show less** folds them again).
 
 :::tip Make a screen open on a room
 A wall tablet in the kitchen can skip Home and open on the Kitchen. Open the menu under your picture and set **This screen opens on**. It applies to that screen only.

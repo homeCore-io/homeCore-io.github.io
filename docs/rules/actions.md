@@ -9,7 +9,7 @@ sidebar_position: 4
 
 Actions are what a rule does when it fires. The app calls them steps and shows them under **Do**. They run one after another in the order listed. Use `Parallel` to run a group at the same time.
 
-If a step fails, for example an HTTP call that gets an error response, the steps after it don't run, and the fire history marks the step `error`. Some steps only log a warning and let the rule carry on: `Notify` when sending fails, and steps that name a room, scene, capture or alert that doesn't exist.
+If a step fails, for example an HTTP call that gets an error response, the steps after it don't run, and the fire history marks the step `error`. Some steps only log a warning and let the rule carry on: `Notify` when sending fails, and steps that name a room, scene, capture, rotation or alert that doesn't exist.
 
 Each entry in a rule's `actions` list is a `RuleAction` that wraps one action and an `enabled` flag:
 
@@ -233,6 +233,32 @@ action: RoomOn(room: "living_room"),
 ```
 
 `room` is the room's ID, slug, an alias or its name. The lights are the room's lights plus switches marked as lights in the app. A camera's spotlight isn't one. The saved state survives a restart, and pressing `RoomOff` twice doesn't lose it. A room that doesn't exist is logged as a warning and the rule carries on.
+
+---
+
+### `PlayFromRotation` / `AdvanceRotation`
+
+`PlayFromRotation` plays a [rotation](./rotations.md)'s choice for now: a WLED preset, a Sonos playlist and so on. `AdvanceRotation` moves the rotation on to its next choice without playing anything ("skip this one"). The app's step is **Play from a rotation**.
+
+```ron
+action: PlayFromRotation(
+    rotation_id: "6f1c2d3e-4b5a-4c6d-8e7f-901234567890",
+    device_id: Some("kitchen.sonos"),   // optional: play it on another device
+),
+```
+
+```ron
+action: AdvanceRotation(
+    rotation_id: "6f1c2d3e-4b5a-4c6d-8e7f-901234567890",
+),
+```
+
+| Field | Required | Description |
+|---|---|---|
+| `rotation_id` | yes | The rotation's UUID, from **Settings › Rotations** or `GET /api/v1/rotations`. |
+| `device_id` | no | `PlayFromRotation` only. Another device of the same plugin to play it on. Leave it out to play on the rotation's own device. |
+
+Nothing plays, and the rule carries on, when the rotation doesn't exist, `device_id` is another plugin's device, its device lists none of its choices any more, or none of them is allowed right now. Only the last isn't logged as a warning. A play whose command can't be sent is a step error, and the rotation stays where it was.
 
 ---
 
@@ -469,7 +495,7 @@ action: Delay(
 | `cancelable` | no | Allow `CancelDelays`, `CancelRuleTimers` or `cancel_on_false` to end the delay early. Defaults to `false`. |
 | `cancel_key` | no | A name for `CancelDelays` to target. A cancelable delay without one gets a generated key. |
 
-When a delay is canceled, the actions after it still run. Canceling only ends the wait early. See [Advanced: Cancelable delays](./advanced#cancelable-delays).
+When a delay is canceled, the actions after it still run. Canceling only ends the wait early. See [Advanced: Cancelable delays](./advanced.md#cancelable-delays).
 
 ---
 
@@ -687,7 +713,7 @@ Stops homeCore from evaluating the remaining rules for the current event. Rules 
 action: StopRuleChain,
 ```
 
-It takes effect when the rule fires, wherever it sits in the top-level `actions` list. Inside a container action it does nothing, and a step switched off with `enabled: false` doesn't stop the chain (before v0.1.97 it still did). It usually goes on a high-priority rule that should be exclusive. See [Advanced: StopRuleChain](./advanced#stoprulechain).
+It takes effect when the rule fires, wherever it sits in the top-level `actions` list. Inside a container action it does nothing, and a step switched off with `enabled: false` doesn't stop the chain (before v0.1.97 it still did). It usually goes on a high-priority rule that should be exclusive. See [Advanced: StopRuleChain](./advanced.md#stoprulechain).
 
 ---
 
@@ -735,7 +761,7 @@ action: Comment(
 
 ### `SetVariable`
 
-Sets or changes a rule-local variable. Variables keep their values across firings, in memory, until homeCore restarts or the rule is reloaded. See [Advanced: Rule-local variables](./advanced#rule-local-variables).
+Sets or changes a rule-local variable. Variables keep their values across firings, in memory, until homeCore restarts or the rule is reloaded. See [Advanced: Rule-local variables](./advanced.md#rule-local-variables).
 
 ```ron
 action: SetVariable(

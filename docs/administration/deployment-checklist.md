@@ -8,7 +8,7 @@ sidebar_position: 6
 # Production Deployment Checklist
 
 Things to check when you move from a test setup to the homeCore that runs
-your house.
+your house, and each time you upgrade it.
 
 ## People, keys and secrets
 
@@ -59,8 +59,9 @@ your house.
 - [ ] Set `[broker] v5_port = 0` if nothing needs the MQTT v5 listener
   (it listens on 1884 by default)
 - [ ] Empty `[auth] whitelist` if you can. It grants admin with no token,
-  is deprecated, and takes only single addresses. Use `[auth.admin_uds]`
-  or API keys instead
+  is deprecated and will be removed, and takes only single addresses. Use
+  `[auth.admin_uds]` or API keys instead (see
+  [The IP whitelist](./users-auth.md#the-ip-whitelist-tokenless-admin-deprecated))
 - [ ] Put homeCore and the web app behind a reverse proxy with HTTPS if
   they're reachable from outside your LAN, and make the proxy pass the
   client's real IP so the login limit works per client
@@ -123,6 +124,12 @@ your house.
   **Settings › Data & backups**). homeCore's backup doesn't include it
 - [ ] Copy `data/audit.db` if you want to keep audit history; it isn't in
   homeCore's backups
+- [ ] If you use [devices over MQTT](../devices/mqtt-devices.md), copy the
+  profiles folder (`config/profiles/`) too. It holds the profiles, the
+  types you gave devices and their logins, and homeCore's backups leave it
+  out
+- [ ] If you use Matter, back up its pairings from the Matter page. They
+  live on the runtime, not in homeCore's backup
 - [ ] Check that a backup restores on a clean install before relying on
   it (`POST /api/v1/system/restore?check=true` shows what it would
   restore)
@@ -136,7 +143,13 @@ See [Backup & Restore](./backup-restore.md).
   `config/plugins/`
 - [ ] With an external Mosquitto, give each plugin a `[[broker.clients]]`
   entry with narrow topic patterns (the embedded broker records but
-  doesn't enforce them; see [MQTT Broker](./broker.md))
+  doesn't enforce them; see [MQTT Broker](./broker.md)). Add each MQTT
+  device to Mosquitto's own files too: the device logins made in the app
+  work only on the embedded broker
+- [ ] Give any plugin you start yourself, outside `[[plugins]]` and the
+  Catalog, a `[[broker.clients]]` entry. Since v0.1.129 a plugin homeCore
+  doesn't know gets no REST key (see
+  [Plugin keys](./users-auth.md#plugin-keys))
 - [ ] Point any `[[plugins]] binary` paths you set by hand at release
   builds, not `target/debug/`
 - [ ] Look over plugin configs for test settings (fast polling, debug
@@ -166,7 +179,7 @@ The short version:
 
 ## Docker
 
-See the [Docker guide](/docs/getting-started/docker) for the full setup.
+See the [Docker guide](../getting-started/docker.md) for the full setup.
 The main points:
 
 - [ ] Keep homeCore's home on a persistent mount at `/homecore` (config,

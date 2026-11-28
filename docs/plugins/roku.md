@@ -69,6 +69,8 @@ area  = "Living Room"
 
 ## Settings
 
+These are under **Settings › Plugins › Roku › Settings**.
+
 | Setting | Key | Default | What it does |
 |---|---|---|---|
 | Auto-discover on the network | `roku.discovery_enabled` | on | Look for Rokus over SSDP. |
@@ -227,7 +229,9 @@ A Roku that isn't answering gets the app's offline look.
 
 In automations, a Roku step can open a channel (picked by its icon from that
 Roku's own channels), switch input, turn the Roku on or off, or press a
-button a number of times.
+button a number of times. A [rotation](../rules/rotations.md) can also
+choose among a Roku's channels and inputs. Rotations need homeCore v0.1.130
+and app v0.1.93.
 
 Channel icons are each channel's own. The plugin reads them once from the
 Roku and keeps them in `.roku-files/icons/` beside its config, by channel and
@@ -271,7 +275,7 @@ network's broadcast address and to the TV's subnet, taken as a /24.
 | A Roku behaves oddly | Run `device_info` for it and check what it reports. |
 
 Changes between versions, including the attribute renames in 0.1.13, are in
-the [release notes](../release-notes).
+the [release notes](../release-notes.md).
 
 ## Known limits
 

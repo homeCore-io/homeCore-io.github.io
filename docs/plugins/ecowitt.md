@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Ec"
   kind="weather"
   summary="Brings an Ecowitt weather station into homeCore through its gateway, with every sensor as a read-only device."
-  version="0.1.27"
+  version="0.1.28"
   runs="Under core (Rust)"
   talks="The gateway on your network"
   account="None"
@@ -155,6 +155,22 @@ gateway's Wi-Fi password.
 Nothing is writable. Ecowitt sensors only report, so the plugin accepts no
 device commands.
 
+### Sensors you no longer have
+
+Once an hour, the plugin reads the gateway's list of paired sensors. The
+first check is 15 minutes after it starts. It removes a device when no sensor
+has been paired in any slot that could feed it for a whole day, and the
+device hasn't reported since the plugin started. This covers the rain and
+piezo rain gauges, lightning, and the WH31, WN34, WN35, WH54, leak and PM2.5
+channels.
+
+A sensor still paired on the gateway is never removed, even when it goes
+quiet with a flat battery, so its room and rules survive a battery change.
+Re-pairing takes minutes, well inside the day. The gateway device, the
+weather station, the indoor sensor and any sensor not in that list (soil,
+EC, CO2) are never removed by the plugin. Remove those in
+**Settings › Devices**.
+
 ### Battery readings
 
 Ecowitt sensors don't share one battery scale. The plugin works out which
@@ -257,6 +273,11 @@ broadcast out of the default interface, which may not face the gateways. Add
 a host route for `255.255.255.255` through the right interface, or list the
 gateways in **Also probe these hosts** so discovery skips the broadcast and
 asks them over HTTP (`GET /get_device_info`).
+
+If a sensor's device disappeared, the gateway had no sensor paired in its
+slot for a day (see [Sensors you no longer have](#sensors-you-no-longer-have)).
+Pair it again and the device comes back with its next report. Check its
+name and room.
 
 A failed poll is logged as a warning and retried on the next interval. When
 homeCore stops the plugin, it marks its devices offline before it exits.

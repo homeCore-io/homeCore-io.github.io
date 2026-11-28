@@ -7,7 +7,7 @@ sidebar_position: 8
 
 # Alerts that start automations
 
-Any alert can start an automation. That includes homeCore's own alerts (something wet, smoke, a device offline, a lock jammed, a low battery), your alert rules ("the freezer warmer than −10 °C for 15 minutes") and any plugin's alerts ("firmware update available"). The alert itself already tells people, through the rule's **Tell** setting in **Settings › Alerts**. Use an automation for anything else: turn the water off, flash a light, run a scene, or send the alert to another channel.
+Any alert can start an automation. That includes homeCore's own alerts (something wet, smoke, carbon monoxide, a device offline, a lock jammed, a low battery), your alert rules ("the freezer warmer than −10 °C for 15 minutes") and any plugin's alerts ("firmware update available"). The alert itself already tells people, through the rule's **Tell** setting in **Settings › Alerts**. Use an automation for anything else: turn the water off, flash a light, run a scene, or send the alert to another channel.
 
 ## Making one with "Do something…"
 
@@ -69,7 +69,7 @@ trigger: AlertActiveFor(
 
 | Field | Matches |
 |---|---|
-| `kind` | `wet`, `smoke`, `offline`, `jammed`, `low_battery`, `rule` (an alert rule's) or `plugin` (a plugin's). |
+| `kind` | `wet`, `smoke`, `carbon_monoxide`, `offline`, `jammed`, `low_battery`, `rule` (an alert rule's) or `plugin` (a plugin's). |
 | `plugin_id` | That plugin's alerts and homeCore's own alerts about its devices. `wet` with `plugin.yolink` means any YoLink leak sensor. A filter with only `plugin_id` also matches that plugin's devices going offline or wet. |
 | `topic` | A plugin's kind of alert, such as `firmware_update`. |
 | `key` | What one plugin alert is about, such as a version (`17.0.0`). |

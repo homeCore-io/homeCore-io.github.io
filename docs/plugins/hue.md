@@ -229,7 +229,9 @@ bedroom dimmer's Brighter button held" instead of on any press.
 
 The bridge device publishes `host`, `online`, `pairing_status` (`paired`,
 `unpaired` or `unreachable`), counts of its lights, scenes, rooms, zones and
-sensors, and its software update state.
+sensors, and its software update state. It takes `{"action": "refresh"}`, which
+reads the bridge again now, and `{"action": "pair_bridge"}`, which pairs with
+it after you press its button.
 
 ## Actions
 

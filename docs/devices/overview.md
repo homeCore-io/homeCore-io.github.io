@@ -7,7 +7,9 @@ sidebar_position: 1
 
 # Devices
 
-A device in homeCore is anything, physical or virtual, with a state you can read and usually command. Plugins register devices over MQTT, and homeCore keeps them in its device registry (`data/state.redb`). homeCore's own helpers and modes are devices too; see [Virtual Devices](./virtual-devices.md).
+A device in homeCore is anything, physical or virtual, with a state you can read and usually command. This page covers the device record, the shared attribute names, and how to read, command, edit and delete devices and rooms.
+
+Plugins register devices over MQTT, and homeCore keeps them in its device registry (`data/state.redb`). Devices that speak MQTT themselves, such as Tasmota and Shelly, come in through an ecosystem profile instead; see [Devices that speak MQTT](./mqtt-devices.md). homeCore's own helpers and modes are devices too; see [Virtual Devices](./virtual-devices.md).
 
 ## The device record
 
@@ -88,6 +90,9 @@ Every plugin publishes and accepts the same names for the same ideas, in the sam
 | `person_detected`, `vehicle_detected`, `animal_detected`, `package_detected` | What a camera's own detection sees now | bool |
 | `occupied` | Someone is in the area | bool |
 | `water_detected` | A leak sensor is wet | bool |
+| `smoke` | A smoke alarm detects smoke now | bool |
+| `co_detected` | A carbon monoxide alarm detects CO now | bool |
+| `air_quality` | Air quality, as the sensor rates it | `good`, `fair`, `moderate`, `poor`, `very_poor`, `extremely_poor` |
 | `tampered` | The cover or mounting was disturbed | bool |
 | `temperature` | The temperature here | °C |
 | `humidity` | Relative humidity | %, 0 to 100 |
@@ -117,7 +122,7 @@ Every plugin publishes and accepts the same names for the same ideas, in the sam
 
 A number names its unit in a suffix (`_pct`, `_ms`, `_secs`, `_w`, `_kwh`, `_a`, `_mm`) unless it is one of the names above whose unit the table sets. Fades use `_ms`; timers keep `_secs`. An idea only one plugin has, such as a WLED preset or a Hue effect, keeps that plugin's own name.
 
-Older names that these replaced include `brightness` and `level` (now `brightness_pct`), `color_temp_mirek` (now `color_temp`, in kelvin), `contact_open` and `door_open` (now `open`), `occupancy`, `tamper`, `humidity_pct`, `illuminance_lux`, `battery` and `battery_level`, and on thermostats `mode`, `target_temp`, `current_temperature` and `call_for`.
+Older names that these replaced include `brightness` and `level` (now `brightness_pct`), `color_temp_mirek` (now `color_temp`, in kelvin), `contact_open` and `door_open` (now `open`), `smoke_detected` (now `smoke`), `occupancy`, `tamper`, `humidity_pct`, `illuminance_lux`, `battery` and `battery_level`, and on thermostats `mode`, `target_temp`, `current_temperature` and `call_for`.
 
 Temperatures are always °C inside homeCore. Showing °F is the app's job, from each person's setting or the household unit (`GET` and `PUT /api/v1/system/temperature-unit`). If a plugin still sends °F or kelvin and says so, either in its schema's `unit` or in a `<name>_unit` value beside the reading, homeCore converts the reading to °C before storing it. Rules, history and every screen then see °C.
 
@@ -214,7 +219,7 @@ When a schema changes, homeCore emits `device_schema_changed` with the declared 
 
 ## Commanding a device
 
-`PATCH /api/v1/devices/{id}/state` sends a command to the device and answers `202 Accepted` with `{"status": "accepted"}`. It needs the `devices:command` scope (`devices:write` includes it).
+`PATCH /api/v1/devices/{id}/state` sends a command to the device and answers `202 Accepted` with `{"status": "accepted", "correlation_id": "…"}`. The command, the state change it causes and anything that follows carry that `correlation_id` in the event log (`GET /api/v1/events`). An id homeCore doesn't have answers `404` and sends nothing (since v0.1.121). It needs the `devices:command` scope (`devices:write` includes it).
 
 ```bash
 # Turn a light on
@@ -312,7 +317,7 @@ curl -s -X DELETE http://localhost:8080/api/v1/devices/old_sensor \
 
 A plugin device you delete stays deleted. homeCore remembers it, so the plugin reporting it again doesn't bring it back. `GET /api/v1/devices/removed` lists the devices kept out, newest first. `DELETE /api/v1/devices/removed/{id}` lets one return on its plugin's next report, with its recorded history. homeCore's own helpers and modes aren't remembered, since nothing reports them.
 
-To move rules from an old device to its replacement in one step, use `POST /api/v1/automations/repoint`.
+To move rules from an old device to its replacement in one step, use `POST /api/v1/automations/repoint` with `{"from": "old_id", "to": "new_id"}`. It needs `automations:write`. Since v0.1.130 it moves the old device's [rotations](../rules/rotations.md) too, and the answer lists them in `rotations` beside the rules in `changed`. Deleting a device doesn't change its rotations, so repoint them to the replacement.
 
 `GET /api/v1/devices/orphaned` finds devices a running plugin no longer manages. For each plugin that reports how many devices it has, homeCore compares that count with how many it holds for the plugin. The difference is the orphan count, and the least recently seen devices are listed as suspects. Check the suspects before deleting them.
 

@@ -42,7 +42,7 @@ trigger: DeviceStateChanged(
 
 If a reference matches no device, or a display name matches more than one, homeCore disables the rule and puts the problem in its `error` field. Over the API, the save is refused with `422`.
 
-homeCore resolves names in every device field a rule has: triggers (the battery triggers included), conditions, device steps, `picture_from` on `Notify`, `device_ids` in an `AlertFilter`, and steps nested in `Parallel`, `Conditional`, the repeat steps, `PingHost`, `ForEachAlert` and the `otherwise` list of `WaitAlertCleared`. Rhai scripts are the one place that takes the raw device ID only: `device_state("...")` in `ScriptExpression`, `RunScript`, the gates, and script questions in `Conditional`.
+homeCore resolves names in every device field a rule has: triggers (the battery triggers included), conditions, device steps, `picture_from` on `Notify`, `device_id` on `PlayFromRotation`, `device_ids` in an `AlertFilter`, and steps nested in `Parallel`, `Conditional`, the repeat steps, `PingHost`, `ForEachAlert` and the `otherwise` list of `WaitAlertCleared`. Rhai scripts are the one place that takes the raw device ID only: `device_state("...")` in `ScriptExpression`, `RunScript`, the gates, and script questions in `Conditional`.
 
 Mode IDs such as `mode_night` are device IDs already.
 
@@ -93,7 +93,7 @@ Event arrives (device state change, time, webhook, alert, ...)
         rules do not see this event
 ```
 
-Steps run one after another. If a step fails (an HTTP call that returns an error, a command that can't be published), the steps after it don't run, and the fire history shows the failure. A few steps only log a warning and let the rule carry on: `Notify` when sending fails, and steps that name a room, scene or alert that doesn't exist.
+Steps run one after another. If a step fails (an HTTP call that returns an error, a command that can't be published), the steps after it don't run, and the fire history shows the failure. A few steps only log a warning and let the rule carry on: `Notify` when sending fails, and steps that name a room, scene, rotation or alert that doesn't exist.
 
 Every attempt, including the skipped ones, goes into the rule's fire history. homeCore keeps the last 20 per rule and saves them, so they are still there after a restart.
 

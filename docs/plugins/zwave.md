@@ -359,3 +359,15 @@ offline before it exits.
 
 The log is `logs/hc-zwave.log` beside the plugin's config. Codes never appear
 in it.
+
+## Known limits
+
+- The plugin needs a Z-Wave JS server. It can't drive a USB stick itself.
+- Sleeping battery devices report only when they wake, and the startup poll
+  skips them.
+- Commands are never queued. One sent while Z-Wave JS is away fails after 5
+  seconds.
+- Z-Wave durations are whole seconds, so `transition_ms` is rounded.
+- An automation can turn a lock code on or off, but can't set or change one.
+- Configuration parameters live on a device's Settings tab, not in its
+  attributes, so automations can't read them.

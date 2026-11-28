@@ -7,6 +7,9 @@ sidebar_position: 1
 
 # Workspace Layout
 
+This page shows how homeCore's repositories are laid out on a developer's
+machine, and how the Rust code builds as one workspace.
+
 ## Repository structure
 
 The workspace root (`homeCore/`) is not a git repository. Each
@@ -22,6 +25,7 @@ homeCore/
 │
 ├── hc-scripts/                 ← workspace-clone.sh, run-dev.sh, deploy.sh,
 │                                  build-archive.sh, build-python-artifact.sh,
+│                                  build-node-artifact.sh,
 │                                  devenv/ (the dev shell), reusable GitHub Actions
 │                                  workflows (rust-ci.yml, rust-release.yml,
 │                                  python-release.yml, node-ci.yml, …)
@@ -55,8 +59,9 @@ homeCore/
 │   │   ├── hc-time/            ← configured-timezone helpers (never `chrono::Local`)
 │   │   ├── hc-api-types/       ← request/response types shared with Rust clients
 │   │   ├── hc-web-admin/       ← optional static-file mount for a pre-built UI
-│   │   └── hc-cli/             ← admin CLI (setup, users, API keys, broker config gen)
+│   │   └── hc-cli/             ← command-line tool (devices, scenes, rules, modes, logs, events, admin)
 │   ├── runtime-host/           ← hc-runtime-host: hosts plugins written in other languages
+│   ├── docker/                 ← Dockerfiles for the runtime images (Python, Node.js) and entrypoints
 │   ├── sdk/rust/               ← the Rust plugin SDK (crate `plugin-sdk-rs`)
 │   ├── sdk/ui/                 ← `@homecore/plugin-ui`: types for a plugin's own screens
 │   └── plugins/                ← every Rust plugin, as workspace members

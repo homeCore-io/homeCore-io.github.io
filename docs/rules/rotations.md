@@ -7,9 +7,10 @@ sidebar_position: 9
 
 # Rotations
 
-A rotation is a list of things one device can play: WLED presets or
-playlists, Sonos playlists or favorites. A rule plays it with one step, and
-homeCore picks the choice, so what plays changes on its own. Use one in place
+A rotation is a list of things one device can play: WLED presets, playlists,
+effects or palettes; Sonos playlists, favorites or inputs; Roku channels or
+inputs. A rule plays it with one step, and homeCore picks the choice, so what
+plays changes on its own. Use one in place
 of a rule that always starts the same preset at sunset, or the same favorite
 in the bathroom.
 
@@ -66,12 +67,14 @@ it does:
 - **Move it on without playing** goes to the next choice, so the next play
   is the new one. It goes to the next choice allowed now if there is one.
 
-In a rule file:
+In a rule file, the rotation is named by its ID:
 
 ```ron
-(enabled: true, action: PlayFromRotation(rotation_id: "…"))
-(enabled: true, action: AdvanceRotation(rotation_id: "…"))
+RuleAction(action: PlayFromRotation(rotation_id: "6f1c2d3e-4b5a-4c6d-8e7f-901234567890")),
+RuleAction(action: AdvanceRotation(rotation_id: "6f1c2d3e-4b5a-4c6d-8e7f-901234567890")),
 ```
+
+The fields are in [Actions](./actions.md#playfromrotation--advancerotation).
 
 **Scenes** can play from a device's list as a step too, so a scene can set
 the lights and start the music together.
@@ -85,8 +88,8 @@ that hasn't filled in its lists yet, such as a Sonos that is still starting
 up, counts as having everything.
 
 If every choice is missing, nothing plays and the rule logs a warning. A rule
-that plays from a deleted rotation does the same, and the rest of the rule
-still runs.
+that plays from a deleted rotation does the same. If no choice is allowed at
+this time, nothing plays either. In each case the rest of the rule still runs.
 
 ## Elsewhere
 

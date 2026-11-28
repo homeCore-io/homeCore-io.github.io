@@ -24,8 +24,8 @@ homeCore holds the house itself, and the UI server holds how it is shown. Everyt
 The [Docker stack](../getting-started/docker.md) runs core and the app together. It is the recommended install. The [binary release](../getting-started/binary-releases.md) tarball holds core only. To run the stack:
 
 ```sh
-git clone https://github.com/homeCore-io/docker.git homecore-docker
-cd homecore-docker
+mkdir homecore && cd homecore
+curl -fsSLO https://raw.githubusercontent.com/homeCore-io/docker/main/compose.yml
 mkdir homecore-data
 docker compose up -d
 ```
@@ -55,7 +55,7 @@ The UI server reads these from its environment:
 | `PORT` / `HOST` | `3000` / `0.0.0.0` | Where the production server listens. |
 | `HC_GO2RTC_URL` | unset | Your go2rtc address as the UI server reaches it, for live camera video. Unset, cameras show snapshots. See [Reolink](../plugins/reolink.md). |
 | `HC_EXTENSIONS_INDEX`, `HC_REGISTRY_PUBLIC_KEY` | homeCore's registry | Where the Catalog finds UI extensions. See [UI extensions](./extensions.md#settings). |
-| `HC_UPDATE_CHECK` | on | The UI server asks GitHub every six hours whether a newer core or app is out, and Settings › System says so. Set `off` to stop it. |
+| `HC_UPDATE_CHECK` | on | The UI server asks GitHub every six hours whether a newer core or app is out, and **Settings › System** says so. Set `off` to stop it. |
 
 From source you need Node: `npm install`, then `npm run dev` serves the app on port 5180. For production, `npm run build && npm start`. Neither server reads a `.env` file, so set the variables in the shell: `HC_CORE_URL=http://192.168.1.50:8080 npm run dev`.
 
@@ -81,7 +81,7 @@ The house has a look (**Settings › Look**), and each person can pick their own
 
 On a wide screen, a sidebar holds Home, Pages, Scenes and Alerts, then an Everywhere group and your rooms, with Settings and Me at the foot. Ctrl+\ (⌘\ on a Mac) folds it to icons. The header has Search, the alert count, Edit on pages you can arrange, and **Ask** when the Assistant is installed.
 
-On a phone, a bar along the bottom holds **Home · Scenes · Alerts · More** by default. Each person can choose their own bar on Me, with rooms and pages in it. An admin sets the household's default bar in Settings › Look.
+On a phone, a bar along the bottom holds **Home · Scenes · Alerts · More** by default. Each person can choose their own bar on Me, with rooms and pages in it. An admin sets the household's default bar in **Settings › Look**.
 
 ### Getting around in Console
 
@@ -117,9 +117,9 @@ A summary chip on Home, such as the lights that are on, opens a page of just tho
 
 ### In Console
 
-Home shows your rooms as tiles lit the way their lights are, with what needs attention at the top and a button to fix each one. Under that is a row of favorites and scenes, starting with **Every light off**. Edit on that row sets the house's row (Everyone) or your own (Just me). A weather band shows the conditions now, the next 24 hours and a three-day forecast. Settings › System › Units and region picks where the current conditions come from: automatic, the weather service, or one outdoor sensor. The band hides when there's no weather source.
+Home shows your rooms as tiles lit the way their lights are, with what needs attention at the top and a button to fix each one. Under that is a row of favorites and scenes, starting with **Every light off**. Edit on that row sets the house's row (Everyone) or your own (Just me). A weather band shows the conditions now, the next 24 hours and a three-day forecast. The band's **From** menu, or **Settings › System › Units and region**, picks where the current conditions come from: automatic, the weather service, or one outdoor sensor. The band hides when there's no weather source.
 
-A room opens with its picture across the header, lit by its lights, and Room on and Room off beside it. Its devices sit in tabs: Lights, Media, Climate, Doors, Water, Sensors, Switches, and Cameras when it has any. The Lights tab has faders by group, scene chips, switches and keypads. Tap a Hue lamp's label to run a scene on that lamp alone. The room's audio sits in a bar along the bottom.
+A room opens with its picture across the header, lit by its lights, and Room on and Room off beside it. Its devices sit in tabs: Lights, Switches, Timers, Media, Climate, Doors, Water, Sensors, and Cameras when it has any. The Lights tab has faders by group, scene chips, switches and keypads. Tap a Hue lamp's label to run a scene on that lamp alone. The room's audio sits in a bar along the bottom.
 
 **Customize**, in each room's header, shows what you can change with dashed outlines: favorites, which tabs show and which one the room opens on, the Lights tab's columns, the room picture, and header pills for camera events. Just me changes what you see. Everyone changes it for the household and needs the right to change household settings. The ⋯ beside a device moves it to another room or tab for everyone.
 
@@ -127,7 +127,7 @@ A room's picture can be a drawing or a photo. On a photo, each light gets a spot
 
 ### Everywhere and Cameras
 
-The Everywhere views show the whole house at once: Lights, Media, Climate, Security and Water. The sidebar shows each view's status, such as "2 open" or "1 offline". Security lists locks, doors and anything else that counts for security. Each device's Security setting (in Settings › Devices) decides whether it counts.
+The Everywhere views show the whole house at once: Lights, Media, Climate, Security and Water. The sidebar shows each view's status, such as "2 open" or "1 offline". Security lists locks, doors and anything else that counts for security. Each device's Security setting (in **Settings › Devices**) decides whether it counts.
 
 Cameras is a camera wall: live video for the camera you pick, snapshots of the others, and recent events. Live video needs `HC_GO2RTC_URL` on the app's container. Video plays only while it's on screen. Spotlight, siren and PTZ controls are there too, and sounding a siren asks first.
 
@@ -170,21 +170,23 @@ A person can unlock the full app on a display for five minutes with a PIN they s
 
 Settings has two groups. You see only the sections your role can use.
 
-House: Devices · Rooms · Scenes · Modes · Helpers · Automations · Alerts · Displays · Asking first · Pictures · Look
+House: Devices · Devices over MQTT · Rooms · Scenes · Rotations · Modes · Helpers · Automations · Alerts · Displays · Asking first · Pictures · Look
 
 System: Plugins · Extensions · People & access · Configuration · Notifications · Data & backups · Logs · Events · Audit · System
 
 | Section | What it is |
 |---|---|
 | Devices | Every device with its state, history and settings: name, room, name in rules, Security, how it's shown, button names, the hardware, which device it sits behind, and what uses it. Filters for problems such as no room, battery low and offline, and bulk actions. |
+| Devices over MQTT | Tasmota, Shelly, Zigbee2MQTT and other devices that talk MQTT, with no plugin: whether the broker is open to them, each ecosystem and its devices, device logins, and the profiles' files. Admins only. See [Devices that speak MQTT](../devices/mqtt-devices.md). |
 | Rooms | Room names, order, icons and photos. |
 | Scenes | Every scene and what provides it, which are on Home, new scenes, and import and export. |
+| Rotations | Lists of WLED presets or Sonos playlists and favorites that a rule plays one at a time, so what plays changes on its own. A device's page links to its rotations. See [Rotations](../rules/rotations.md). |
 | Helpers | Timers, switches, counters and other [virtual devices](../devices/virtual-devices.md). |
 | Automations | Rules written out in words, with when each last ran, groups by tag, dry runs and history. The editor builds a rule as sentences in three parts (When, Only if, Do). Its advanced mode edits the rule as JSON. |
 | Alerts | Time rules, such as a door left open at night. |
 | Asking first | Which commands ask for confirmation before they go. |
 | Look | The house's [look](./looks.md), the look editor, the house's theme and the household's phone bar. |
-| Plugins | Installed plugins with Start, Stop, Restart, Update and **Update all**, each plugin's settings in a form the plugin describes, its actions, its log level and its live log. **Catalog** installs new plugins from the [signed registry](../plugins/overview.md) and has a UI extensions tab. **Plugin runtimes** adds and manages [runtimes](../plugins/runtimes.md) for Python plugins. |
+| Plugins | Installed plugins with Start, Stop, Restart, Update and **Update all**, each plugin's settings in a form the plugin describes, its actions, its log level and its live log. **Catalog** installs new plugins from the [signed registry](../plugins/overview.md) and has a UI extensions tab. **Plugin runtimes** adds and manages [runtimes](../plugins/runtimes.md) for Python and Node.js plugins. |
 | Extensions | The [UI extensions](./extensions.md) installed, where each came from, and Remove. |
 | People & access | Accounts, roles, what each role allows, and API keys. |
 | Configuration | `homecore.toml` as a form, with the raw TOML and a restart button. |
@@ -197,7 +199,7 @@ System: Plugins · Extensions · People & access · Configuration · Notificatio
 
 ### Plugin screens
 
-A plugin can bring its own screens: its page in Settings › Plugins, a panel for its devices, a form in the automation editor, its devices' cards, and cards of its own to add to a page. See [Plugin Screens and Cards](../plugins/plugin-screens.md).
+A plugin can bring its own screens: its page in **Settings › Plugins**, a panel for its devices, a form in the automation editor, its devices' cards, and cards of its own to add to a page. See [Plugin Screens and Cards](../plugins/plugin-screens.md).
 
 ## What each role sees
 

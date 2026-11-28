@@ -67,7 +67,8 @@ the plugin's page in the web app, and MCP clients can call them. See
 | [hc-nuheat](./nuheat) | Rust | NuHeat Signature floor-heating thermostats |
 | [hc-mysa](./mysa) | Rust | Mysa smart thermostats |
 | [hc-reolink](./reolink) | Rust | Reolink cameras, NVRs and Home Hubs |
-| [Assistant (hc-mcp)](../tools/hc-mcp) | Python | A chat about the house, in a [plugin runtime](./runtimes) |
+| [hc-matter](./matter) | TypeScript | Matter lights, plugs, locks, blinds, thermostats and sensors, in a Node.js [plugin runtime](./runtimes) |
+| [Assistant (hc-mcp)](./assistant) | Python | A chat about the house, in a Python [plugin runtime](./runtimes) |
 
 None of these is built into homeCore. Each is released as its own package and
 installed from the registry.
@@ -277,8 +278,9 @@ The SDKs answer these themselves:
 | `cancel` / `respond` | Cancel or answer a streaming action |
 | `ui_file` | A piece of one of the plugin's screen files |
 
-The Rust SDK also answers `plugin_file` (pictures the plugin keeps) and
-`upload_chunk` (a file on its way to an action). Any other command is one of
+The Rust SDK also answers `plugin_file` (pictures the plugin keeps). The Rust
+SDK and the Node.js SDK from v0.4.7 answer `upload_chunk` (a file on its way
+to an action). Any other command is one of
 the plugin's own [actions](./capabilities).
 
 ### Heartbeat and timeout

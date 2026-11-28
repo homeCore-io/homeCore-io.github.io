@@ -15,7 +15,9 @@ Fixes, features, docs and plugins are all welcome. This page covers how to send 
 |---|---|
 | [homeCore-io/homeCore](https://github.com/homeCore-io/homeCore) | The server, its crates, the Rust plugin SDK (`sdk/rust`) and every Rust plugin (`plugins/hc-*`), in one Cargo workspace |
 | [homeCore-io/hc-web-svelte](https://github.com/homeCore-io/hc-web-svelte) | The web app |
-| [homeCore-io/hc-tui](https://github.com/homeCore-io/hc-tui), [hc-mcp](https://github.com/homeCore-io/hc-mcp) | The terminal UI, and the Assistant |
+| [homeCore-io/hc-tui](https://github.com/homeCore-io/hc-tui), [hc-mcp](https://github.com/homeCore-io/hc-mcp) | The terminal UI, and the MCP server and Assistant |
+| [hc-plugins-py](https://github.com/homeCore-io/hc-plugins-py), [hc-matter](https://github.com/homeCore-io/hc-matter) | The Python plugins, and the Matter plugin (TypeScript) |
+| [homeCore-io/hc-scripts](https://github.com/homeCore-io/hc-scripts) | Workspace scripts and the shared CI and release workflows |
 | [hc-plugin-sdk-py](https://github.com/homeCore-io/hc-plugin-sdk-py), [-js](https://github.com/homeCore-io/hc-plugin-sdk-js), [-dotnet](https://github.com/homeCore-io/hc-plugin-sdk-dotnet) | The other plugin SDKs |
 | [homeCore-io/registry](https://github.com/homeCore-io/registry) | The signed plugin index the Catalog installs from |
 | [homeCore-io.github.io](https://github.com/homeCore-io/homeCore-io.github.io) | These docs |
@@ -88,10 +90,10 @@ Add `publish_registry: false` under `with:`. Notifying the registry needs a secr
 Keep the plugin in its own repository and depend on the SDK by a homeCore tag:
 
 ```toml
-plugin-sdk-rs = { git = "https://github.com/homeCore-io/homeCore", tag = "v0.1.125" }
+plugin-sdk-rs = { git = "https://github.com/homeCore-io/homeCore", tag = "v0.1.130" }
 ```
 
-Use the newest tag, and move to newer ones as homeCore releases; the SDK is versioned with homeCore. Build a static binary for `x86_64-unknown-linux-musl`, then pack it into the package core installs, a `.tar.zst` named `plugin.<name>-<version>-linux-x86_64.tar.zst` that holds:
+Use the newest tag, and move to newer ones as homeCore releases. The SDK has its own version number (0.6.5 at v0.1.130), but it ships inside homeCore's repository, so you pin it by a homeCore tag. Build a static binary for `x86_64-unknown-linux-musl`, then pack it into the package core installs, a `.tar.zst` named `plugin.<name>-<version>-linux-x86_64.tar.zst` that holds:
 
 | File | What it is |
 |---|---|

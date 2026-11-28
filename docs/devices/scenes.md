@@ -16,6 +16,8 @@ homeCore has two kinds:
 
 In the web app, **Settings › Scenes** lists both kinds, says which plugin provides each one, and opens a native scene's editor or a plugin scene's device page. A Hue scene that exists in several rooms is one row that opens to each room's copy. The star on a row puts the scene on the Home page's scenes row.
 
+Since app v0.1.93 a speaker joins a scene as a step that plays one of its favorites or playlists, not as its volume and mute, so one scene can set the lights and start the music. Saving or trying a scene with a step left unfinished says which step. To play something different each time, use a [rotation](../rules/rotations.md) from a rule instead.
+
 ## Native scenes
 
 A native scene has an `id`, a `name`, and `states`: a map from device ID to the state to send that device.

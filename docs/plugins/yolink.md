@@ -92,7 +92,7 @@ if only `[yolink.local]` is present, and cloud mode otherwise.
 | MQTT port | `yolink.local.mqtt_port` | `18080` | Local mode event feed. |
 | Full refresh every | `yolink.poll_interval_secs` | 3600 s | How often to read every device's state as a backstop for missed reports. |
 | Re-scan for new devices every | `yolink.inventory_interval_secs` | same as full refresh | How often to read the hub's device list. |
-| Wait between devices | `yolink.poll_device_delay_ms` | 1000 ms | Pause between devices during a refresh. A hub polled too fast answers `000201 Cannot connect to device`. That means the hub is rate limiting; the device is fine. |
+| Wait between devices | `yolink.poll_device_delay_ms` | 1000 ms | Pause between devices during a refresh. Spacing reads out means fewer `000201` and `020104` errors on a large install (see [Troubleshooting](#troubleshooting)). |
 | Settle before first fetch | `yolink.initial_fetch_delay_secs` | 10 s | Wait after connecting before the first full read. 0 skips it and relies on reports and the periodic refresh. |
 | Not reporting after | `yolink.silent_after_mins` | 540 min | A battery sensor silent this long shows offline. The minimum is 5. |
 | YoLink devices | `devices` | | Every paired device, with a name and room you can change. |
@@ -116,8 +116,8 @@ person their own units.
 | Motion sensor | `motion_sensor` | `motion`, `battery_pct`, `battery_low`, `last_seen` |
 | Lock (YS7607, "LockV2") | `lock` | `locked` (writable), `open` (the door), `auto_lock_secs` (writable), `sound_level` (writable: 0 mute, 1 low, 2 medium, 3 high), `last_lock_action`, `last_lock_method`, `last_lock_event`, `last_alert`, `last_alert_at`, `last_alert_source`, `battery_pct`, `battery_low`, `last_seen`, `last_command_error` |
 | Lock (YS7606) | `lock` | `locked` (writable), the history attributes above, `battery_pct`, `battery_low`, `last_seen`, `last_command_error` |
-| Outlet, plug, switch or power strip | `switch` | `on` (writable), `power_w` (only on plugs that meter, such as the YS6602 and YS6614), `last_command_error` |
-| Siren | `switch` | `on` (writable), `alarm` |
+| Outlet, plug, switch or power strip | `switch` | `on` (writable), `power_w` (only on plugs that meter, such as the YS6602 and YS6614, or any plug that has reported power), `last_command_error` |
+| Siren | `switch` | `on` (writable), `alarm`, `last_command_error` |
 
 The hub itself is not a device. Device types the plugin doesn't know are
 skipped.
@@ -170,7 +170,7 @@ low battery. The plugin adds these:
 
 | Alert | Severity | When | Clears |
 |---|---|---|---|
-| Lock didn't lock or unlock | error, on by default | The lock reported `LockFailed` or `UnLockFailed`: the bolt jammed or the door was in the way. | On its next lock or unlock that works, or after 12 hours. |
+| Lock didn't lock or unlock | error, on by default | The lock reported a failed lock or unlock, or a jam: the bolt stuck or the door was in the way. | On its next lock or unlock that works, or after 12 hours. |
 | Door left open | warning, on by default | A door sensor's or lock's "still open" reminder, as set in the YoLink app. | When it closes. |
 | Leak sensor fault | warning, on by default | A probe fault or freezing, so it may not notice water. | When the sensor reports it fixed. |
 | Sensor not reporting | warning, off by default | A battery sensor missed its check-ins. homeCore's Offline alert says the same, so this one stays off unless you turn it on. | When it reports. |
@@ -238,7 +238,8 @@ apart, then exits and homeCore restarts it.
 |---|---|
 | `hub_unreachable` at startup | Check the hub's address and the Client ID and Secret. In local mode, check the Network ID too. |
 | `stream_disconnected` keeps coming back | A rejected credential looks like a dropped connection. Check the Client ID and Secret. Cloud mode also needs outbound internet. |
-| Polls fail with `000201 Cannot connect to device` | The hub is rate limiting. Raise **Wait between devices**. |
+| Polls fail with `000201 Cannot connect to device` | The hub couldn't reach the device by radio. Usually the channel is busy, and the plugin retries after 1 and 2 seconds. A device still unreachable after that shows offline; flat batteries and a device out of range look the same. On a large install, raise **Wait between devices**. |
+| Commands or polls fail with `020104` or `010301` | YoLink is throttling: more than six requests to one device in a minute, or too many on the account. The plugin retries after 10 and 20 seconds. Raise **Wait between devices**. |
 | A newly paired device doesn't appear | Run **Rescan devices**, or lower **Re-scan for new devices every**. |
 | A sensor shows "Not reporting" | Replace its batteries, or check that it is in range of the hub. |
 

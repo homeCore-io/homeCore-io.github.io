@@ -506,6 +506,30 @@ Rule(
 
 ---
 
+## 13. Sunset: a different porch preset each evening
+
+Play the next WLED preset from a [rotation](./rotations.md) at sunset, so the porch doesn't look the same every night. Make the rotation first in **Settings › Rotations**, and copy its ID into the rule.
+
+```ron
+Rule(
+    id: "00000000-0000-0000-0000-000000000000",
+    name: "Porch, evening preset",
+    enabled: true,
+    priority: 10,
+    tags: ["outdoor", "lighting"],
+
+    trigger: SunEvent(event: Sunset, offset_minutes: 0),
+
+    actions: [
+        RuleAction(action: PlayFromRotation(rotation_id: "6f1c2d3e-4b5a-4c6d-8e7f-901234567890")),
+    ],
+)
+```
+
+Which preset plays, and how often it changes, is set on the rotation, not in the rule.
+
+---
+
 ## Debugging rules
 
 The app shows all of this on each automation's page: **Test it**, **Run it now** and **Recent runs**. See [The automation editor](./editor.md#testing-and-running). Over the API:

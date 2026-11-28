@@ -147,6 +147,11 @@ manifest's `api_scopes`. Each time the manifest is published (every start),
 homeCore makes the plugin an API key with those scopes and sends it with the
 `api_access` management action, params `{url, key, scopes}`.
 
+- Only a plugin homeCore knows gets a key: one listed in `homecore.toml`,
+  installed from the Catalog or placed on a runtime, or given its own
+  `[[broker.clients]]` login. A manifest from any other id gets nothing
+  (since v0.1.129). Run a plugin by hand with a `[[broker.clients]]` entry
+  if it needs REST access.
 - `url` is homeCore's REST base as the plugin reaches it, ending in
   `/api/v1`: loopback for a plugin homeCore runs, or the address its
   [runtime](./runtimes) was added with.
@@ -199,12 +204,20 @@ status that a plugin's screens read.
 
 ### Files sent to an action
 
-`POST /api/v1/plugins/{id}/upload/{action}` sends a file of up to 32 MiB to an
-action, such as a firmware image or a backup to restore. The action's role
-applies. The SDK receives the file in pieces and runs the action with a local
-`file_path` param, then removes the file once the action has replied. Query
-parameters arrive as params, as strings. Only the Rust SDK supports this so
-far; see [Developing Plugins](./developing-plugins#files-sent-to-an-action).
+`POST /api/v1/plugins/{id}/upload/{action}` sends a file to an action, such
+as a firmware image or a backup to restore. The request body is the file,
+from 1 byte to 32 MiB.
+
+- The action must be on the manifest (404 otherwise), and its role applies
+  as it does on `command`.
+- homeCore sends the file to the plugin in pieces (`upload_chunk`), then
+  runs the action. The SDK hands the action a local `file_path` param and
+  removes the file afterwards.
+- Query parameters arrive as params, as strings. `?name=` is the file's
+  name.
+
+The Rust SDK and the Node.js SDK (0.4.7 and later) support it. See
+[Developing Plugins](./developing-plugins#files-sent-to-an-action).
 
 ### Streaming actions (`stream: true`)
 
@@ -368,10 +381,13 @@ A plugin's own screens run actions through `host.action`, `host.query`,
 
 ## In hc-mcp
 
-The MCP server has three tools for plugin actions:
+The MCP server has four tools for plugin actions:
 
 - `list_plugin_actions` flattens every plugin's manifest into one list. It is
   always available.
+- `query_plugin_action(plugin_id, action, params)` runs a `read_only` action
+  through `query`. It needs only permission to read devices, and is always
+  available.
 - `invoke_plugin_action(plugin_id, action, params)` runs a sync action and
   returns the reply. It refuses streaming actions.
 - `await_streaming_plugin_action(plugin_id, action, params, timeout_secs)`
@@ -387,24 +403,12 @@ The last two change things, so they are off until you allow them with
 
 ## Adding actions to your plugin
 
-[Developing Plugins](./developing-plugins#capability-manifest) shows the SDK
-calls. In short, in Rust:
-
-```rust
-let mgmt = client
-    .enable_management(60, Some(VERSION.into()), Some(config_path), None)
-    .await?
-    .with_capabilities(plugin_sdk_rs::types::Capabilities {
-        spec: "1".into(),
-        actions: vec![/* ... */],
-        ..Default::default() // plugin_id is filled in by the SDK
-    })
-    .with_custom_handler(/* sync action dispatch */)
-    .with_streaming_action(StreamingAction::new(
-        "my_streaming_action",
-        |ctx, params| async move { /* emit progress / items / complete */ },
-    ));
-```
+In Rust, declare the actions with `with_capabilities`, answer sync ones in
+`with_custom_handler` (or `with_async_handler`), and register each streaming
+one with `with_streaming_action`. The other SDKs pass a `Capabilities` to
+their `enable_management` and answer in `on_action` / `onAction` /
+`OnAction`. [Developing Plugins](./developing-plugins#capability-manifest)
+has the code for each.
 
 ## Rules that don't change in spec 1
 

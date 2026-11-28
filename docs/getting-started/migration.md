@@ -21,13 +21,14 @@ puts the files in place on its next start.
 |---|---|
 | Core | Installed fresh on the new machine |
 | Plugins | Reinstalled on the new machine, before or after the restore |
-| Device registry, users, scenes, areas, plugin runtimes (`state.redb`) | In the backup |
+| Device registry, users, API keys, scenes, rooms, rotations, plugin runtimes (`state.redb`) | In the backup |
 | History (`history.db`) | In the backup |
 | `homecore.toml`, `modes.toml`, `mode_definitions.json` | In the backup |
 | Rules (`rules/*.ron`) | In the backup |
 | Calendars (`config/calendars/`) | In the backup |
 | Plugin settings, credentials included | In the backup, one file per plugin |
-| `config/glue.toml` and your own profiles in `config/profiles/` | Not in the backup. Copy them by hand if you use them. |
+| `config/glue.toml` | Not in the backup. Copy it by hand if you use it. |
+| `config/profiles/`: the MQTT ecosystems you turned on, your changes to them, and device logins (`logins.toml`) | Not in the backup. Copy the folder by hand if you use [devices that speak MQTT](../devices/mqtt-devices.md). |
 | JWT signing secret (`data/jwt_secret`) | Not in the backup. Copy it by hand if you want old access tokens to keep working. |
 | Audit log | Not in the backup |
 | The web app's data (pages, everyone's Home, displays, looks, pictures) | Not in homeCore's backup. Save it from the app (see step 1). |
@@ -39,7 +40,7 @@ so keep it somewhere safe.
 ## Step 1: Back up the old machine
 
 In the web app, open **Settings › Data & backups** and choose
-**Back up now**. Then use the "save them too" link under it to save the
+**Back up now**. Then use the **save them too** link under it to save the
 app's own data as well.
 
 Or take homeCore's backup through the API with an admin token:
@@ -62,7 +63,12 @@ under its home directory. The newest of those works too.
 If you want, copy the JWT secret from the old machine's data directory
 (`data/jwt_secret`, or `homecore-data/data/jwt_secret` under Docker).
 
-Note which plugins are installed (Settings › Plugins, or
+If you use devices that speak MQTT, also copy `config/profiles/` (under
+Docker, `homecore-data/config/profiles/`). It holds the ecosystems you
+turned on and the devices' logins, and the backup leaves it out. Put it in
+place on the new machine while homeCore is stopped.
+
+Note which plugins are installed (**Settings › Plugins**, or
 `GET /api/v1/plugins`). You'll install the same ones on the new machine.
 
 Copy the archive to the new machine:
@@ -75,12 +81,12 @@ scp homecore-backup-*.zip user@new-machine:~/
 
 Use whichever install suits the new machine:
 
-- [Docker](./docker): create the compose file and an empty `homecore-data`
+- [Docker](./docker.md): create the compose file and an empty `homecore-data`
   directory. This is the usual choice.
-- [Binary release](./binary-releases): extract the core archive and copy
+- [Binary release](./binary-releases.md): extract the core archive and copy
   `config/homecore.toml.example` to `config/homecore.toml`. `/opt/homecore`
   is a good place for it.
-- [Build from source](./installation#build-from-source): to run a build
+- [Build from source](./installation.md#build-from-source): to run a build
   that isn't released yet.
 
 The restore brings back the old `homecore.toml`, so don't bother tuning the
@@ -103,7 +109,7 @@ block comes back with `homecore.toml` in the restore.
 
 ## Step 4: Restore the backup
 
-In the app, use **Restore** on Settings › Data & backups. Or, through the
+In the app, use **Restore** on **Settings › Data & backups**. Or, through the
 API, get a token on the new machine (with the temporary admin password) and
 ask homeCore what the archive would restore, without changing anything:
 
@@ -153,15 +159,15 @@ homeCore prints the `restored` and `skipped` lists to stderr (the journal,
 or `docker logs`) when it applies the restore.
 
 Finally, put back the app's own data from the file you saved in step 1, on
-the same Settings › Data & backups page.
+the same **Settings › Data & backups** page.
 
-See [Backup & Restore](../administration/backup-restore) for the details of
+See [Backup & Restore](../administration/backup-restore.md) for the details of
 both endpoints.
 
 ## Step 5: Review the config for the new machine
 
 The restored `config/homecore.toml` is the old machine's. Check it against
-the new one, in Settings › Configuration or in the file:
+the new one, in **Settings › Configuration** or in the file:
 
 ```toml
 [server]
@@ -239,7 +245,7 @@ sudo journalctl -u homecore -f
 ```
 
 If you started homeCore by hand for steps 3 and 4, stop it before starting
-the service. See [systemd deployment](../administration/systemd-deployment)
+the service. See [systemd deployment](../administration/systemd-deployment.md)
 for more.
 
 ## Step 7: Check it works
@@ -265,15 +271,15 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 websocat "ws://localhost:8080/api/v1/events/stream?token=$TOKEN"
 ```
 
-In the app, Settings › System shows the same health and counts, and
-Settings › Plugins shows each plugin running.
+In the app, **Settings › System** shows the same health and counts, and
+**Settings › Plugins** shows each plugin running.
 
 ## Fresh install (nothing to move)
 
 Skip steps 1 and 4. After installing:
 
 1. Set `[location]` (latitude, longitude, timezone) in
-   `config/homecore.toml` or Settings › Configuration. The JWT secret is
+   `config/homecore.toml` or **Settings › Configuration**. The JWT secret is
    generated for you.
 2. Start homeCore and sign in as `admin` with the password from
    `INITIAL_ADMIN_PASSWORD`. Change it, then delete the file.
@@ -285,8 +291,8 @@ Skip steps 1 and 4. After installing:
 
 ```
 [ ] homeCore backup made and checked on the old machine
-[ ] Web app data saved (Settings › Data & backups, "save them too")
-[ ] jwt_secret, glue.toml and custom profiles copied (optional)
+[ ] Web app data saved (**Settings › Data & backups**, **save them too**)
+[ ] jwt_secret, glue.toml and config/profiles/ copied (optional)
 [ ] Archive copied to the new machine
 [ ] homeCore installed on the new machine and started once
 [ ] Same plugins installed on the new machine
