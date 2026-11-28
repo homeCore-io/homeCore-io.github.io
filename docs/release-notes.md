@@ -30,6 +30,114 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.93, 2026-11-28
+
+- **Rotations: presets and playlists that change on their own.** In
+  Settings › Rotations, pick a device, tick the WLED presets, playlists or
+  effects, or the Sonos playlists or favorites, to choose among, and say in
+  what order (in turn, shuffled, random) and how often it moves on (each
+  time, every N hours, days or weeks, or on a schedule). A rule plays it with
+  the new step **Play from a rotation**. See [Rotations](./rules/rotations.md).
+- **A choice can be limited to some times, days or modes**: a calmer
+  playlist only at night, a preset only at weekends. Outside its limits it
+  is passed over, and the period's own choice comes back when it is allowed
+  again.
+- **Scenes for music and lights together.** A speaker joins a scene as a
+  step that plays a favorite or playlist, rather than as its volume and
+  mute. Saving or trying a scene with a step left unfinished says which step.
+- **In a step's command list, what a device plays comes first.** A
+  speaker's favorites and playlists are a list to pick from, not a box to
+  type a name into.
+- A device's page links to its rotations, or offers to make one.
+- **Fixed** (none of these were released):
+  - the rotation editor asks before you leave with unsaved changes, and
+    **Play now** says it plays what's saved;
+  - a deleted mode a choice was limited to can be unticked; before, the
+    rotation couldn't be saved;
+  - a Sonos still starting up no longer shows every choice as gone;
+  - a favorite listed twice under one title no longer breaks the page;
+  - rotations stay current after the live connection drops and comes back.
+
+### Upgrade notes
+
+Rotations need homeCore v0.1.130.
+
+### Release matrix
+
+**Tagged:** `v0.1.93` (hc-web-svelte).
+
+---
+
+## v0.1.130, 2026-11-28
+
+- **Rotations.** A shared list of commands for one device, such as WLED
+  presets or Sonos playlists and favorites, that a rule plays one at a time.
+  homeCore picks what plays: in turn, shuffled or at random, moving on each
+  time, every N hours, days or weeks, or on a cron schedule. New rule steps
+  `PlayFromRotation` (on its own device, or another of the same plugin) and
+  `AdvanceRotation` (skip). New API `/api/v1/rotations`, and events
+  `rotation_changed`, `rotation_removed` and `rotation_advanced`, which need
+  `automations:read`. See [Rotations](./rules/rotations.md).
+  - A choice can be limited to modes, a time range or days. Within a period,
+    another choice stands in while it isn't allowed.
+  - A choice the device no longer lists (a deleted playlist, a removed
+    preset) is skipped and flagged, and plays again if the device lists it
+    again.
+  - A play whose command can't be sent leaves the rotation where it was.
+  - Saving refuses a choice its device has no command for.
+- **Repointing a replaced device** (`POST /automations/repoint`) moves its
+  rotations too, and the answer lists them in `rotations`.
+- `GET /automations?device_id=` now also lists rules that play a rotation on
+  that device.
+
+### Upgrade notes
+
+None. Existing rules and devices are unchanged.
+
+### Release matrix
+
+**Tagged:** `v0.1.130` (core). Images `hc-runtime-python:0.1.130` and
+`hc-runtime-node:0.1.130`.
+
+---
+
+## hc-mcp v0.1.6, 2026-11-28
+
+- **Fixed: an id could reach a device the security check never saw.** Ids
+  were put into request paths as given, so an id such as
+  `light.lamp/../lock.front` reached the lock while the check, which compares
+  ids, saw no lock. Ids now travel as one escaped path segment, and `.` and
+  `..` are refused. This affected the Assistant and MCP clients alike.
+- **Rotations:** `list_rotations` (with what plays now and next, and any
+  choice that's missing), `play_rotation` and `skip_rotation`. Playing a
+  rotation for a lock or door needs `security`, as any change to one does.
+
+### Upgrade notes
+
+Update even if you don't use rotations: the fix covers every tool that names
+a device, scene, automation or plugin. Rotations need homeCore v0.1.130.
+
+### Release matrix
+
+**Tagged:** `v0.1.6` (hc-mcp), in the plugin registry as `plugin.mcp`.
+
+---
+
+## hc-tui v0.1.10, 2026-11-28
+
+- **A Rotations screen**, under Settings: each rotation, with what plays now
+  and next and any choice that's missing. Play or skip from there.
+
+### Upgrade notes
+
+Rotations need homeCore v0.1.130.
+
+### Release matrix
+
+**Tagged:** `hc-tui v0.1.10`.
+
+---
+
 ## v0.1.129, 2026-11-27
 
 - **Fixed: after a restart, core heard at most 100 of the broker's retained
