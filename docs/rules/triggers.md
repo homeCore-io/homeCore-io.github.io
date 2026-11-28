@@ -91,7 +91,7 @@ Without `attribute`, the trigger fires on every state update from the device, an
 
 `to`, `from`, `not_to` and `not_from` compare JSON values exactly, so `21` and `21.0` are different values. Write the value the way the device reports it.
 
-About `for_duration_secs`: homeCore waits the full time and then looks at the device's current value once. It does not watch the value in between, so a value that changes away and comes back during the wait still counts. With `device_ids`, that look is at `device_id`, the first device, whichever device changed. When a rule fires this way, the `trigger_*()` Rhai functions return empty values.
+About `for_duration_secs`: homeCore waits the full time and then looks at the device's current value once. It does not watch the value in between, so a value that changes away and comes back during the wait still counts. With `device_ids`, it looks at the device that changed (from homeCore v0.1.131; before, it looked at `device_id` whichever device changed). When a rule fires this way, the `trigger_*()` Rhai functions return empty values.
 
 Examples:
 

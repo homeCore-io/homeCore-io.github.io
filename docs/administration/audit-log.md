@@ -40,12 +40,13 @@ which fields the change touched. Field values aren't recorded, because a
 plugin's settings can hold passwords. The exception is `enabled`, the
 change people ask about most.
 
-Commanding a device, activating a scene and testing a rule are uses, and
-aren't recorded. Neither are reads.
+From homeCore v0.1.131, [rotations](../rules/rotations.md) (made, changed,
+deleted, skipped) and **Settings › Devices over MQTT** (profiles, their
+files, turning them on or off, and making, removing or resetting a device
+login, never its password) are recorded too. Before that they weren't.
 
-Some changes aren't recorded yet: [rotations](../rules/rotations.md), and
-anything done in **Settings › Devices over MQTT**, including making and
-removing device logins.
+Commanding a device, activating a scene, playing a rotation and testing a
+rule are uses, and aren't recorded. Neither are reads.
 
 Recording is best effort. If writing an entry fails, homeCore logs a
 warning and the change still goes ahead, so a problem with the audit
