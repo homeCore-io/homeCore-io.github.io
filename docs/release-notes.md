@@ -30,6 +30,36 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-mcp v0.1.7, 2026-11-28
+
+- **Fixed: on a large house the Assistant couldn't find many devices.**
+  Its device list was cut partway through: with 203 devices it saw 96. A
+  question about a device past the cut, such as a camera, led it to search
+  until the chat failed. Now:
+  - `list_devices` narrows by words in a name, id, room or type, by room,
+    or by device type;
+  - a list too long to show whole names every device, without its
+    attributes, and says how to narrow it;
+  - any other long answer is cut at a whole entry and says how many it
+    left out.
+- **Long questions cost less.** Each request to Claude is cached, so a
+  look-up over several steps no longer re-sends, and re-bills, the whole
+  chat each time. That also makes the API key's per-minute limit much less
+  likely to stop a chat.
+- **A chat that stops says why in homeCore's log**: a failed call to
+  Claude, a tool that failed, or the step limit. Before, it was only shown
+  in the chat.
+
+### Upgrade notes
+
+Update the Assistant from the Catalog. It includes v0.1.6's security fix.
+
+### Release matrix
+
+**Tagged:** `v0.1.7` (hc-mcp), in the plugin registry as `plugin.mcp`.
+
+---
+
 ## App v0.1.93, 2026-11-28
 
 - **Rotations: presets and playlists that change on their own.** In
