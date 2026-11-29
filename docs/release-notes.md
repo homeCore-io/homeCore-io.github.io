@@ -30,6 +30,82 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.94, 2026-11-28
+
+- **What's new opens these release notes**, rather than a GitHub release
+  page, from the update notice and the System page.
+- In Settings › System, the whitelist is now labelled **Addresses signed in
+  as Admin**, and its help says it takes single addresses only. A range was
+  always skipped; the old label said it took one.
+
+### Upgrade notes
+
+None.
+
+### Release matrix
+
+**Tagged:** `v0.1.94` (hc-web-svelte).
+
+---
+
+## v0.1.131, 2026-11-28
+
+- **Fixed: a "device changed" trigger with several devices and a minimum
+  time checked the wrong device.** Its "for at least" check always looked at
+  the first device listed. A rule such as "either door open for 5 minutes"
+  never fired for the second door, and could fire for it while the first
+  door was the one open. It now checks the device that changed. See
+  [Triggers](./rules/triggers.md).
+- **The audit log records more:** rotations being created, changed, deleted
+  and skipped, and every change in Settings › Devices over MQTT, including
+  device logins and password resets (never the password itself). Playing a
+  rotation is a use, like running a scene, and isn't recorded. See
+  [Audit log](./administration/audit-log.md).
+- The whitelist setting's label and help, as in App v0.1.94.
+
+### Upgrade notes
+
+None. A rule with one device in its trigger behaves as before.
+
+### Release matrix
+
+**Tagged:** `v0.1.131` (core), `hc-isy-v0.1.16`. Images
+`hc-runtime-python:0.1.131` and `hc-runtime-node:0.1.131`.
+
+---
+
+## hc-isy v0.1.16, 2026-11-28
+
+- The username defaults to `admin` when the config file leaves it out,
+  matching the settings form and the example config.
+
+### Upgrade notes
+
+None.
+
+### Release matrix
+
+**Tagged:** `hc-isy-v0.1.16`.
+
+---
+
+## hc-mcp v0.1.8, 2026-11-28
+
+- **How to set it up**, on the Assistant page, opens the
+  [hc-mcp docs](./tools/hc-mcp.md#the-mcp-server) instead of the GitHub
+  README.
+- The Assistant's built-in guides are up to date with the docs.
+
+### Upgrade notes
+
+Update the Assistant from the Catalog.
+
+### Release matrix
+
+**Tagged:** `v0.1.8` (hc-mcp), in the plugin registry as `plugin.mcp`.
+
+---
+
 ## hc-mcp v0.1.7, 2026-11-28
 
 - **Fixed: on a large house the Assistant couldn't find many devices.**
