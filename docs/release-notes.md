@@ -30,6 +30,27 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.95, 2026-11-29
+
+- **Plugin updates show where you look for them.** Each plugin on a plugin
+  runtime's card now shows **Update to …** when the registry has a newer
+  version, and the tag opens the plugin's page to update it. Before, only the
+  plugin's own page said so.
+- **The Plugins list notices new versions while it's open.** It checked the
+  registry once, when it opened, so a version released while it was open
+  never showed. It checks again every five minutes and when you come back to
+  the tab.
+
+### Upgrade notes
+
+None.
+
+### Release matrix
+
+**Tagged:** `v0.1.95` (hc-web-svelte).
+
+---
+
 ## App v0.1.94, 2026-11-28
 
 - **What's new opens these release notes**, rather than a GitHub release
