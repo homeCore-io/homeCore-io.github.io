@@ -30,6 +30,51 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-wled v0.1.27, 2026-11-29
+
+- **Fixed: after a controller restarted, homeCore kept showing its old
+  state.** A controller that restarts or loses power never closes its live
+  connection, so the plugin waited on a dead one and heard nothing more. A
+  controller that came back lit with its power-on preset still showed Off.
+  The plugin now checks the connection every 30 seconds and reconnects
+  after 75 seconds of silence. When it sees that a controller restarted, it
+  reads its state again at once.
+
+### Upgrade notes
+
+Update WLED from the Catalog.
+
+### Release matrix
+
+**Tagged:** `hc-wled-v0.1.27`.
+
+---
+
+## hc-mcp v0.1.9, 2026-11-29
+
+- **Fixed: the second message in a chat failed** with "Invalid `signature`
+  in `thinking` block". The Assistant's instructions to Claude included the
+  time, so they changed with every message, and Claude's earlier reasoning
+  is only accepted under the same instructions. The time now goes with each
+  message, and the instructions stay the same for the whole chat. If an
+  admin changes the Assistant's settings mid-chat, the earlier reasoning is
+  left out rather than refused. Chats that already hit the error work again.
+- **A reply that looked things up but said nothing** is now asked for its
+  answer once, and says so if there still isn't one. Before, only the step
+  chips showed.
+- Instructions that stay the same also mean more of each request is cached,
+  so a long chat costs less.
+
+### Upgrade notes
+
+Update the Assistant from the Catalog.
+
+### Release matrix
+
+**Tagged:** `v0.1.9` (hc-mcp), in the plugin registry as `plugin.mcp`.
+
+---
+
 ## App v0.1.95, 2026-11-29
 
 - **Plugin updates show where you look for them.** Each plugin on a plugin
