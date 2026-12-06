@@ -102,6 +102,7 @@ const sidebars = {
         'administration/audit-log',
         'administration/metrics',
         'administration/system-status',
+        'administration/troubleshooting',
         'administration/broker',
         'administration/systemd-deployment',
         'administration/deployment-checklist',
