@@ -30,6 +30,80 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.96, 2026-12-05
+
+- **Plugins show their health.** Each plugin's page, the plugin list and
+  the System tile now show what homeCore found wrong with a plugin, such as
+  "keeps being knocked off homeCore", above the plugin's own messages.
+  Before, a plugin could be failing while it still showed as running.
+- **Rule history says when a command may not arrive.** A step that sent a
+  command to a device whose plugin can't act on it now reads "sent, but …
+  can't act on it", and the run reads "Ran, but a command may not arrive".
+  Before, those runs showed as plain successes.
+
+### Upgrade notes
+
+Needs core v0.1.132 for plugin health. With an older core, nothing changes.
+
+### Release matrix
+
+**Tagged:** `v0.1.96` (hc-web-svelte).
+
+---
+
+## hc-mcp v0.1.10, 2026-12-05
+
+- When devices ignore commands, the Assistant now reads each plugin's
+  **health** rather than its running status, so it finds a plugin that runs
+  but can't act.
+
+### Upgrade notes
+
+Update the Assistant from the Catalog. Needs core v0.1.132.
+
+### Release matrix
+
+**Tagged:** `v0.1.10` (hc-mcp), in the plugin registry as `plugin.mcp`.
+
+---
+
+## v0.1.132, 2026-12-05
+
+- **homeCore notices when a plugin can't do its job.** Each plugin now has
+  a health: ok, degraded or failing. A plugin is failing when it has stopped,
+  when it raises an error of its own (such as "Cannot reach the Hue bridge"),
+  or when **something else keeps connecting under its name** and pushing it
+  off homeCore. In that case most commands to its devices are lost while the
+  plugin still looks connected. Before, nothing showed it: rules reported
+  success while the lights stayed off. See
+  [Plugin alerts](./plugins/plugin-alerts.md).
+- **A failing plugin raises an alert** that says what to look for. It shows
+  in the alert bell and goes to your notification channel, unless the
+  plugin already raises its own alert for the same problem.
+- **Rule history marks commands that may not arrive.** A step that sent a
+  command to a device of a failing plugin is shown as a warning, with the
+  reason.
+- **A plugin homeCore runs that keeps being pushed off is restarted**, at
+  most once an hour. If the other connection was the plugin's own, that ends
+  it. If not, the alert stays up.
+- `health` is on the plugin endpoints of the API, for scripts and the
+  Assistant.
+- **hc-hue 0.2.10:** the "Cannot reach the Hue bridge" message now gives
+  the bridge's full answer, including its HTTP status, instead of only "the
+  Hue bridge refused the request".
+
+### Upgrade notes
+
+None. Plugins need no update for health; the Hue update only improves its
+message.
+
+### Release matrix
+
+**Tagged:** `v0.1.132` (core), `hc-hue-v0.2.10`. Images
+`hc-runtime-python:0.1.132` and `hc-runtime-node:0.1.132`.
+
+---
+
 ## hc-wled v0.1.27, 2026-11-29
 
 - **Fixed: after a controller restarted, homeCore kept showing its old
