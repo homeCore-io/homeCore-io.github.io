@@ -30,6 +30,130 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.97, 2026-12-06
+
+- **Settings › System › Diagnostics** shows what's wrong in one place: a
+  plain-language summary first, then plugins that aren't well, connections
+  the broker keeps pushing off, commands that didn't work, rule steps with
+  trouble, devices gone quiet, restarts homeCore made, and recent warnings.
+  From there you can **refuse a stray connection** at the broker for a
+  while. See [When something's wrong](./administration/troubleshooting.md).
+- **A plugin's page shows its connection**: which copy is running (process
+  id), how often it reconnected or was pushed off, commands it couldn't
+  take, what homeCore did about it, and the plugin's own diagnostics.
+- **Rule history shows whether each command worked**: confirmed, no
+  response, or failed with the plugin's reason. A step waits a few seconds
+  as "pending" while homeCore listens for the answer.
+- When you command a device whose plugin isn't well, the app says so.
+- The **Events** page says when a command got no response or failed, and
+  the **Audit** page says who refused or let back a connection at the broker.
+
+### Upgrade notes
+
+Needs core v0.1.133 for Diagnostics, connections and command results. With
+an older core the Diagnostics entry is hidden and the rest shows nothing new.
+
+### Release matrix
+
+**Tagged:** `v0.1.97` (hc-web-svelte).
+
+---
+
+## hc-mcp v0.1.11, 2026-12-06
+
+- Ask the Assistant **"what's wrong?"**: its new `whats_wrong` tool reads
+  homeCore's Diagnostics and answers from it.
+- It can list who is connected to the broker (`broker_connections`) and,
+  when you allow broker changes (`HC_MCP_ALLOW_WRITE` with `broker`),
+  refuse a stray connection for a while (`broker_deny`).
+- Log tools can search (`q`) and read the warnings kept on disk across a
+  restart (`persisted`); `log_summary` counts what has been logged by kind
+  and by plugin.
+- Rule run answers say which steps' commands got no response or failed, and
+  which are still waiting.
+
+### Upgrade notes
+
+Update the Assistant from the Catalog. The new tools need core v0.1.133;
+with an older core they fall back to what it has.
+
+### Release matrix
+
+**Tagged:** `v0.1.11` (hc-mcp), in the plugin registry as `plugin.mcp`.
+
+---
+
+## v0.1.133, 2026-12-06
+
+This round is about finding out, quickly and without a shell on the box,
+why something in the house isn't working, and fixing the Hue problem that
+started it: a second connection inside the Hue plugin that kept pushing the
+first off homeCore, so Hue lights ignored commands while rules said "ok".
+
+- **The Hue double connection is fixed** (hc-hue 0.2.11). A failed bridge
+  refresh no longer starts a second connection; every plugin SDK now
+  refuses to connect twice under one plugin id in one process.
+- **homeCore checks that commands work.** After a command to a plugin's
+  device, homeCore waits up to 5 seconds for the device to report what the
+  command changed, or for the plugin to say it acted (or couldn't, and
+  why). A command that gets neither is reported as having no response.
+  Commands that change nothing homeCore can see, such as turning on a light
+  that's already on, aren't waited on. Rule history, the Events page and
+  plugin health all use this; a plugin whose commands keep going unanswered
+  becomes degraded, then failing, with an alert.
+- **Diagnostics** (`GET /api/v1/diagnostics`): one view of everything
+  wrong, starting with plain sentences. The app and the Assistant use it.
+- **Who's connected to the broker** (`GET /api/v1/broker/connections`):
+  every connection with its address, and recent ones that closed and why,
+  so a stray copy of a plugin can be found from anywhere.
+- **The broker deny list** (`/api/v1/broker/deny`): refuse a client id
+  and/or address for a while. It's kept on disk, so it outlasts a restart.
+  It works when the broker asks for logins; it never refuses homeCore
+  itself, nor an address-only entry for homeCore's own machine.
+- **More plugin health problems**: two copies of a plugin running at once
+  (naming both process ids), a plugin whose devices have gone silent though
+  commanded, and commands not working. One cause raises one alert, however
+  its signs come and go. A plugin you stopped is never restarted for you.
+- **Logs**: search with `q=`, a summary by kind and plugin
+  (`/logs/summary`), and warnings and errors kept on disk in
+  `logs/warn.jsonl`, readable after a restart with `persisted=true`. Secrets
+  are masked in every log line before anyone can read it. Python plugins'
+  warnings now count as warnings.
+- **Rule runs are saved as soon as they finish**, and updated when their
+  commands settle, so a restart can't lose one.
+- **Plugins report more about themselves**: which copy is running, how
+  often they reconnected or were pushed off, commands they had to drop
+  (now answered "busy" rather than silence), and a wrong broker password as
+  "login refused" instead of retrying quietly forever.
+- **Plugin runtimes withdraw a "keeps exiting" warning** once the plugin
+  has recovered (runtime host 0.2.5). Before, it could stay up for days.
+- New docs page: [When something's wrong](./administration/troubleshooting.md).
+
+### Upgrade notes
+
+- Update the plugins from the Catalog to get their new reports; they work
+  with an older core, and an older plugin works with this core (it just
+  reports less).
+- Plugin alerts about a connection problem now share one id per plugin,
+  `plugin_health:<plugin>:connection`. An automation that matched the old
+  `…:knocked_off` or `…:duplicate_instance` ids needs updating.
+- Plugin authors: the .NET SDK now targets .NET 10 (it was .NET 8). Each SDK
+  has a `cmd/result` helper to say how a command went; see
+  [Developing plugins](./plugins/developing-plugins.md).
+
+### Release matrix
+
+**Tagged:** `v0.1.133` (core, with runtime host 0.2.5 and the Rust plugin
+SDK 0.6.6), `hc-hue-v0.2.11`, `hc-caseta-v0.1.19`, `hc-ecowitt-v0.1.29`,
+`hc-isy-v0.1.17`, `hc-lutron-v0.1.28`, `hc-mysa-v0.1.3`,
+`hc-nuheat-v0.1.4`, `hc-reolink-v0.1.8`, `hc-roku-v0.1.17`,
+`hc-sonos-v0.1.23`, `hc-thermostat-v0.1.24`, `hc-weather-v0.1.5`,
+`hc-wled-v0.1.28`, `hc-yolink-v0.1.23`, `hc-zwave-v0.1.24`. Images
+`hc-runtime-python:0.1.133` and `hc-runtime-node:0.1.133`. Plugin SDKs:
+Python `v0.5.7`, Node.js `v0.4.8`, .NET `v0.4.7`.
+
+---
+
 ## App v0.1.96, 2026-12-05
 
 - **Plugins show their health.** Each plugin's page, the plugin list and
