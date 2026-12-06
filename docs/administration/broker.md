@@ -1,3 +1,7 @@
+
+To see who is connected to the embedded broker, or to refuse a connection
+that keeps taking a plugin's place, see
+[When something's wrong](./troubleshooting#who-is-connected-to-the-broker).
 ---
 id: broker
 title: MQTT Broker

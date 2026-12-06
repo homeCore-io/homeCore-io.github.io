@@ -317,6 +317,46 @@ check it again after each discovery sweep, reconnect and config change. A
 plugin that raises `no_devices_configured` at startup and never checks again
 still shows it after the devices arrive. Every SDK has notices.
 
+### Saying how a command went
+
+homeCore counts a command as confirmed when the device's state changes
+within 5 seconds. Two cases need the plugin to say so itself: a command
+that **failed**, and one that worked but **changed nothing** (pressing a
+remote button, say). For those, publish a command result once you've acted
+on the command:
+
+```rust
+use plugin_sdk_rs::CommandResult;
+
+publisher.publish_command_result(&device_id, &CommandResult::ok()).await?;
+publisher
+    .publish_command_result(
+        &device_id,
+        &CommandResult::failed("unreachable", "The bridge didn't answer"),
+    )
+    .await?;
+```
+
+| SDK | Call |
+|---|---|
+| Rust | `publisher.publish_command_result(id, &CommandResult::ok())` |
+| Python | `client.publish_command_result(id, ok, code=None, message=None)` |
+| Node.js | `client.publishCommandResult(id, ok, { code, message })` |
+| .NET | `client.PublishCommandResultAsync(id, ok, code, message)` |
+
+It goes to `homecore/devices/{id}/cmd/result` as
+`{"ok": bool, "code"?: string, "message"?: string}`. A failure's message
+shows on the rule run that sent the command, on the Events page, and in
+[Diagnostics](../administration/troubleshooting#commands-that-didnt-work),
+so write it for the person running the house. Sending a result is
+optional, but without one homeCore can't tell a failed command from one
+that's slow to show.
+
+Each SDK also refuses to connect twice with one plugin id in one process.
+It reports how often the plugin was pushed off the broker, and how many
+commands it couldn't handle, in its heartbeat. homeCore uses these for
+[plugin health](../administration/troubleshooting#plugin-health).
+
 ### Stopping
 
 homeCore, and a plugin runtime, stop a plugin with SIGTERM and kill it 2
