@@ -51,23 +51,33 @@ itself are:
 
 Two copies of a plugin show up in all three ways at once: homeCore sees two
 copies, the broker knocks each off, and the plugin notices too. Health names
-the cause once, using the most specific of the three.
+the cause once, using the most specific of the three, and raises one alert
+for it however the signs come and go. While it lasts, "commands aren't
+working" and "silent" still show but raise no alerts of their own, since
+they follow from it.
 
 The plugin's own warnings and errors (its notices, such as "can't reach the
 hub") show here too.
 
 When a plugin homeCore runs keeps being knocked off, homeCore restarts it
 once, in case the other connection is a copy it left behind. It does this at
-most once an hour. The plugin's health then says whether the restart helped.
+most once an hour, and never for a plugin you stopped. The plugin's health
+then says whether the restart helped.
 
 ## Commands that didn't work
 
-homeCore watches every command it sends to a plugin's device: from the app
+homeCore watches the commands it sends to a plugin's devices: from the app
 and API, rules, scenes, room lights, alert actions and rotations. A command
-counts as **confirmed** when, within 5 seconds, the device reports its state
-or the plugin says it acted on it. A command is **failed** when the plugin
-says it couldn't act on it, and **unconfirmed** when nothing comes back at
-all.
+counts as **confirmed** when, within 5 seconds, the device reports what the
+command changed (a light that was told to turn on reports that it's on), or
+the plugin says it acted on it. A command is **failed** when the plugin says
+it couldn't act on it, and **unconfirmed** when nothing comes back at all.
+
+homeCore only waits for an answer it can expect. A command that changes
+nothing it can see (turning on a light that is already on, a scene button,
+a remote key) isn't watched, unless the plugin is one that answers every
+command itself. Several commands to one plugin at once get a little longer
+each, since many plugins handle them one at a time.
 
 - An unconfirmed or failed command appears on the **Events** page, and in
   Diagnostics for an hour.
@@ -111,6 +121,9 @@ curl -s -X POST http://localhost:8080/api/v1/broker/deny \
 - Give a `client_id`, a `peer` address, or both. Both together means only
   that client id from that address, so the plugin's real copy elsewhere
   keeps working.
+- An address on its own can't be homeCore's own machine (such as
+  `127.0.0.1`). Every plugin homeCore runs connects from there, so it would
+  lock them all out; give the client id as well.
 - `duration_secs` runs from 60 seconds to 7 days. The default is an hour.
 - The broker checks the list each time something logs in. A connection
   that is already up stays up until it next reconnects. One fighting
@@ -118,7 +131,8 @@ curl -s -X POST http://localhost:8080/api/v1/broker/deny \
 - homeCore's own connection is never refused.
 - The list only takes effect when the broker asks for logins, which it does
   once any client is listed under `[[broker.clients]]` (see
-  [MQTT Broker](./broker#logins)). Otherwise the list says `enforced: false`.
+  [MQTT Broker](./broker#logins)). Otherwise the list says `enforced: false`,
+  and the reply to adding an entry says that nothing will be refused.
 - The list is kept on disk, in `broker_deny.json` next to the state
   database, so it stays in force after homeCore restarts. Each entry ends
   when it expires or when you remove it with
