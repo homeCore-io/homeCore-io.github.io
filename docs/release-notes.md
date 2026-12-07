@@ -30,6 +30,142 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.98, 2026-12-07
+
+- **Settings › Configuration** no longer shows passwords and tokens when you
+  edit `homecore.toml` itself: they read `__redacted__`. Leave one as it is
+  to keep it. The warning before editing the file says so.
+
+### Upgrade notes
+
+Needs core v0.1.134, which hides them. With an older core the file still
+shows them, and the warning reads as if they were hidden.
+
+### Release matrix
+
+**Tagged:** `v0.1.98` (hc-web-svelte).
+
+---
+
+## v0.1.134, 2026-12-07
+
+A bug-hunting round across core, its plugins and the plugin SDKs: about
+seventy fixes, most of them to things that went wrong quietly. Plus a limit
+on how much device history is kept, and secrets hidden in more places.
+
+- **Device history is kept for 30 days** by default, instead of forever.
+  Set `history_retention_days` under `[storage]` (Settings › Configuration)
+  to change it; `0` keeps everything. Older readings are deleted at startup
+  and then hourly, in batches, so a big first clean-up doesn't hold
+  homeCore up. Rule history and the audit log aren't affected.
+- **Secrets stay hidden.** `GET /api/v1/system/config`, and so Settings ›
+  Configuration, shows `jwt_secret`, broker passwords and notification
+  tokens as `__redacted__`; saving with the placeholder keeps the stored
+  value. Secrets are now masked in syslog, the log files and the console
+  too, including on spans, not only in the live log.
+- **Warnings are kept on disk whatever the log level.** With the level at
+  `error`, warnings used to stop reaching `logs/warn.jsonl`.
+- **Plugins:**
+  - Starting a plugin that was already running launched a second copy, and
+    the two pushed each other off homeCore. It no longer does.
+  - homeCore waits for its plugins to stop before it exits.
+  - Uninstalling a plugin that was down clears its "down" alert.
+  - A plugin whose command handler crashes now answers with an error
+    instead of leaving the app waiting.
+- **homeCore kept listening after a broker hiccup.** If the broker went
+  away while homeCore had a lot to send, homeCore could come back
+  connected but deaf to every device. Fixed.
+- **Rules:**
+  - Time triggers no longer run twice after a restart.
+  - "Every N minutes" triggers no longer sometimes skip a beat.
+  - "For N seconds" triggers fire once, only after the state has held for
+    the whole time.
+  - Switching a rule off, or deleting it, stops its runs in progress, such
+    as a "turn off in 10 minutes".
+  - A rule renamed in the app no longer vanishes until a restart, and a
+    fixed or deleted broken rule file drops its `[BROKEN]` entry.
+  - Rule files are written in one step, so homeCore never reads half of one.
+  - A run that crashes is recorded as an error and lets the rule run again.
+  - New rules start with their declared variables.
+  - A missing scene is a warning on its step, not a silent "ok".
+  - Timers keep their usual length after an extend and a restart.
+  - Counters stop at their limit instead of crashing.
+- **Devices and data:**
+  - A sensor sending `nan` no longer deletes that reading.
+  - Topic maps name a device the same way every time, instead of now and
+    then splitting it in two.
+  - History records each reading at the time it arrived.
+  - One unreadable record no longer hides every device, rule, scene, room
+    or user.
+  - A newline in a name no longer loses a whole batch sent to InfluxDB.
+- **Security:**
+  - A display's PIN lockout can't be beaten by sending guesses all at once.
+  - A refresh token used twice at the same moment is honoured only once.
+    The second use signs that session out, as a reuse already did.
+  - A display key can't see or end the sessions of the person who made it.
+  - Changes from a whitelisted address are audited as `ip_whitelist`.
+  - The Telegram bot token no longer appears in error messages.
+  - An absurd API key expiry is refused instead of crashing the request.
+- **Logs and notifications:**
+  - A slow or vanished syslog server can no longer freeze homeCore's
+    logging.
+  - Startup clean-up no longer deletes the active log file.
+  - A deleted log file no longer stops logging.
+  - Weekly log files no longer split at New Year.
+  - Pushover and Telegram give up after 30 seconds instead of stalling
+    alerts.
+- **Live updates** drop a client that stops reading, instead of keeping its
+  connection forever.
+- **Plugin fixes:**
+  - **Lutron:** a stray byte from the processor silenced every event after
+    it, and a short line could crash the plugin.
+  - **WLED and ISY:** a controller that accepted the connection but never
+    finished it hung that device forever.
+  - **Z-Wave:** no longer reconnects in a tight loop.
+  - **Thermostat:**
+    - An old sensor reading redelivered after a reconnect no longer counts
+      as fresh.
+    - With `on_stale = "hold"`, `max_run_secs` now still turns the heat off.
+- **Plugin runtimes** no longer miss a stop request (runtime host 0.2.6).
+
+### Upgrade notes
+
+- **Device history older than 30 days is deleted on the first start.** To
+  keep it, set `history_retention_days = 0` under `[storage]` before
+  upgrading. The first start also adds an index to the history database.
+  That took about 4 seconds on a million readings.
+- **`[broker] host`** must be an IPv4 address or `localhost`. Anything else
+  now stops homeCore with an error, where it used to open the broker on
+  every network address.
+- **`current_weekday()`** in rule scripts returns the full name
+  (`"Saturday"`), as the docs always said; it returned `"Sat"`.
+- **The raw config editor** shows secrets as `__redacted__`. Leave one as
+  it is to keep it. A `__redacted__` with no stored value behind it is
+  refused rather than saved.
+- **Plugin authors:**
+  - Every SDK replies with an error when a handler fails:
+    `the plugin failed while handling <action>: <reason>`. An action's
+    existing `action failed: …` reply is unchanged.
+  - State callbacks can tell a broker's retained copy from a live report:
+    - Rust: `run_managed_with_state_retain`.
+    - Python: a `retain` parameter on `on_state`.
+    - Node.js: a third argument to `onState`.
+    - .NET: `OnStateWithRetain`.
+
+### Release matrix
+
+**Tagged:** `v0.1.134` (core, with runtime host 0.2.6 and the Rust plugin
+SDK 0.6.7), `hc-hue-v0.2.12`, `hc-caseta-v0.1.20`, `hc-ecowitt-v0.1.30`,
+`hc-isy-v0.1.18`, `hc-lutron-v0.1.29`, `hc-mysa-v0.1.4`,
+`hc-nuheat-v0.1.5`, `hc-reolink-v0.1.9`, `hc-roku-v0.1.18`,
+`hc-sonos-v0.1.24`, `hc-thermostat-v0.1.25`, `hc-weather-v0.1.6`,
+`hc-wled-v0.1.29`, `hc-yolink-v0.1.24`, `hc-zwave-v0.1.25`. Images
+`hc-runtime-python:0.1.134` and `hc-runtime-node:0.1.134`. Plugin SDKs:
+Python `v0.5.8`, Node.js `v0.4.9`, .NET `v0.4.8`. hc-mcp is unchanged at
+`v0.1.11`.
+
+---
+
 ## App v0.1.97, 2026-12-06
 
 - **Settings › System › Diagnostics** shows what's wrong in one place: a

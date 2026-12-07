@@ -147,7 +147,8 @@ curl -s -X POST http://localhost:8080/api/v1/broker/deny \
   kind. Numbers and ids in the message are ignored when grouping, so a line
   repeated every two seconds is one row with its count.
 - **After a restart**: warnings and errors are also written to
-  `logs/warn.jsonl` under homeCore's home directory. That file rotates at
+  `logs/warn.jsonl` under homeCore's home directory, whatever the log
+  level is set to. That file rotates at
   5 MB and keeps one older file. Add `persisted=true` to `/logs` or
   `/logs/summary` to read it, so the evidence is still there after a
   restart.
