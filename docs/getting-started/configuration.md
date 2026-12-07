@@ -114,6 +114,7 @@ timezone  = "America/New_York"
 [storage]
 state_db_path   = "data/state.redb"   # device registry, rules, users, scenes
 history_db_path = "data/history.db"   # time-series attribute history
+history_retention_days = 30          # days of device history kept; 0 keeps it forever
 
 # ── Rules ─────────────────────────────────────────────────────────────────────
 [rules]
@@ -358,6 +359,7 @@ The embedded broker checks logins but does not enforce per-topic access: it reco
 |---|---|---|---|
 | `state_db_path` | string | `"data/state.redb"` | The redb state database (devices, users, API keys, scenes, rooms, rotations, plugin runtimes, battery latches). Relative to `HOMECORE_HOME`. |
 | `history_db_path` | string | `"data/history.db"` | The SQLite history database. |
+| `history_retention_days` | integer | `30` | How many days of device history to keep. Older readings are deleted at startup and then every hour, in batches, so a large first clean-up doesn't hold up the rest of homeCore. `0` keeps history forever. Takes effect after a restart. Rule run history and the audit log are kept separately and aren't affected. Added in core 0.1.134. |
 
 ### `[profiles]`
 
