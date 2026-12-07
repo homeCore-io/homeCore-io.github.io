@@ -30,6 +30,28 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.1.136, 2026-12-07
+
+- **A rule you create no longer runs twice.** Since v0.1.134, a rule created,
+  imported or cloned in the app could be held twice by homeCore when the
+  disk was busy, and then ran twice on every trigger until homeCore
+  restarted. For something that toggles, such as a garage door opener
+  pulsed through a Lutron output, the second run undoes the first. A rule
+  is now held once however the save and the file watcher fall out.
+
+### Upgrade notes
+
+Restarting clears any rule held twice, and this update restarts homeCore.
+Nothing to change.
+
+### Release matrix
+
+**Tagged:** `v0.1.136` (core). Plugins, the plugin SDKs, the runtime host,
+the app and hc-mcp are unchanged. Images `hc-runtime-python:0.1.136` and
+`hc-runtime-node:0.1.136`.
+
+---
+
 ## App v0.1.99, 2026-12-07
 
 - **Charts say when history has been deleted.** A chart reaching further
