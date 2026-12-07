@@ -30,6 +30,47 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.99, 2026-12-07
+
+- **Charts say when history has been deleted.** A chart reaching further
+  back than homeCore keeps history now says "homeCore keeps 30 days of
+  history; older readings are deleted", instead of just being empty there.
+- **A device's History stops at what's kept.** "Earlier" is no longer
+  offered once nothing earlier is left.
+- **Settings › System › Storage** says how much history is kept and opens
+  the setting. Change it in Settings › Configuration › Storage, under
+  "History retention" (0 keeps everything); search finds it under history
+  or retention.
+
+### Upgrade notes
+
+Needs core v0.1.135 to know how much history is kept. With an older core
+nothing changes.
+
+### Release matrix
+
+**Tagged:** `v0.1.99` (hc-web-svelte).
+
+---
+
+## v0.1.135, 2026-12-07
+
+- `GET /api/v1/system/status` now includes `history_retention_days`: how
+  many days of device history are kept, `0` for all of it. Anyone signed
+  in can read it, so the app can say why an older chart is empty.
+
+### Upgrade notes
+
+None. Nothing else changed since v0.1.134.
+
+### Release matrix
+
+**Tagged:** `v0.1.135` (core). Plugins, the plugin SDKs, the runtime host
+and hc-mcp are unchanged at the versions released with v0.1.134. Images
+`hc-runtime-python:0.1.135` and `hc-runtime-node:0.1.135`.
+
+---
+
 ## App v0.1.98, 2026-12-07
 
 - **Settings › Configuration** no longer shows passwords and tokens when you
