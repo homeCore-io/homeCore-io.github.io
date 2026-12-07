@@ -300,6 +300,11 @@ To get debug lines into those, change `[logging]` or set `RUST_LOG` and
 restart. **Keep it after a restart** in the app does the `[logging]` part
 for you.
 
+The level only decides what the log shows. Warnings and errors are still
+written to `logs/warn.jsonl` (see
+[When something's wrong](./troubleshooting#logs)), and the broker's
+connection list still fills in, even at `error` or `off`.
+
 ### A plugin's log level
 
 ```bash
