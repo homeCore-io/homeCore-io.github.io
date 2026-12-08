@@ -30,6 +30,64 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.100, 2026-12-07
+
+- **A refused sign-in is dropped, not retried.** When homeCore refused a
+  browser's saved sign-in (for example after it expired or was signed out
+  elsewhere), the app kept sending it about every 30 seconds, filling the
+  audit log with `auth.refresh.reuse`. The app now clears it the first
+  time it is refused, and the browser signs in again as usual.
+
+### Upgrade notes
+
+Nothing to change. A browser left open on an old sign-in is asked to sign
+in again once.
+
+### Release matrix
+
+**Tagged:** `v0.1.100` (hc-web-svelte).
+
+---
+
+## v0.1.137, 2026-12-07
+
+- **Far less disk writing.** homeCore was writing gigabytes a day, most of
+  it from devices re-sending unchanged state (Hue scenes do this every
+  minute or so) and plugins repeating that a device is online. Each of
+  those saved the whole device again. homeCore now keeps "last heard" in
+  memory for such reports and saves them together once a minute and at
+  shutdown. Real changes, and a device going offline or coming back, are
+  still saved at once. In testing this cut writes by between 1.7 and 3
+  times, more the more repetitive the devices.
+- **History is written more efficiently.** `history.db` now uses SQLite's
+  write-ahead log, which writes about a third as much per save. A power
+  cut can lose the last few readings but not damage the file.
+- **History shrinks after old readings are deleted.** When `history.db`
+  is mostly empty space, homeCore compacts it at startup. Since v0.1.134
+  deletes history older than the retention period, a file that grew large
+  before then now shrinks to the size of what is kept.
+- **Smaller, lighter backups.** Backups contain a compacted copy of
+  history, including readings not yet merged into the main file, rather
+  than the raw file. Restoring a backup removes leftover write-ahead files
+  from the database it replaces.
+
+### Upgrade notes
+
+The first start after updating may compact `history.db`, which can take a
+minute or two for a file of several gigabytes. It needs free disk about
+the size of the history being kept (roughly 5 MB a day at a typical
+house); if there isn't enough, homeCore starts normally and tries again at
+the next start. "Last heard" times can be up to a minute behind after a
+crash.
+
+### Release matrix
+
+**Tagged:** `v0.1.137` (core). Plugins, the plugin SDKs, the runtime host
+and hc-mcp are unchanged. Images `hc-runtime-python:0.1.137` and
+`hc-runtime-node:0.1.137`. Ships with app `v0.1.100`.
+
+---
+
 ## v0.1.136, 2026-12-07
 
 - **A rule you create no longer runs twice.** Since v0.1.134, a rule created,
