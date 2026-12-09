@@ -223,7 +223,7 @@ there when it is made, and it may use any topic except homeCore's own
 
 ## External Mosquitto deployment
 
-Since v0.1.138 homeCore keeps its own logins in Mosquitto and sets each
+Since v0.2.0 homeCore keeps its own logins in Mosquitto and sets each
 plugin's topic permissions there, through Mosquitto's dynamic-security
 plugin. You set up Mosquitto once, from files `hc-cli` writes; after that,
 installing or removing a plugin, adding a runtime or making a device login

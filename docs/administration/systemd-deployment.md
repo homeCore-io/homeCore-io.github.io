@@ -105,7 +105,7 @@ that matter are `external_url` and homeCore's own login:
 [broker]
 # Use Mosquitto; the embedded broker doesn't start.
 external_url = "mqtt://127.0.0.1:1883"
-# homeCore logs in to Mosquitto as internal.core, and from v0.1.138 keeps
+# homeCore logs in to Mosquitto as internal.core, and from v0.2.0 keeps
 # every plugin's, runtime's and device login there itself.
 
 [[broker.clients]]
@@ -349,7 +349,7 @@ in `passwd.setup.sh`.
 
 ## Operations
 
-From v0.1.138, homeCore keeps plugin, runtime and device logins in
+From v0.2.0, homeCore keeps plugin, runtime and device logins in
 Mosquitto itself (through its dynamic-security plugin), so most of what
 used to be done here by hand is not:
 

@@ -30,6 +30,104 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.2.0, 2026-12-09
+
+Core moves to a 0.2 version line with this release. It is mostly about
+speed: automations, the API, and how messages travel between devices,
+plugins and homeCore.
+
+- **Automations react in under a millisecond, however many there are.**
+  homeCore used to look at every automation for every device report, and
+  copy every device's state each time one ran. Now it looks only at the
+  automations that name the device that changed. With 5,000 automations a
+  device report took about 5 seconds to reach the command its automation
+  sends, and under load most runs were lost; now it takes under 1 ms with
+  any number.
+- **Messages no longer wait in 40 ms batches.** When messages came faster
+  than about 20 a second (a scene, a busy sensor, several plugins at once),
+  the embedded broker held them in batches up to 40 ms apart. It now sends
+  each at once: from a report to its automation's command took 22–30 ms at
+  100 reports a second, and now about 0.9 ms. Plugins and homeCore's own
+  connection do the same.
+- **Time-of-day, sunrise/sunset and cron automations run on the minute.**
+  They could run up to a second late.
+- **API keys are fast.** Every request with an API key (plugins, scripts,
+  hc-mcp) spent about 45 ms checking the key. The check is now remembered:
+  `GET /devices` with a key went from 59 ms to 7 ms, and most other
+  requests from 33–50 ms to under 10 ms. Revoking or rotating a key still
+  takes effect at once.
+- **Bursts of device reports are no longer lost.** homeCore saved each
+  report to disk on its own, and when the disk was slow it fell behind and
+  dropped reports, even at a steady 250 a second. Device state is now kept
+  in memory and saved once a second. A burst of 20,000 reports is now
+  taken in whole (before, most of it was dropped), and homeCore uses about
+  half the CPU for the same work.
+- **The app loads devices faster.** Loading every device with its schema
+  went from 59 ms to 18 ms, and the live event stream's first snapshot
+  from 73 ms to 39 ms.
+- **Glue groups and thresholds follow their members again.** A group or
+  threshold device never recalculated when its members changed.
+- **External Mosquitto is now the recommended broker, and homeCore manages
+  it.** With `[broker] external_url`, homeCore now adds every installed
+  plugin, runtime and device login to Mosquitto itself, and removes them
+  when they go. Each plugin may use only its own topics and may not report
+  or receive commands for another plugin's devices. You no longer add a
+  `[[broker.clients]]` entry per plugin. See
+  [MQTT Broker](./administration/broker#external-mosquitto-deployment).
+- **A plugin says when the broker refuses one of its subscriptions.** It
+  then never hears what it asked for (commands, for example). The plugin
+  page shows a `subscription_refused` notice naming the topics, in plugins
+  built with any of the four SDKs.
+- **Hue cleans up removed lights even when one bridge is unreachable.**
+  With several bridges, one that didn't answer stopped removed lights on
+  every bridge from ever being cleaned up. Now only that bridge's devices
+  wait.
+- For plugin developers: the Rust SDK can run homeCore's protocol on an
+  MQTT session your service drives itself (`Session`, `start_mqtt`); see
+  its README.
+
+### Upgrade notes
+
+- Device state changes are saved once a second. If homeCore crashes, up
+  to the last second of readings can be lost; plugins send them again. New
+  devices and renames are still saved at once.
+- **External Mosquitto:** regenerate the Mosquitto files with
+  `hc-cli broker generate-mosquitto-config` and redeploy. They now load
+  Mosquitto's dynamic-security plugin, give `internal.core` every topic and
+  `$CONTROL/dynamic-security/#`, and set `set_tcp_nodelay true`. Keep
+  Mosquitto's data volume: it holds the logins homeCore makes. Per-plugin
+  `[[broker.clients]]` entries can be removed. Runtime keys and device
+  logins made before this release aren't in Mosquitto (homeCore keeps only
+  a hash of them): homeCore names them in a warning at start; give each a
+  new key or password once. A native install needs the dynamic-security
+  plugin's path changed; see
+  [Systemd Deployment](./administration/systemd-deployment).
+- If you run your own `mosquitto.conf`, add `set_tcp_nodelay true`:
+  without it, automations wait about 25 ms instead of under 1 ms.
+- `hc-cli broker generate-mosquitto-config` now refuses topic patterns
+  with `+` or `#` inside a level, such as `homecore/devices/zigbee_+/state`.
+  Mosquitto reads those literally and they matched nothing; use whole
+  levels (`homecore/devices/+/state`). The generated `passwd.setup.sh`
+  and the example compose file now use `sh`; with `bash` they failed in
+  the Mosquitto image.
+- JS SDK: topics given to `subscribeState` are subscribed again on every
+  connect, and a call made before `run()` now takes effect when it
+  connects.
+
+### Release matrix
+
+**Tagged:** `v0.2.0` (core, with runtime host 0.2.7 and Rust SDK 0.6.8),
+`hc-caseta-v0.1.21`, `hc-ecowitt-v0.1.31`, `hc-hue-v0.2.13`,
+`hc-isy-v0.1.19`, `hc-lutron-v0.1.30`, `hc-mysa-v0.1.5`,
+`hc-nuheat-v0.1.6`, `hc-reolink-v0.1.10`, `hc-roku-v0.1.19`,
+`hc-sonos-v0.1.25`, `hc-thermostat-v0.1.26`, `hc-weather-v0.1.7`,
+`hc-wled-v0.1.30`, `hc-yolink-v0.1.25`, `hc-zwave-v0.1.26`; Python SDK
+`v0.5.9`, JS SDK `v0.4.10`, .NET SDK `v0.4.9`. Images
+`hc-runtime-python:0.2.0` and `hc-runtime-node:0.2.0`. The app (`v0.1.100`)
+and hc-mcp are unchanged.
+
+---
+
 ## App v0.1.100, 2026-12-07
 
 - **A refused sign-in is dropped, not retried.** When homeCore refused a
