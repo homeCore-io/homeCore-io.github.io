@@ -30,6 +30,63 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.2.1, 2026-12-09
+
+Fixes found by a review of the v0.2.0 speed work. Nothing changes in how
+you use homeCore.
+
+- **Device state survives a failed save.** Device readings are saved once
+  a second. If one save failed (a full disk, a disk error), those devices'
+  newest readings were never saved later, and a restart brought back
+  older ones. They are now saved at the next try. A reading arriving at
+  the same moment a device was renamed could also be left unsaved; that
+  is fixed too.
+- **Readings are saved however homeCore stops.** If homeCore's API stopped
+  with an error, homeCore exited without saving the last second of
+  readings and up to a minute of "last heard" times. It now saves them
+  first.
+- **A refused subscription stays on the plugin's page.** v0.2.0 added the
+  `subscription_refused` notice. A plugin that replaces its whole list of
+  notices (the Thermostat does) hid it until the plugin next reconnected,
+  and a reconnect could name the wrong topic. Both are fixed in every
+  SDK, so plugins built on them show it correctly.
+- **Plugin keys:** homeCore no longer keeps a growing record of every plugin
+  key it has checked; the record is capped, so memory stays bounded however
+  often plugins restart.
+- **For plugin developers (Rust SDK):** a service that runs its own MQTT
+  session should subscribe to its own topics with `session.subscribe`, so
+  the broker's answers are matched to the right topics. A service that
+  homeCore started now stops when homeCore stops, as plugins do.
+
+### Known issue: external Mosquitto
+
+With an external Mosquitto (not the default embedded broker), each new
+device a plugin registers makes Mosquitto briefly disconnect every other
+plugin. They reconnect within seconds, but messages in flight at that
+moment can be lost. This mostly shows when a plugin with many devices is
+first installed, and once for every plugin when homeCore starts. A fix is
+being worked out. The embedded broker is not affected.
+
+### Upgrade notes
+
+Update core and the plugins from the Catalog. Nothing to change in your
+settings. Plugin developers: update to Rust SDK 0.6.9, Python SDK 0.5.11,
+JS SDK 0.4.11 or .NET SDK 0.4.10. Nothing else in their APIs changes.
+
+### Release matrix
+
+**Tagged:** `v0.2.1` (core, with runtime host 0.2.8 and Rust SDK 0.6.9),
+`hc-caseta-v0.1.22`, `hc-ecowitt-v0.1.32`, `hc-hue-v0.2.14`,
+`hc-isy-v0.1.20`, `hc-lutron-v0.1.31`, `hc-mysa-v0.1.6`,
+`hc-nuheat-v0.1.7`, `hc-reolink-v0.1.11`, `hc-roku-v0.1.20`,
+`hc-sonos-v0.1.26`, `hc-thermostat-v0.1.27`, `hc-weather-v0.1.8`,
+`hc-wled-v0.1.31`, `hc-yolink-v0.1.26`, `hc-zwave-v0.1.27`; Python SDK
+`v0.5.11`, JS SDK `v0.4.11`, .NET SDK `v0.4.10`. Images
+`hc-runtime-python:0.2.1` and `hc-runtime-node:0.2.1`. The app and hc-mcp
+are unchanged.
+
+---
+
 ## hc-mcp v0.1.12 and Python SDK v0.5.10, 2026-12-09
 
 - **Python SDK:** a plugin that follows another plugin's devices
