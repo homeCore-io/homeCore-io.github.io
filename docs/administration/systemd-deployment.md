@@ -99,51 +99,31 @@ sudo install -d -o root     -g homecore -m 0750 /etc/homecore
 ## 3. Write `homecore.toml`
 
 Put the config at `/etc/homecore/homecore.toml`. For this setup the parts
-that matter are `external_url` and `[[broker.clients]]`, with one entry
-for homeCore and one for each plugin and runtime:
+that matter are `external_url` and homeCore's own login:
 
 ```toml
 [broker]
 # Use Mosquitto; the embedded broker doesn't start.
 external_url = "mqtt://127.0.0.1:1883"
-# homeCore logs in to Mosquitto as internal.core. hc-cli reads the
-# [[broker.clients]] entries below to write Mosquitto's ACL and password files.
+# homeCore logs in to Mosquitto as internal.core, and from v0.2.0 keeps
+# every plugin's, runtime's and device login there itself.
 
 [[broker.clients]]
 id       = "internal.core"
 password = "<strong plaintext password for homeCore itself>"
-allow_pub = ["homecore/#"]
-allow_sub = ["homecore/#"]
-
-[[broker.clients]]
-id       = "plugin.thermostat"
-password = "<the password in the plugin's own config>"
-allow_pub = ["homecore/devices/+/state",
-             "homecore/devices/+/state/partial",
-             "homecore/devices/+/availability",
-             "homecore/devices/+/cmd",
-             "homecore/plugins/plugin.thermostat/#"]
-allow_sub = ["homecore/devices/+/cmd",
-             "homecore/devices/+/state",
-             "homecore/devices/+/state/partial",
-             "homecore/plugins/plugin.thermostat/#",
-             "homecore/system/#"]
-
-# ...one [[broker.clients]] block per plugin and runtime.
+allow_pub = ["#"]
+allow_sub = ["#"]
 ```
 
-The thermostat plugin is a good example because it reads other devices'
-state and commands them. Most plugins need only their own devices'
-topics, so narrow `homecore/devices/+/…` to their device id prefix where
-you can.
+You don't add an entry per plugin: homeCore puts each plugin's login and
+topic permissions in Mosquitto (see
+[the broker guide](./broker#external-mosquitto-deployment)). Add an entry
+only for a client homeCore doesn't know about, such as a script.
 
 Each plugin's own config must point at Mosquitto too
 (`broker_host = "127.0.0.1"`, `broker_port = 1883` in its `[homecore]`
-table), with the same `password` as its entry here. Plugins installed from
-the Catalog after `external_url` is set get that address when they are
-installed, and a new random password in
-`/var/lib/homecore/config/plugins/<plugin_id>.toml`. Copy that password
-into a new `[[broker.clients]]` entry.
+table). Plugins installed from the Catalog after `external_url` is set get
+that address when they are installed.
 
 The passwords are plaintext, so lock the file down:
 
@@ -168,7 +148,9 @@ sudo -u homecore hc-cli broker generate-mosquitto-config \
 
 This writes three files to `/tmp/mosquitto-config/`:
 
-- `mosquitto.conf`: a listener with anonymous access off, pointing at
+- `mosquitto.conf`: a listener with anonymous access off, the
+  dynamic-security plugin homeCore keeps its logins in, and
+  `set_tcp_nodelay true`, pointing at
   `/mosquitto/config/aclfile` and `/mosquitto/config/passwd`
 - `aclfile`: topic rules for each user, from `allow_pub` and `allow_sub`
 - `passwd.setup.sh`: a script of `mosquitto_passwd` commands
@@ -183,6 +165,18 @@ sed -i 's#/mosquitto/config/#/etc/mosquitto/#g' /tmp/mosquitto-config/mosquitto.
 sed -i 's#/mosquitto/data/#/var/lib/mosquitto/#g' /tmp/mosquitto-config/mosquitto.conf
 ```
 
+The dynamic-security plugin lives elsewhere in a Debian or Ubuntu package
+than in the container. Point the `plugin` line at it:
+
+```bash
+plugin=$(dpkg -L mosquitto | grep mosquitto_dynamic_security.so)
+sed -i "s#/usr/lib/mosquitto_dynamic_security.so#$plugin#" /tmp/mosquitto-config/mosquitto.conf
+```
+
+Mosquitto keeps the logins homeCore makes in
+`/var/lib/mosquitto/dynamic-security.json`, so that directory must be
+writable by the `mosquitto` user (the package sets it up that way).
+
 `mosquitto.conf` then expects `/etc/mosquitto/aclfile` and
 `/etc/mosquitto/passwd`.
 
@@ -194,7 +188,7 @@ from the matching `[[broker.clients]].password`. Then run it. It empties
 
 ```bash
 cd /tmp/mosquitto-config
-bash passwd.setup.sh          # produces `passwd` next to the script
+sh passwd.setup.sh            # produces `passwd` next to the script
 ```
 
 ### Install the Mosquitto files
@@ -355,29 +349,24 @@ in `passwd.setup.sh`.
 
 ## Operations
 
-### Rotating a plugin password
+From v0.2.0, homeCore keeps plugin, runtime and device logins in
+Mosquitto itself (through its dynamic-security plugin), so most of what
+used to be done here by hand is not:
 
-1. Make a new plaintext secret.
-2. Put it in the plugin's own config file.
-3. Put it in the matching `[[broker.clients]].password` in
-   `/etc/homecore/homecore.toml`.
-4. Regenerate and reinstall Mosquitto's password file:
-   ```bash
-   sudo -u homecore hc-cli broker generate-mosquitto-config \
-     --config /etc/homecore/homecore.toml \
-     --out-dir /tmp/mc --force
-   # Edit passwd.setup.sh, replace the placeholders, run it, copy `passwd`.
-   sudo install -m 0600 -g mosquitto /tmp/mc/passwd /etc/mosquitto/passwd
-   ```
-5. `sudo systemctl reload mosquitto` picks up the new `passwd` without
-   dropping clients already logged in. The new password applies from
-   their next connection. To make everyone log in again now, use
-   `sudo systemctl restart mosquitto`.
+| You do | What happens on Mosquitto |
+|---|---|
+| Install or remove a plugin | Its login and topic permissions are added or removed |
+| Change a plugin's `password` in its config | Its login gets the new password |
+| Add a runtime, or reset its key | Its login gets the new key |
+| Make, reset or remove a device login | Same on Mosquitto |
 
-### Changing a plugin's topics
+`journalctl -u homecore` shows `Mosquitto logins: …` lines for each.
 
-Edit `allow_pub` and `allow_sub` in its `[[broker.clients]]` entry, then
-regenerate and install only the ACL file:
+### Changing a client's topics
+
+Only clients in `[[broker.clients]]` (homeCore's own and ones homeCore
+doesn't know, such as scripts) use the ACL file. Edit `allow_pub` and
+`allow_sub` in the entry, then regenerate and install only the ACL file:
 
 ```bash
 sudo -u homecore hc-cli broker generate-mosquitto-config \
@@ -389,34 +378,20 @@ sudo systemctl reload mosquitto
 
 Mosquitto rereads the ACL on `SIGHUP`, which `systemctl reload` sends.
 
-### Adding a plugin
+### A plugin you start yourself
 
-1. Install it from the Catalog, or install its binary and config by hand.
-2. Add a `[[broker.clients]]` block for it in `homecore.toml`, with the
-   password from its config file.
-3. Regenerate everything with `generate-mosquitto-config --force`.
-4. Fill in every password in the new `passwd.setup.sh`, the new plugin's
-   and all the old ones, and run it. The script rewrites `passwd` from
-   scratch, so an entry left as a placeholder ends up with the placeholder
-   as its password.
-5. Install the new `aclfile` and `passwd`, then
-   `systemctl reload mosquitto`.
+It needs a `[[broker.clients]]` entry with its id and password (also how
+it gets a REST key from homeCore, v0.1.129 and later). Regenerate the
+files, fill in every password in `passwd.setup.sh` (it rewrites `passwd`
+from scratch), run it, install `aclfile` and `passwd`, and
+`systemctl reload mosquitto`.
 
-A [plugin runtime](../plugins/runtimes) is the same: its login is its
-plugin id and the key homeCore showed when you added it.
+### If Mosquitto's data is lost
 
-A plugin you start yourself also needs its `[[broker.clients]]` entry to
-get a REST key from homeCore (v0.1.129 and later).
-
-### Adding a device that speaks MQTT
-
-The device logins made in **Settings › Devices over MQTT** work only on
-homeCore's embedded broker. With Mosquitto, give each device (or
-Zigbee2MQTT) a user in Mosquitto's `passwd` with `mosquitto_passwd`, and
-an ACL block for its own topics. Since `passwd.setup.sh` rewrites
-`passwd` from scratch, add the device's line to the script too, or it is
-lost the next time you run it. See
-[Devices that speak MQTT](../devices/mqtt-devices.md).
+homeCore puts plugin logins back at its next start, from their config
+files. It keeps runtime keys and device-login passwords only as hashes,
+so it names the ones missing in a warning: give each runtime a new key and
+each device login a new password.
 
 ## Troubleshooting
 
