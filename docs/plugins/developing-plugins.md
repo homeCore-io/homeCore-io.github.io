@@ -284,10 +284,10 @@ subscribes for you.
 
 :::note The embedded broker doesn't enforce topic ACLs
 The embedded broker checks each plugin's login but not which topics it uses,
-so a misbehaving plugin could subscribe outside its own devices. If you can't
-rely on every plugin behaving (third-party code, compliance), run homeCore
-with an external Mosquitto broker, which enforces the `allow_pub` and
-`allow_sub` patterns in `[[broker.clients]]`. See
+so a misbehaving plugin could subscribe outside its own devices. With an
+external Mosquitto (recommended), homeCore lets each plugin use only its own
+`homecore/plugins/<plugin_id>/` topics and its own devices' commands, and
+write no device another plugin registered. See
 [External Mosquitto deployment](../administration/broker#external-mosquitto-deployment).
 :::
 

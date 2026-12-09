@@ -1,7 +1,3 @@
-
-To see who is connected to the embedded broker, or to refuse a connection
-that keeps taking a plugin's place, see
-[When something's wrong](./troubleshooting#who-is-connected-to-the-broker).
 ---
 id: broker
 title: MQTT Broker
@@ -16,21 +12,28 @@ devices talk through: where it listens, who may log in, and how to swap
 it for an external Mosquitto.
 
 homeCore embeds an MQTT broker ([rumqttd](https://github.com/bytebeamio/rumqtt))
-that starts with the server. For a single host or a homelab it is all you
-need, with no separate broker to run.
+that starts with the server, with no separate broker to run.
+
+**The recommended broker is an external Mosquitto.** homeCore keeps its own
+logins there and gives each plugin only its own topics and devices. It is
+also slightly the fastest: about 0.65 ms from a device report to the
+command its rule sends, against about 0.85 ms on the embedded broker,
+measured on one machine. See
+[External Mosquitto deployment](#external-mosquitto-deployment).
 
 The embedded broker checks logins but does not enforce per-topic publish
-and subscribe rules. That is a limit of rumqttd. When topic rules matter
-(containers, remote plugins, third-party code, a security review), run an
-external Mosquitto and point homeCore at it with `[broker] external_url`.
-`hc-cli broker generate-mosquitto-config` turns your `[[broker.clients]]`
-entries into a Mosquitto ACL file; see
-[External Mosquitto deployment](#external-mosquitto-deployment) below.
+and subscribe rules. That is a limit of rumqttd. It suits one host on a
+trusted network.
 
 | Mode | Login checked | Topic rules enforced | When to use |
 |---|---|---|---|
-| Embedded rumqttd (default) | yes | no | One host, trusted network |
-| External Mosquitto | yes | yes | Several hosts, third-party plugins, production |
+| External Mosquitto (recommended) | yes | yes, per plugin and device | Any install, and always with containers, remote plugins or third-party code |
+| Embedded rumqttd (default) | yes | no | One host, trusted network, nothing else to run |
+
+To see who is connected to the embedded broker, or to refuse a connection
+that keeps taking a plugin's place, see
+[When something's wrong](./troubleshooting#who-is-connected-to-the-broker).
+That view isn't available with an external broker: ask the broker.
 
 ## Listeners
 
@@ -164,9 +167,13 @@ allow_sub = ["homecore/#"]
 [[broker.clients]]
 id       = "script.energy"
 password = "another-strong-password"
-allow_pub = ["homecore/devices/energy_+/state"]
-allow_sub = ["homecore/devices/energy_+/cmd"]
+allow_pub = ["homecore/devices/+/state"]
+allow_sub = ["homecore/devices/+/cmd"]
 ```
+
+In `allow_pub` and `allow_sub`, `+` and `#` stand for whole topic levels
+only: `energy_+` is the literal text `energy_+` and matches nothing, so
+`hc-cli` refuses to export it.
 
 homeCore's own client connects as `internal.core`, so that entry is
 required once any client is listed. The passwords sit in plaintext in
@@ -209,18 +216,22 @@ in `logins.toml` in the profiles folder, each password hashed.
   `plugin.`, `internal.` or `core.`.
 
 On the embedded broker a device login can read and publish any topic, as
-any other login can. Device logins are checked only by the embedded
-broker. An external Mosquitto knows only its own password file, so add
-devices there yourself.
+any other login can. On an external Mosquitto, homeCore adds the login
+there when it is made, and it may use any topic except homeCore's own
+(`homecore/…`).
 
 
 ## External Mosquitto deployment
 
-Mosquitto enforces topic rules. The `allow_pub` and `allow_sub` patterns
-in `[[broker.clients]]` convert to a Mosquitto ACL file.
+Since v0.1.138 homeCore keeps its own logins in Mosquitto and sets each
+plugin's topic permissions there, through Mosquitto's dynamic-security
+plugin. You set up Mosquitto once, from files `hc-cli` writes; after that,
+installing or removing a plugin, adding a runtime or making a device login
+needs nothing more on the broker.
 
-To run homeCore against an external broker (Mosquitto or EMQX), set
-`external_url`, in `homecore.toml` or on **Settings › Configuration**:
+To run homeCore against an external broker, set `external_url`, in
+`homecore.toml` or on **Settings › Configuration**, and give homeCore its
+own login:
 
 ```toml
 [broker]
@@ -229,8 +240,8 @@ external_url = "mqtt://192.168.1.20:1883"
 [[broker.clients]]
 id       = "internal.core"
 password = "a-strong-random-password"
-allow_pub = ["homecore/#"]
-allow_sub = ["homecore/#"]
+allow_pub = ["#"]
+allow_sub = ["#"]
 ```
 
 When `external_url` is set:
@@ -240,16 +251,38 @@ When `external_url` is set:
 - homeCore's own client logs in to that address as `internal.core`, with
   the password from that entry. Without the entry it connects with no
   login, which a Mosquitto with anonymous access off refuses.
+- At start, homeCore checks that the broker answers dynamic-security
+  commands and brings it in line: a login for every plugin listed in
+  `[[plugins]]` or installed or placed by homeCore (with the password in
+  its own config), each plugin's permissions, and no login homeCore made
+  that it no longer has. The log says
+  `Mosquitto logins: the broker matches homeCore`.
+- While it runs, homeCore follows `config/plugins` (installs, removals,
+  password changes) and adds runtime keys and device logins as they are
+  made.
 - Plugins homeCore installs after the change get that address in their
-  settings.
-- Plugins already installed keep the `broker_host` and `broker_port` in
-  their own config. Point each one at the external broker. Their
-  `plugin_id` and `password` stay the same.
-- Mosquitto knows only what is in its password and ACL files. Every
-  plugin and runtime needs a `[[broker.clients]]` entry with the same
-  password as its own config, so `hc-cli` can write it into those files.
-- Device logins from **Settings › Devices over MQTT** don't reach
-  Mosquitto. Give each device a login in Mosquitto's own files.
+  settings. Plugins already installed keep the `broker_host` and
+  `broker_port` in their own config: point each one at the external broker.
+- A broker without dynamic security (or EMQX) works as before: homeCore
+  logs a warning, and you add every plugin's login to it yourself.
+
+What each plugin may do on Mosquitto:
+
+| | A plugin | A device login |
+|---|---|---|
+| Its own `homecore/plugins/<plugin_id>/#` | publish, subscribe | no |
+| Report a device (`state`, `availability`, `schema`, …) | any device no other plugin registered | no |
+| Receive a device's commands | its own devices | no |
+| Read other devices' state | yes | no |
+| Topics outside `homecore/` | no | yes |
+
+A device belongs to the plugin that registered it first. A new device can
+report at once, before homeCore has recorded it as that plugin's.
+
+Runtime keys and device-login passwords are kept by homeCore only as
+hashes, so they reach Mosquitto only when they are made. If Mosquitto's
+data is lost, homeCore says which ones are missing at start: make each a
+new key or password.
 
 The port defaults to 1883 when the URL leaves it out. `tcp://host:port`
 and a bare `host:port` work too. homeCore refuses to start with
@@ -273,20 +306,32 @@ hc-cli broker generate-mosquitto-config \
 
 It writes three files:
 
-- `mosquitto.conf`: a listener with anonymous access off, pointing at the
-  ACL and password files under `/mosquitto/config/`.
+- `mosquitto.conf`: a listener with anonymous access off, the password
+  and ACL files, the dynamic-security plugin (its state in
+  `/mosquitto/data/dynamic-security.json`), and `set_tcp_nodelay true`.
 - `aclfile`: one block per `[[broker.clients]]` entry. `allow_pub`
   patterns become `topic write …` and `allow_sub` patterns become
-  `topic read …`. `internal.core` always gets `readwrite` on
-  `homecore/#` and `$SYS/#`.
+  `topic read …`. `internal.core` always gets `readwrite` on `#`,
+  `$SYS/#` and `$CONTROL/dynamic-security/#`.
 - `passwd.setup.sh`: a helper script. Replace each `CHANGE_ME_<ID>`
   placeholder with the plaintext password from the matching entry, then
   run it where `mosquitto_passwd` is available (an `eclipse-mosquitto`
   container works) to produce the hashed `passwd` file.
 
-Plugins publish under `homecore/plugins/{plugin_id}/` at more than one
-level, so give each plugin `homecore/plugins/plugin.<name>/#` in both
-lists, plus its device topics.
+Only `internal.core`, and clients homeCore doesn't know about such as a
+script, need `[[broker.clients]]` entries.
+
+:::tip Keep `set_tcp_nodelay true`
+Mosquitto leaves it off by default. Off, messages arriving faster than
+about 20 a second wait up to 40 ms each, and the automations they start
+wait with them: about 25 ms from a report to its rule's command instead
+of 0.65 ms. If you write your own `mosquitto.conf`, add the line.
+:::
+
+On first start Mosquitto's dynamic-security plugin makes an `admin` login
+(password in `dynamic-security.json.pw` next to its state) and a
+`democlient` that may use every topic. homeCore removes `democlient` when
+it takes the broker over.
 
 ### Deploy
 
@@ -309,13 +354,7 @@ There the broker is the `mosquitto` service:
 external_url = "mqtt://mosquitto:1883"
 ```
 
-Keep the `internal.core` entry: homeCore logs in to Mosquitto with it,
-and `hc-cli` builds the ACL and password files from the same entries.
-
-A plugin installed from the Catalog gets a new password in
-`config/plugins/<plugin_id>.toml`. Add a `[[broker.clients]]` entry with
-that password and regenerate the Mosquitto files, or Mosquitto refuses
-the plugin.
+Keep the `mosquitto-data` volume: it holds the logins homeCore made.
 
 ## TLS
 
