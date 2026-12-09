@@ -30,6 +30,34 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-mcp v0.1.12 and Python SDK v0.5.10, 2026-12-09
+
+- **Python SDK:** a plugin that follows another plugin's devices
+  (`subscribe_state`) now keeps hearing them after a reconnect, wherever it
+  asked. Before, only a call made from `on_connect` was asked for again
+  after the connection dropped. A call made before `run()` now takes effect
+  when it connects.
+- **hc-mcp (the Assistant)** moves from Python SDK 0.5.6 to 0.5.10. Its
+  connection to homeCore is sturdier: it retries more slowly when its login
+  is refused, and its plugin page says so, or says when another client
+  took its place on the broker. An action that fails still sends an answer. It shows a `subscription_refused`
+  notice if the broker refuses one of its subscriptions, and its messages
+  are no longer held back in batches.
+
+### Upgrade notes
+
+Update the Assistant from the Catalog. Nothing to change in its settings.
+Plugin developers using the Python SDK no longer need to call
+`subscribe_state` from `on_connect`; calls made there still work.
+
+### Release matrix
+
+**Tagged:** `v0.1.12` (hc-mcp), in the plugin registry as `plugin.mcp`;
+Python SDK `v0.5.10`. Core, the app and the other plugins and SDKs are
+unchanged.
+
+---
+
 ## v0.2.0, 2026-12-09
 
 Core moves to a 0.2 version line with this release. It is mostly about
