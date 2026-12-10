@@ -53,7 +53,8 @@ You need:
 The thermostat turns the plug or switch on and off through homeCore's API,
 like any other command, so homeCore checks and records each one. When the
 plugin starts, homeCore gives it a key that can command devices but can't
-rename, move or delete them (the `devices:command` scope). You don't need to
+rename, move or delete them (the `devices:command` scope), and can read
+devices (`devices:read`) to get a sensor's current reading. You don't need to
 set anything up for this, on the built-in broker or on an external
 Mosquitto.
 
@@ -156,7 +157,10 @@ until a reading comes back, unless **With no reading** is `hold`. At start,
 a sensor gets two minutes to report before it counts as quiet (15 seconds
 for a sensor added later), because homeCore's broker forgets the last
 readings on a restart and the sensor's plugin needs a moment to send them
-again.
+again. A sensor whose plugin only sends changes (YoLink does) has nothing
+for the broker to keep, so the thermostat reads its last reading from
+homeCore instead, with its real age: a sensor that last reported 20 minutes
+ago has a reading straight away, and still goes stale on time.
 
 If someone flips the switch while the thermostat is heating or cooling, it
 counts as a manual override. The thermostat leaves the switch alone for an
