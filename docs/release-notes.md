@@ -30,6 +30,141 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.101 and hc-mcp v0.1.13, 2026-12-10
+
+Goes with core v0.3.0: update the app together with core.
+
+- **Pages and cards follow your devices to their new ids.** When a plugin
+  moves its devices to v0.3.0's ids, the app rewrites the ids saved in your
+  pages, favourites, room layouts and card settings (a scenes card's
+  chosen scenes, for example). Your own pages are updated when you sign in;
+  the shared house pages when someone who may edit them signs in. An open
+  device page follows the device.
+- **About this device.** A device's details have a folded "About this
+  device" with its id (with a copy button), the plugin it belongs to, who
+  published that plugin, and the hub or bridge it sits behind. Search finds
+  a device by its id, old or new.
+- **Who published a plugin** is on its page and in the Catalog. A package
+  from another publisher than the installed plugin's is refused and the app
+  says so, naming both; replacing the publisher is a separate, deliberate
+  step that warns it keeps the plugin's settings, login and devices.
+- **Uninstalling a plugin shows what it breaks first:** the devices it
+  deletes and the automations it turns off.
+- **Automations that lost a device** raise an alert with "Choose another
+  device" and "Delete"; the editor shows the device as removed rather than
+  as an id, with the same fix. A `refused` alert says a plugin tried to use
+  another plugin's device.
+- **hc-mcp (the Assistant):** its guide to writing plugins builds device
+  ids the v0.3.0 way.
+
+### Upgrade notes
+
+Update the app with core v0.3.0 (the app works with older cores too,
+without the new screens' data). Update the Assistant from the Catalog.
+
+### Release matrix
+
+**Tagged:** `v0.1.101` (app; image `ghcr.io/homecore-io/hc-web-svelte`),
+`v0.1.13` (hc-mcp, in the plugin registry as `plugin.mcp`).
+
+---
+
+## v0.3.0, 2026-12-10
+
+A device's id now says which plugin it belongs to, and every plugin can
+reach only its own devices. That closes the gaps in how plugins were kept
+apart, and fixes the external Mosquitto problem from v0.2.1. Each device
+moves to its new id by itself, with its automations, history and scenes,
+the first time its updated plugin starts.
+
+- **Device ids carry their plugin.** `lutron_72` becomes `lutron.72`,
+  `yolink_d88b…` becomes `yolink.d88b…`. Ids are built from something that
+  doesn't change, so a renamed speaker or camera is no longer a new device:
+  - Hue: the bridge and the light's own id (shorter than before).
+  - Sonos: the speaker's id, not its room name.
+  - Reolink: the camera's serial number, not its name or address.
+  - WLED: the controller's MAC address.
+  - Roku: its serial number (never its address).
+  - Lutron and Caséta scenes: the keypad button they're on, not their name.
+  - Ecowitt: no prefix setting any more (`ecowitt.temp_1`).
+- **Devices move by themselves.** When an updated plugin starts, it tells
+  homeCore each device's old id. homeCore renames the device and everything
+  that names it: automations, mode definitions, history, scenes, rotations,
+  saved room lights and alert rules. Names and rooms you set stay.
+- **A plugin can't touch another plugin's devices.** With broker logins (any
+  `[[broker.clients]]`, as every LAN install has), the built-in broker now
+  checks what each plugin publishes and subscribes to, and homeCore refuses
+  a plugin registering another plugin's device. Either raises a `refused`
+  alert naming both.
+- **External Mosquitto: no more disconnects.** Each plugin gets fixed
+  permissions for its own devices, so a device coming or going changes
+  nothing in Mosquitto. homeCore leaves alone any Mosquitto login it didn't
+  make, and keeps retrying if Mosquitto isn't ready when it starts.
+- **Removing a device or plugin turns off what used it, visibly.** An
+  automation that used a removed device is turned off with an `automation`
+  alert, instead of failing when it runs; choose another device for it or
+  delete it. A rule waiting on such a device stops rather than waiting
+  forever.
+- **A plugin package from another publisher is refused** rather than taking
+  over the installed plugin's login and devices, unless you replace the
+  publisher on purpose.
+- **Thermostat** switches its heater or cooler through homeCore, so it no
+  longer needs its own broker entry; its commands show in the log like any
+  other.
+- **API:** `GET /devices/renamed` (old id → new id), `GET /plugins/{id}/removal`
+  (what an uninstall would break), `publisher` on `GET /plugins`, alert kinds
+  `refused` and `automation`, event `device_renamed`.
+- **For plugin developers:** build device ids with the SDK (Rust
+  `device_id(local)`, Python `device_id()`, JS `deviceId()`, .NET
+  `DeviceId()`); topics follow the id, in `homecore/devices/<plugin>/<id>/`.
+  See [Developing plugins](plugins/developing-plugins.md#device-ids).
+
+### Upgrade notes
+
+1. **Back up first** (Settings → Data & backups). The move to new ids rewrites
+   automations and history.
+2. **Update core first, then the plugins.** The plugins need core v0.3.0;
+   the Catalog won't offer them to an older core. Update the app to
+   v0.1.101 with core.
+3. **Update every plugin.** Each device moves the first time its plugin
+   starts. Expect:
+   - **Reolink** needs each camera's serial number: a camera that doesn't
+     report one isn't added, and a `no_serial` alert says so. Its old
+     go2rtc streams (`reolink_<name>`) are no longer used; remove them in
+     go2rtc if you like.
+   - **WLED** asks each controller for its MAC address, rewrites its
+     settings and restarts once. A controller that's off waits until it
+     answers.
+   - **Roku**: a TV that hasn't said its serial number yet is added when
+     it does.
+   - **Ecowitt**'s "device ID prefix" setting is only used to find the old
+     ids; it doesn't change anything else any more.
+4. **Scripts and other tools that use device ids** need the new ids: the
+   old ones stop working once a device has moved. `GET /api/v1/devices/renamed`
+   lists every old id and its new one.
+5. **External Mosquitto:** the first start removes the old permission
+   roles, which disconnects each plugin once. Plugins built on SDKs older
+   than this round (Rust 0.6.10, Python 0.5.12, JS 0.4.12, .NET 0.4.11)
+   only work with the built-in broker.
+6. **glue.toml:** an entry with `override_from_config` that names a device
+   by its old id needs the new id written in.
+7. Matter isn't updated in this round; it keeps working with its current
+   ids.
+
+### Release matrix
+
+**Tagged:** `v0.3.0` (core, with runtime host 0.2.8 and Rust SDK 0.6.10),
+`hc-caseta-v0.1.23`, `hc-ecowitt-v0.1.33`, `hc-hue-v0.2.15`,
+`hc-isy-v0.1.21`, `hc-lutron-v0.1.32`, `hc-mysa-v0.1.7`,
+`hc-nuheat-v0.1.8`, `hc-reolink-v0.1.12`, `hc-roku-v0.1.21`,
+`hc-sonos-v0.1.27`, `hc-thermostat-v0.1.28`, `hc-weather-v0.1.9`,
+`hc-wled-v0.1.32`, `hc-yolink-v0.1.27`, `hc-zwave-v0.1.28`, every plugin
+needing core 0.3.0; Python SDK `v0.5.12`, JS SDK `v0.4.12`, .NET SDK
+`v0.4.11`. Images `hc-runtime-python:0.3.0` and `hc-runtime-node:0.3.0`.
+hc-matter is unchanged.
+
+---
+
 ## v0.2.1, 2026-12-09
 
 Fixes found by a review of the v0.2.0 speed work. Nothing changes in how
