@@ -120,8 +120,9 @@ there is for a plugin you built or unpacked yourself.
 
 ### Who published it
 
-homeCore also records who published each plugin: the registry's signing key,
-or "uploaded" for a package installed from a file. An update must come from
+homeCore also records who published each plugin: homeCore for every plugin
+in the homeCore registry (it signs them all), or "uploaded" for a package
+installed from a file. An update must come from
 the same publisher. A package from anyone else that uses an installed
 plugin's id is refused, because installing it would hand it that plugin's
 broker login and devices. The same goes for a plugin you declared in
