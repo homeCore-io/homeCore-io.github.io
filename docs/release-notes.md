@@ -30,6 +30,35 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## Matter v0.1.4 and Node.js SDK v0.4.13, 2026-12-10
+
+Goes with core v0.3.0: Matter 0.1.4 needs it, and the Catalog says so.
+
+- **Matter devices get v0.3.0's ids** (`matter.<uid>_<endpoint>`, from
+  the device's own Matter unique id as before). Each device moves to its new
+  id the first time 0.1.4 starts, keeping its name, room, history and
+  automations.
+- **Devices shared through the Matter bridge stay shared.** A device that
+  v0.3.0 gave a new id (a Hue light, say) stays on the bridge, and stays
+  the same device in Apple Home, Google Home or Alexa, with its room and
+  automations there. This also covers renames made while the plugin was
+  stopped.
+- **Node.js SDK v0.4.13:** a plugin written as an ES module can import
+  everything the SDK offers by name again. 0.4.12 offered such a plugin only
+  `PluginBase`, so Matter would not have started on it.
+
+### Upgrade notes
+
+Update core to v0.3.0 first, then Matter from the Catalog. Nothing to do
+in Apple Home, Google Home or Alexa.
+
+### Release matrix
+
+**Tagged:** `v0.1.4` (hc-matter, in the plugin registry as
+`plugin.matter`, `min_core` 0.3.0), `v0.4.13` (Node.js plugin SDK).
+
+---
+
 ## App v0.1.101 and hc-mcp v0.1.13, 2026-12-10
 
 Goes with core v0.3.0: update the app together with core.
