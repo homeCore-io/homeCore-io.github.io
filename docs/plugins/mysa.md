@@ -93,9 +93,15 @@ leaves the account section empty.
 
 ## Devices
 
-Each thermostat is a `thermostat` device with the id `mysa_<id>`, where `<id>`
-is Mysa's device id in lowercase, with anything but letters and digits as
-`_`. The app draws it with its standard thermostat card and details.
+Each thermostat is a `thermostat` device with the id `mysa.<id>`
+(`mysa.30c922dd87a8`): the plugin's instance, then Mysa's device id in
+lowercase, with anything but letters, digits, `_` and `-` as `_`. The app
+draws it with its standard thermostat card and details.
+
+<!-- TRANSITION(plugin-identity) -->
+Earlier versions used `mysa_<id>`. The first time this version registers a
+thermostat, homeCore moves it to its new id with its automations and history.
+See [Device IDs](./overview.md#device-ids).
 
 | Attribute | Values |
 |---|---|

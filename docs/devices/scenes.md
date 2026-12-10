@@ -108,7 +108,7 @@ A plugin scene is a device, so a rule activates it with `SetDeviceState`:
 
 ```ron
 RuleAction(action: SetDeviceState(
-    device_id: "hue_001788fffe6841b3_scene_abc123",
+    device_id: "hue.001788fffe6841b3_2f0b8c3e-6a1d-4f8e-9b7a-1c2d3e4f5a6b",
     state: {"action": "activate"},
 )),
 ```
@@ -121,17 +121,17 @@ Plugin scenes are devices with `device_type = "scene"`, and their IDs follow eac
 
 | Plugin | Scene device ID pattern |
 |---|---|
-| hc-hue | `hue_{bridge_id}_scene_{scene_id}` |
-| hc-lutron | `lutron_scene_{name}` (from the scene's configured name) |
-| hc-caseta | `caseta_scene_{name}` |
-| hc-isy | `isy_{address}`, like other ISY nodes |
+| hc-hue | `hue.{bridge_id}_{scene_id}` (the Hue scene's resource ID) |
+| hc-lutron | `lutron.scene_{main repeater id}_{button}` (the phantom button it lives on) |
+| hc-caseta | `caseta.scene_{bridge id}_{button}` |
+| hc-isy | `isy.{address}`, like other ISY nodes |
 
 `{"action": "activate"}` works for Hue, Lutron and Caséta scenes. They also accept `{"activate": true}`, and Hue accepts the older `{"action": "activate_scene"}`. ISY scenes are turned on and off with `on`.
 
 Activate a Hue scene:
 
 ```bash
-curl -s -X PATCH http://localhost:8080/api/v1/devices/hue_001788fffe6841b3_scene_abc123/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/hue.001788fffe6841b3_2f0b8c3e-6a1d-4f8e-9b7a-1c2d3e4f5a6b/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"action": "activate"}'
@@ -140,7 +140,7 @@ curl -s -X PATCH http://localhost:8080/api/v1/devices/hue_001788fffe6841b3_scene
 Activate a Lutron scene:
 
 ```bash
-curl -s -X PATCH http://localhost:8080/api/v1/devices/lutron_scene_movie/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/lutron.scene_1_5/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"action": "activate"}'

@@ -80,7 +80,7 @@ Each row in the Devices table has these columns:
 
 | Column | Key | What it does |
 |---|---|---|
-| Integration ID | `integration_id` | The ID from the integration report. The device's homeCore ID is `caseta_<integration_id>`. |
+| Integration ID | `integration_id` | The ID from the integration report. The device's homeCore ID is `caseta.<integration_id>`. |
 | Name | `name` | Display name. |
 | Kind | `kind` | `dimmer`, `switch`, `shade`, `fan_control`, `pico` or `occupancy_sensor`. |
 | Room | `area` | The homeCore area. |
@@ -164,10 +164,16 @@ Notes on commands and scene IDs:
 - `transition_ms` applies to dimmers only. Shades and fans move at their own
   speed. The older `fade_secs` key is still read.
 - A dimmer's `raise` and `lower` ramp the level until you send `stop`.
-- A scene's homeCore ID is `caseta_scene_` plus a slug of the name it had when
-  the plugin first saw it. If you rename the scene in the Lutron app, the ID
-  stays, and so do the automations that use it. Caséta scenes have no LED, so
-  a scene has no on or off state.
+- A scene's homeCore ID is the phantom button it lives on,
+  `caseta.scene_<bridge id>_<button>` (`caseta.scene_1_3`). If you rename the
+  scene in the Lutron app, the ID stays, and so do the automations that use
+  it. Caséta scenes have no LED, so a scene has no on or off state.
+- One instance talks to one bridge. A second bridge is a second instance,
+  with IDs such as `caseta-2.9`.
+- <!-- TRANSITION(plugin-identity) --> Earlier versions used `caseta_9` and
+  `caseta_scene_<name>`. The first time this version registers a device,
+  homeCore moves it to its new ID with its automations and history. See
+  [Device IDs](./overview.md#device-ids).
 
 ### Pico remotes
 

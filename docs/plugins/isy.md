@@ -105,14 +105,19 @@ tls      = false
 
 ## Devices
 
-A device's ID is the ISY node address in lowercase, with spaces and colons
-turned into underscores, after `isy_`. Scenes (ISY groups) use the same rule
-with the scene's address.
+A device's ID is the plugin's instance (`isy`), then the ISY node address in
+lowercase, with spaces and colons turned into underscores. Scenes (ISY
+groups) use the same rule with the scene's address.
 
 ```
-isy_13_a6_99_1         Insteon address "13 A6 99 1"
-isy_00_3c_89_ab_00_00  address "00:3C:89:AB:00:00"
+isy.13_a6_99_1         Insteon address "13 A6 99 1"
+isy.00_3c_89_ab_00_00  address "00:3C:89:AB:00:00"
 ```
+
+<!-- TRANSITION(plugin-identity) -->
+Earlier versions used `isy_<address>`. The first time this version registers
+a device, homeCore moves it to its new ID with its automations and history.
+See [Device IDs](./overview.md#device-ids).
 
 The plugin picks each device's type from its ISY category, type code and the
 unit of measure (UOM) of its main value:
@@ -176,7 +181,7 @@ Every command is an attribute write. ISY devices have no actions.
 From the API, send these to `PATCH /api/v1/devices/<id>/state`:
 
 ```bash
-curl -s -X PATCH http://localhost:8080/api/v1/devices/isy_13_a6_99_1/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/isy.13_a6_99_1/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"brightness_pct": 75}'

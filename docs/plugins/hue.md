@@ -96,18 +96,33 @@ light levels in lux, and the app shows °F to anyone who prefers it. An old
 
 ## Devices
 
-Device IDs include the bridge's ID:
+A device ID is the plugin's instance (`hue`), then the bridge's ID and the
+Hue resource ID the device was made from, hyphens kept. The bridge itself is
+just its ID. One plugin can serve several bridges, and their IDs never
+collide:
 
 | Device | Type | ID |
 |---|---|---|
-| The bridge | `bridge` | `hue_{bridge}_bridge` |
-| A light | `light` | `hue_{bridge}_light_{id}` |
-| A room or zone, when turned on | `group` | `hue_{bridge}_group_{id}` |
-| A scene | `scene` | `hue_{bridge}_scene_{id}` |
-| A motion sensor | `motion_sensor` | `hue_{bridge}_motion_{id}` |
-| A contact sensor | `contact_sensor` | `hue_{bridge}_contact_{id}` |
-| A switch or dial | `button` | `hue_{bridge}_{resource}_{id}` |
-| An entertainment area, when turned on | `entertainment` | `hue_{bridge}_entertainment_configuration_{id}` |
+| The bridge | `bridge` | `hue.{bridge}` |
+| A light | `light` | `hue.{bridge}_{resource}` |
+| A room or zone, when turned on | `group` | `hue.{bridge}_{resource}` |
+| A scene | `scene` | `hue.{bridge}_{resource}` |
+| A motion sensor | `motion_sensor` | `hue.{bridge}_{resource}` |
+| A contact sensor | `contact_sensor` | `hue.{bridge}_{resource}` |
+| A switch or dial | `button` | `hue.{bridge}_{resource}` |
+| An entertainment area, when turned on | `entertainment` | `hue.{bridge}_{resource}` |
+
+For example, `hue.001788fffe6841b3` is a bridge and
+`hue.001788fffe6841b3_019f9c7b-e17d-4bf0-86c6-30610690fd62` a light on it. A
+sensor is named after its motion, contact or button resource, with its other
+resources folded in. The names in the app are the Hue names; the ID is for
+automations written by hand and for troubleshooting.
+
+<!-- TRANSITION(plugin-identity) -->
+Earlier versions used IDs like `hue_{bridge}_light_{resource}`. The first
+time this version registers a device, homeCore moves it to its new ID, with
+its automations, history and scenes. See
+[Device IDs](./overview.md#device-ids).
 
 With compact motion sensors turned off, temperature and light level arrive as
 `temperature_sensor` and `illuminance_sensor` devices of their own.
@@ -146,7 +161,7 @@ Lights also take these actions:
 | `{"action": "breathe"}` | Pulses once. |
 | `{"action": "signal", "kind": "on_off", "duration_secs": 5}` | Blinks for a while, then goes back to how it was. `kind` is `on_off`, `on_off_color` or `alternating`; the last two take `colors`, a list of `{x, y}`. |
 | `{"action": "stop_dynamic"}` | Stops an effect. |
-| `{"action": "apply_scene", "scene_id": "hue_{bridge}_scene_{id}"}` | Sets this light only to its part of a scene and leaves the rest of the room alone. `transition_ms` is optional. A scene that doesn't include the light is refused. |
+| `{"action": "apply_scene", "scene_id": "hue.{bridge}_{scene}"}` | Sets this light only to its part of a scene and leaves the rest of the room alone. `transition_ms` is optional. A scene that doesn't include the light is refused. |
 
 ### Rooms and zones
 
@@ -159,7 +174,7 @@ It takes `on`, `brightness_pct`, `brightness_step`, `color_temp`, `color_xy`
 and `transition_ms`, plus `breathe` and `signal` like a light, and:
 
 ```json
-{ "action": "activate", "scene_id": "hue_{bridge}_scene_{id}", "dynamic": true, "transition_ms": 2000, "brightness_pct": 80 }
+{ "action": "activate", "scene_id": "hue.{bridge}_{scene}", "dynamic": true, "transition_ms": 2000, "brightness_pct": 80 }
 { "action": "save_scene", "name": "Movie" }
 ```
 
@@ -174,11 +189,11 @@ entry per light it sets:
 
 ```json
 "lights": [
-  { "device_id": "hue_{bridge}_light_{id}", "on": true, "brightness_pct": 56.3,
+  { "device_id": "hue.{bridge}_{light}", "on": true, "brightness_pct": 56.3,
     "color_temp": 2237, "color_hex": "#ffc48a" },
-  { "device_id": "hue_{bridge}_light_{id}", "on": true, "brightness_pct": 80,
+  { "device_id": "hue.{bridge}_{light}", "on": true, "brightness_pct": 80,
     "color_xy": { "x": 0.56, "y": 0.4 }, "color_hex": "#ff9f2e" },
-  { "device_id": "hue_{bridge}_light_{id}", "on": false }
+  { "device_id": "hue.{bridge}_{light}", "on": false }
 ]
 ```
 

@@ -95,8 +95,12 @@ the floor.
 
 ## Devices
 
-Each thermostat is a `thermostat` device with the id `nuheat_<serial>`,
-named as it is in the NuHeat app. The app draws it with its standard
+Each thermostat is a `thermostat` device with the id `nuheat.<serial>`
+(`nuheat.1499664`), named as it is in the NuHeat app.
+<!-- TRANSITION(plugin-identity) --> Earlier versions used `nuheat_<serial>`;
+the first time this version registers a thermostat, homeCore moves it to the
+new id with its automations and history (see
+[Device IDs](./overview.md#device-ids)). The app draws it with its standard
 thermostat card, which shows the temperature and the target. The details add
 a target slider and the three actions below.
 

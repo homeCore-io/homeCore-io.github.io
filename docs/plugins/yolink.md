@@ -103,9 +103,15 @@ after (never) and compression (on).
 
 ## Devices
 
-Each device is named `yolink_<YoLink device id>`. Names and units follow
-homeCore's shared vocabulary. Temperatures are in °C, and the app shows each
-person their own units.
+Each device's id is the plugin's instance and the YoLink device id, such as
+`yolink.d88b4c01000413df`. Names and units follow homeCore's shared
+vocabulary. Temperatures are in °C, and the app shows each person their own
+units.
+
+<!-- TRANSITION(plugin-identity) -->
+Earlier versions used `yolink_<YoLink device id>`. The first time this
+version registers a device, homeCore moves it to its new id with its
+automations and history. See [Device IDs](./overview.md#device-ids).
 
 | Device | `device_type` | Attributes |
 |---|---|---|

@@ -51,21 +51,29 @@ run homeCore with [host networking](../getting-started/docker.md).
 3. Give each Roku a name and room under **Devices** on the plugin's Settings
    tab.
 
-A Roku is identified by its serial number, and its device id is
-`roku_<serial>` in lowercase. A Roku that answered without a serial is named
-by its address instead.
+A Roku is identified by its serial number, and its device id is the
+plugin's instance and the serial in lowercase, such as `roku.yk00xf435811`.
+A Roku that hasn't said its serial yet (listed, but not answering since it
+was added) is not registered until it does.
 
-`[[devices]]` entries in the config file are optional. Add one to pin a
-device id, to set a Roku's own port or poll interval, or when discovery is
-off, in which case the listed Rokus are the whole list:
+`[[devices]]` entries in the config file are optional. Add one to set a
+Roku's own port or poll interval, or when discovery is off, in which case the
+listed Rokus are the whole list:
 
 ```toml
 [[devices]]
 host  = "192.168.1.45"
-hc_id = "roku_living_room"
 name  = "Living Room TV"
 area  = "Living Room"
 ```
+
+<!-- TRANSITION(plugin-identity) -->
+Earlier versions used `roku_<serial>`, an `hc_id` pin in `[[devices]]`, or
+the address for a Roku with no serial. This version tells homeCore each
+Roku's old id when it registers it (the pin first, else the id it
+remembered, else `roku_<serial>`), and homeCore moves the device with its
+automations and history (see [Device IDs](./overview.md#device-ids)). A pin
+no longer chooses the id, and actions still accept an old id.
 
 ## Settings
 
@@ -127,7 +135,7 @@ Roku's own remote goes unnoticed.
 ### Commands
 
 Send a command with `PATCH /api/v1/devices/{id}/state` or to
-`homecore/devices/{id}/cmd`. A command is an attribute write or an
+`homecore/devices/roku/<serial>/cmd`. A command is an attribute write or an
 `{"action": ...}`.
 
 You can write `on`, `source` (a channel or input, by name or id),
@@ -165,7 +173,7 @@ input.
 
 ```bash
 # Turn on and open Netflix (power goes first, whatever the order)
-curl -X PATCH http://localhost:8080/api/v1/devices/roku_living_room/state \
+curl -X PATCH http://localhost:8080/api/v1/devices/roku.yk00xf435811/state \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"source": "Netflix", "on": true}'
 

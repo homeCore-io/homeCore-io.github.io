@@ -57,11 +57,11 @@ speakers** from the plugin's page.
 
 ### Device IDs
 
-A speaker's device ID comes from its Sonos room name: `Living Room` becomes
-`sonos_living_room`. Two speakers with the same name get `sonos_office` and
-`sonos_office_2`. The ID is decided once and stored by the speaker's Sonos
-UUID in `.sonos-speakers.<plugin_id>.json` beside the config, so it doesn't
-change after that:
+A speaker's device ID comes from its Sonos UUID (`RINCON_<MAC>01400`), which
+never changes: the plugin's instance, then the UUID in lowercase.
+`RINCON_347E5C3D12E401400` is `sonos.rincon_347e5c3d12e401400`. The plugin
+remembers every speaker in `.sonos-speakers.<plugin_id>.json` beside the
+config, so one that is asleep at start is still shown, offline.
 
 - A speaker renamed in the Sonos app keeps its ID. Its name in homeCore
   follows the new Sonos name, unless you set a name in homeCore.
@@ -69,17 +69,18 @@ change after that:
   it and subscribes to its events there.
 - A speaker that sleeps for a week keeps its ID too.
 
-To choose an ID yourself, pin it by UUID in the settings file:
+<!-- TRANSITION(plugin-identity) -->
+Earlier versions made the ID from the speaker's name (`sonos_office_1`), or
+took it from a `[[devices]]` `hc_id` pin in the settings file. On its first
+start this version moves each speaker to its UUID ID and tells homeCore the
+old one, which moves the device with its automations, history and scenes
+(see [Device IDs](./overview.md#device-ids)). A pin now only says which ID the
+speaker had before; it no longer chooses the ID. Actions that still name a
+speaker by its old ID, such as a "group with" in an automation, are
+understood.
 
-```toml
-[[devices]]
-uuid  = "RINCON_000000000000001400"
-hc_id = "sonos_main_living_room"
-```
-
-Only `hc_id` takes effect. `name` and `area` are still accepted so older
-files load, but they are ignored. Set a speaker's name or room on the device
-in homeCore instead, which the plugin never overwrites.
+Set a speaker's name or room on the device in homeCore, which the plugin
+never overwrites.
 
 Home theater surrounds and Subs, and the second speaker of a stereo pair,
 belong to another speaker. Sonos marks them hidden, and the plugin leaves
@@ -148,7 +149,7 @@ Write `volume` or `muted` directly, or send an action:
 { "volume": 30 }
 { "action": "play" }
 { "action": "play_favorite", "favorite": "Dinner Jazz", "volume": 20 }
-{ "action": "group", "members": ["sonos_office_1", "sonos_office_2"] }
+{ "action": "group", "members": ["sonos.rincon_347e5c3d12e401400", "sonos.rincon_5ca6e6a1b2c301400"] }
 ```
 
 | Action | Parameters | Notes |
@@ -198,7 +199,7 @@ Rule(
     ),
     actions: [
         RuleAction(action: SetDeviceState(
-            device_id: "sonos_living_room",
+            device_id: "sonos.rincon_48a6b8c0d1e201400",
             state: { "action": "play_favorite", "favorite": "Dinner Jazz" },
         )),
     ],
@@ -264,9 +265,9 @@ hc-mcp.
 `group_speakers` answers like this:
 
 ```json
-{"status": "partial", "leader": "sonos_office_1",
- "results": [{"device_id": "sonos_office_2", "name": "Office-2", "result": "joined"},
-             {"device_id": "sonos_living_room", "name": "Living Room", "result": "no_answer"}]}
+{"status": "partial", "leader": "sonos.rincon_347e5c3d12e401400",
+ "results": [{"device_id": "sonos.rincon_5ca6e6a1b2c301400", "name": "Office-2", "result": "joined"},
+             {"device_id": "sonos.rincon_48a6b8c0d1e201400", "name": "Living Room", "result": "no_answer"}]}
 ```
 
 `status` is `ok` or `partial`. Each result is `joined`, `left`, `already`,

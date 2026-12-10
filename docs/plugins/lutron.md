@@ -133,21 +133,31 @@ ccis           = [30, 31, 32, 33]
 
 | Kind | homeCore type | Device ID |
 |---|---|---|
-| `dimmer` | `light` | `lutron_<integration_id>` |
-| `switch` | `switch` | `lutron_<integration_id>` |
-| `shade` | `cover` | `lutron_<integration_id>` |
-| `fan_control` | `fan` | `lutron_<integration_id>` |
-| `cco_pulsed` | `scene` | `lutron_<integration_id>` |
-| `keypad` | `keypad` | `lutron_<integration_id>` |
-| `pico` | `pico_remote` | `lutron_<integration_id>` |
-| `occupancy_group` | `occupancy_sensor` | `lutron_<integration_id>` |
-| `vcrx` | `vcrx` | `lutron_<integration_id>` |
-| phantom button scene | `scene` | `lutron_scene_<name>` |
-| timeclock event | `timeclock_event` | `lutron_tc_<timeclock_id>_<event_index>` |
+| `dimmer` | `light` | `lutron.<integration_id>` |
+| `switch` | `switch` | `lutron.<integration_id>` |
+| `shade` | `cover` | `lutron.<integration_id>` |
+| `fan_control` | `fan` | `lutron.<integration_id>` |
+| `cco_pulsed` | `scene` | `lutron.<integration_id>` |
+| `keypad` | `keypad` | `lutron.<integration_id>` |
+| `pico` | `pico_remote` | `lutron.<integration_id>` |
+| `occupancy_group` | `occupancy_sensor` | `lutron.<integration_id>` |
+| `vcrx` | `vcrx` | `lutron.<integration_id>` |
+| phantom button scene | `scene` | `lutron.scene_<main repeater id>_<button>` |
+| timeclock event | `timeclock_event` | `lutron.tc_<timeclock_id>_<event_index>` |
 
-A scene's ID is its name in lowercase, with every character other than a
-letter or digit turned into `_`. "Movie Mode" becomes
-`lutron_scene_movie_mode`.
+Every ID is the plugin's instance (`lutron`) and the repeater's own numbers,
+so renaming anything in the Lutron software keeps it. `lutron.72` is
+integration ID 72. A scene is the phantom button it lives on:
+`lutron.scene_1_5` is button 5 of main repeater 1. One instance talks to one
+main repeater; a second repeater is a second instance, with IDs such as
+`lutron-2.72`.
+
+<!-- TRANSITION(plugin-identity) -->
+Earlier versions used `lutron_72`, `lutron_tc_1_3` and, for a scene, its
+name (`lutron_scene_movie_mode`). The first time this version registers a
+device, homeCore moves it to its new ID with its automations and history, and
+the button names you gave move with it. See
+[Device IDs](./overview.md#device-ids).
 
 A pulsed contact closure output, such as a garage door or gate relay, is
 published as a scene because it takes `activate` and doesn't latch. A
@@ -190,7 +200,7 @@ You change a device by writing an attribute, or by sending an action:
 From the API, send these to `PATCH /api/v1/devices/<id>/state`:
 
 ```bash
-curl -s -X PATCH http://localhost:8080/api/v1/devices/lutron_21/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/lutron.21/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"on": true, "brightness_pct": 75}'
@@ -280,7 +290,7 @@ Rule(
     trigger: SunEvent(event: Sunset, offset_minutes: -15),
     actions: [
         RuleAction(action: SetDeviceState(
-            device_id: "lutron_scene_movie_mode",
+            device_id: "lutron.scene_1_5",
             state: { "action": "activate" },
         )),
     ],

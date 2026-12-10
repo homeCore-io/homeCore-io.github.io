@@ -49,7 +49,7 @@ The examples below show the `action:` part only. As in triggers and conditions, 
 
 ### `SetDeviceState`
 
-Sends a command to a device by publishing to `homecore/devices/{device_id}/cmd`. The device's plugin receives it and applies it.
+Sends a command to a device by publishing to its command topic (`homecore/devices/<instance>/<local id>/cmd`). The device's plugin receives it and applies it.
 
 ```ron
 action: SetDeviceState(

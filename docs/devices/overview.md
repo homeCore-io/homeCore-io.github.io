@@ -17,7 +17,7 @@ Plugins register devices over MQTT, and homeCore keeps them in its device regist
 
 ```json
 {
-  "device_id": "yolink_d88b4c01000e82eb",
+  "device_id": "yolink.d88b4c01000e82eb",
   "canonical_name": "entryway.front_door",
   "name": "Front Door",
   "plugin_id": "plugin.yolink",
@@ -65,7 +65,7 @@ Optional fields are left out of the JSON when they have no value.
 
 ## Availability
 
-`available` is `false` until a device first reports. Any state report marks it available again. A plugin can also publish `online` or `offline` for a device on `homecore/devices/{id}/availability`. Plugins built on the current SDKs mark their devices offline when they stop, and a plugin that says it is going offline reads offline right away instead of after its heartbeat times out.
+`available` is `false` until a device first reports. Any state report marks it available again. A plugin can also publish `online` or `offline` for a device on its `availability` topic (`homecore/devices/<instance>/<local id>/availability`). Plugins built on the current SDKs mark their devices offline when they stop, and a plugin that says it is going offline reads offline right away instead of after its heartbeat times out.
 
 Each change emits a `device_availability_changed` event. A device offline for 5 minutes raises an offline [alert](../events/alerts.md).
 
@@ -138,7 +138,7 @@ A device has three names:
 
 ```json
 {
-  "device_id": "hue_001788fffe6841b3_light_1",
+  "device_id": "hue.001788fffe6841b3_019f9c7b-e17d-4bf0-86c6-30610690fd62",
   "canonical_name": "living_room.floor_lamp",
   "name": "Floor Lamp"
 }
@@ -171,7 +171,7 @@ curl -s "http://localhost:8080/api/v1/devices?device_type=media_player&include_s
   -H "Authorization: Bearer $TOKEN" | jq '.[].name'
 
 # One device
-curl -s http://localhost:8080/api/v1/devices/yolink_front_door \
+curl -s http://localhost:8080/api/v1/devices/yolink.d88b4c01000e82eb \
   -H "Authorization: Bearer $TOKEN" | jq
 ```
 
@@ -186,7 +186,7 @@ Reading devices needs the `devices:read` scope.
 ### Capability schema
 
 ```bash
-curl -s http://localhost:8080/api/v1/devices/hue_001788fffe6841b3_light_1/schema \
+curl -s http://localhost:8080/api/v1/devices/hue.001788fffe6841b3_019f9c7b-e17d-4bf0-86c6-30610690fd62/schema \
   -H "Authorization: Bearer $TOKEN" | jq
 ```
 
@@ -223,19 +223,19 @@ When a schema changes, homeCore emits `device_schema_changed` with the declared 
 
 ```bash
 # Turn a light on
-curl -s -X PATCH http://localhost:8080/api/v1/devices/hue_001788fffe6841b3_light_1/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/hue.001788fffe6841b3_019f9c7b-e17d-4bf0-86c6-30610690fd62/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"on": true, "brightness_pct": 80}'
 
 # Unlock a door
-curl -s -X PATCH http://localhost:8080/api/v1/devices/zwave_lock_front/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/zwave.12/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"locked": false}'
 ```
 
-homeCore publishes the command to `homecore/devices/{id}/cmd`. The plugin acts on it and publishes the new state back. The `202` only means homeCore accepted the command; that state report confirms it.
+homeCore publishes the command to the device's `cmd` topic (`homecore/devices/<instance>/<local id>/cmd`; see [Device IDs](../plugins/overview.md#device-ids)). The plugin acts on it and publishes the new state back. The `202` only means homeCore accepted the command; that state report confirms it.
 
 A command takes one of two shapes: a write to a writable attribute, as above, or one of the device's declared actions, such as `{"action": "start", "duration_secs": 600}`. The schema's `actions` list says which actions a device has. The older `{"command": …}` form is retired. homeCore's own helpers and modes still accept it from older automations.
 
@@ -243,19 +243,19 @@ Media players are mostly driven by actions:
 
 ```bash
 # Start playback on a media player
-curl -s -X PATCH http://localhost:8080/api/v1/devices/sonos_living_room/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/sonos.rincon_48a6b8c0d1e201400/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"action": "play"}'
 
 # Play a Sonos favorite by name
-curl -s -X PATCH http://localhost:8080/api/v1/devices/sonos_living_room/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/sonos.rincon_48a6b8c0d1e201400/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"action": "play_favorite", "favorite": "Dinner Jazz"}'
 
 # Use the generic media command shape
-curl -s -X PATCH http://localhost:8080/api/v1/devices/sonos_living_room/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/sonos.rincon_48a6b8c0d1e201400/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"action": "play_media", "media_type": "playlist", "name": "Dinner"}'
@@ -268,7 +268,7 @@ The device ID stays the same, and the plugin handles the Sonos lookup and transp
 `PATCH /api/v1/devices/{id}` changes the display name, room, canonical name and other settings without touching state. It needs `devices:write` and returns the updated record.
 
 ```bash
-curl -s -X PATCH http://localhost:8080/api/v1/devices/yolink_front_door \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/yolink.d88b4c01000e82eb \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"name": "Front Door Sensor", "area": "entryway", "canonical_name": "entryway.front_door"}'
@@ -297,7 +297,7 @@ In the web app, a device's page under **Settings › Devices** edits the same fi
 - `false`: never count it, for example an interior door.
 
 ```bash
-curl -s -X PATCH http://localhost:8080/api/v1/devices/zwave_7 \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/zwave.7 \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"security": false}'
@@ -356,7 +356,7 @@ curl -s -X DELETE http://localhost:8080/api/v1/plugins/plugin.hue/devices \
   -H "Authorization: Bearer $TOKEN" | jq
 # → {
 #     "deleted": 47,
-#     "device_ids": ["hue_light_1", "hue_scene_2", ...],
+#     "device_ids": ["hue.001788fffe6841b3_…", "hue.001788fffe6841b3_…", ...],
 #     "affected_rules": ["Morning routine"]
 #   }
 ```
@@ -369,11 +369,11 @@ homeCore records attribute changes in SQLite (`data/history.db`). Nothing prunes
 
 ```bash
 # Last 24 hours (default)
-curl -s "http://localhost:8080/api/v1/devices/thermostat_main/history" \
+curl -s "http://localhost:8080/api/v1/devices/thermostat.main/history" \
   -H "Authorization: Bearer $TOKEN" | jq
 
 # Specific attribute, last 7 days
-curl -s "http://localhost:8080/api/v1/devices/thermostat_main/history?attribute=temperature&from=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)" \
+curl -s "http://localhost:8080/api/v1/devices/thermostat.main/history?attribute=temperature&from=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)" \
   -H "Authorization: Bearer $TOKEN" | jq
 
 # Response shape (newest first)
@@ -456,24 +456,46 @@ A light here is a device of type `light`, or one with `ui_hint` set to `light`. 
 
 ## Device IDs by plugin
 
+A plugin's device ID is `<instance>.<local id>`: the plugin as homeCore
+installed it (`hue` for `plugin.hue`), then an ID the plugin takes from the
+device's permanent identity, never its name. A second install of a plugin is
+an instance of its own (`zwave-2.5`). See
+[Device IDs](../plugins/overview.md#device-ids).
+
 | Plugin | Device ID pattern | Example |
 |---|---|---|
-| hc-hue (bridge) | `hue_{bridge_id}_bridge` | `hue_001788fffe6841b3_bridge` |
-| hc-hue (light) | `hue_{bridge_id}_light_{resource_id}` | `hue_001788fffe6841b3_light_1` |
-| hc-hue (group, scene) | `hue_{bridge_id}_group_{id}`, `hue_{bridge_id}_scene_{id}` | `hue_001788fffe6841b3_scene_abc123` |
-| hc-yolink | `yolink_{device_id}` | `yolink_d88b4c01000e82eb` |
-| hc-lutron (devices, Picos included) | `lutron_{integration_id}` | `lutron_21` |
-| hc-lutron (scenes) | `lutron_scene_{name}` | `lutron_scene_oh1_door_phantom` |
-| hc-caseta | `caseta_{integration_id}`, `caseta_scene_{name}` | `caseta_12` |
-| hc-zwave | `zwave_{node_id}` | `zwave_23` |
-| hc-sonos | `sonos_{speaker_name}` | `sonos_living_room` |
-| hc-wled (discovered) | `wled_{last six hex digits of the MAC}` | `wled_a1b2c3` |
-| hc-isy (devices and scenes) | `isy_{address}` | `isy_13_a6_99_1` |
+| hc-hue (bridge) | `hue.{bridge_id}` | `hue.001788fffe6841b3` |
+| hc-hue (light, room, zone, scene, sensor) | `hue.{bridge_id}_{resource_id}` | `hue.001788fffe6841b3_019f9c7b-e17d-4bf0-86c6-30610690fd62` |
+| hc-yolink | `yolink.{device_id}` | `yolink.d88b4c01000e82eb` |
+| hc-lutron (devices, Picos included) | `lutron.{integration_id}` | `lutron.21` |
+| hc-lutron (scenes) | `lutron.scene_{main repeater id}_{button}` | `lutron.scene_1_5` |
+| hc-lutron (timeclock events) | `lutron.tc_{timeclock_id}_{event}` | `lutron.tc_1_3` |
+| hc-caseta | `caseta.{integration_id}`, `caseta.scene_{bridge id}_{button}` | `caseta.12`, `caseta.scene_1_3` |
+| hc-zwave | `zwave.{node_id}` | `zwave.23` |
+| hc-sonos | `sonos.{uuid}` | `sonos.rincon_347e5c3d12e401400` |
+| hc-wled | `wled.{mac}` | `wled.20500d54366c` |
+| hc-isy (devices and scenes) | `isy.{address}` | `isy.13_a6_99_1` |
+| hc-reolink | `reolink.{serial}`, `reolink.{nvr serial}_{camera uid}` | `reolink.9527000abcdef01` |
+| hc-ecowitt | `ecowitt.{sensor}[_{channel}]`, `ecowitt.gw_{mac}` | `ecowitt.temp_1` |
+| hc-roku | `roku.{serial}` | `roku.yk00xf435811` |
+| hc-nuheat | `nuheat.{serial}` | `nuheat.1499664` |
+| hc-mysa | `mysa.{mysa id}` | `mysa.30c922dd87a8` |
+| hc-weather | `weather.{place id}` | `weather.home` |
+| hc-thermostat | `thermostat.{id}` | `thermostat.office_ac` |
 | Timers | `timer_{name}` | `timer_garage_close` |
 | Switches | `switch_{name}` | `switch_away_mode` |
 | Modes | `mode_{name}` | `mode_night` |
 
-Names in an ID are lowercased, with anything that isn't a letter or digit turned into `_`. A Hue `resource_id` is the bridge's own resource ID, usually a UUID.
+Parts in a local ID are lowercased, with anything outside `a-z`, `0-9`, `_`
+and `-` turned into `_`. A Hue `resource_id` is the bridge's own resource ID,
+a UUID. homeCore's own timers, switches and modes keep their IDs for now.
+
+<!-- TRANSITION(plugin-identity) -->
+Plugins used to make IDs such as `hue_001788fffe6841b3_light_…`, `lutron_21`
+or `sonos_living_room`. Each moves its devices to the new IDs, and homeCore
+renames each device with its automations, history and scenes the first time
+the updated plugin registers it. Dashboard cards that name a device by ID are
+not followed yet: pick the device again in the card's settings.
 
 ## Media players
 
@@ -481,4 +503,4 @@ Names in an ID are lowercased, with anything that isn't a letter or digit turned
 
 A Sonos player, for example, reports its playback `state`, `media_position`, `volume` and `muted`, what is playing (`media_title`, `media_artist`, `media_album`), its group, and the Sonos favorites and playlists it found. `GET /api/v1/devices/{id}/media/art` returns the current artwork. homeCore fetches it from the speaker and serves it from its own address, so a browser can load it over HTTPS or from outside the house.
 
-Rules refer to a logical device such as `sonos_living_room` instead of a speaker's address.
+Rules refer to a logical device such as `sonos.rincon_347e5c3d12e401400` instead of a speaker's address.

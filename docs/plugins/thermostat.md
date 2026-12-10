@@ -30,7 +30,11 @@ never talks to hardware directly.
 
 Each thermostat runs an AC, a heater or a fan. An AC or a fan cools (modes
 Cool and Off), and a heater heats (Heat and Off). Each one is a homeCore
-device of type `thermostat` with the id `thermostat_<id>`.
+device of type `thermostat` with the id `thermostat.<id>`, such as
+`thermostat.office_ac`. <!-- TRANSITION(plugin-identity) --> Earlier versions
+used `thermostat_<id>`; the first time this version registers a thermostat,
+homeCore moves it to the new id with its automations and history (see
+[Device IDs](./overview.md#device-ids)).
 
 ## Before you start
 
@@ -46,13 +50,12 @@ You need:
   little longer than the thermostat's longest run, which is 4 hours unless
   you change it.
 
-If homeCore uses an external Mosquitto broker, the plugin needs to publish
-to `homecore/devices/thermostat_+/#` and `homecore/devices/+/cmd` (the
-switches). It needs to subscribe to its own command and state topics and to
-`homecore/devices/+/state`, `homecore/devices/+/state/partial` and
-`homecore/devices/+/availability` (the sensors and switches). The plugin's
-README lists the exact patterns, and `hc-cli broker
-generate-mosquitto-config` writes them for you.
+The thermostat turns the plug or switch on and off through homeCore's API,
+like any other command, so homeCore checks and records each one. When the
+plugin starts, homeCore gives it a key that can command devices but can't
+rename, move or delete them (the `devices:command` scope). You don't need to
+set anything up for this, on the built-in broker or on an external
+Mosquitto.
 
 ## Install and set up
 
@@ -74,11 +77,11 @@ You can also add thermostats in the plugin's settings file. Targets are in
 id                 = "office_ac"
 name               = "Office AC Thermostat"
 kind               = "ac"
-sensor_device_ids  = ["yolink_office_temp"]
+sensor_device_ids  = ["yolink.d88b4c01000413df"]
 setpoint           = 20.0          # °C, 68 °F is 20 °C
 hysteresis         = 1.0
 mode               = "cool"
-actuator_device_id = "zwave_38"
+actuator_device_id = "zwave.38"
 min_on_secs        = 180
 min_off_secs       = 300
 ```
@@ -97,7 +100,7 @@ Each thermostat is one `[[thermostat]]` entry. The app shows them under
 
 | Setting | Key | Default | What it does |
 |---|---|---|---|
-| ID | `id` | made for you | Names the device, `thermostat_<id>`. It never changes. |
+| ID | `id` | made for you | Names the device, `thermostat.<id>`. Lowercase letters, digits, `_` and `-`, up to 64. It never changes. |
 | Name | `name` | | Shown in the app. |
 | Runs | `kind` | follows the mode | `ac`, `heater` or `fan`. Left empty, a thermostat in Heat mode is a heater and any other is an AC. |
 | Sensors | `sensor_device_ids` | | One or more devices that report temperature. |
@@ -216,8 +219,8 @@ Write `setpoint` or `hvac_mode`, or send an action:
 { "action": "set_hysteresis", "value": 1.0 }
 { "action": "set_aggregation", "value": "max" }
 { "action": "set_short_cycle", "min_on_secs": 180, "min_off_secs": 300 }
-{ "action": "set_sensors", "sensor_ids": ["yolink_a", "yolink_b"] }
-{ "action": "set_actuator", "device_id": "zwave_39" }
+{ "action": "set_sensors", "sensor_ids": ["yolink.d88b4c01000413df", "yolink.d88b4c0100041a2c"] }
+{ "action": "set_actuator", "device_id": "zwave.39" }
 ```
 
 A hold keeps a different target for a while (1 minute to 7 days, or until a
@@ -296,6 +299,11 @@ alert. The page says what to fix.
 If it says the switch isn't answering, check that the switch is online and
 that its plugin reports its `on` state. Use **Send it again** once it is
 back. The thermostat keeps retrying on its own, less often each time.
+
+If the plugin page says it can't switch until homeCore grants API access,
+the plugin hasn't received its key from homeCore yet. The thermostats keep
+deciding, and the last on or off for each switch is sent as soon as the key
+arrives. If the notice stays, restart the plugin and check homeCore's log.
 
 If it says there is no current reading, check the sensors are online and
 reporting. The thermostat turns the switch off meanwhile, unless **With no

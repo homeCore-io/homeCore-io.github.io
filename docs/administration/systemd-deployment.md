@@ -8,8 +8,8 @@ sidebar_position: 7
 # Systemd Deployment with External Mosquitto
 
 This recipe runs homeCore as a native systemd service next to an external
-Mosquitto broker that enforces per-topic ACLs, which the embedded rumqttd
-does not. For the trade-off between the two, read
+Mosquitto broker that enforces each plugin's topic permissions, the
+recommended setup. For the trade-off between the two brokers, read
 [the broker guide](./broker#external-mosquitto-deployment) first.
 
 homeCore uses Mosquitto through `[broker] external_url`, which needs
@@ -183,7 +183,9 @@ writable by the `mosquitto` user (the package sets it up that way).
 ### Fill in the real passwords
 
 In `passwd.setup.sh`, replace each `CHANGE_ME_<ID>` with the plaintext
-from the matching `[[broker.clients]].password`. Then run it. It empties
+from the matching `[[broker.clients]].password`, keeping it inside its
+single quotes so `$`, spaces and `;` are taken as they are (write a single
+quote in a password as `'\''`). Then run it. It empties
 `passwd` and writes one hashed entry per client:
 
 ```bash
@@ -302,25 +304,26 @@ journalctl -u mosquitto -f --since "2 min ago"
 
 Expect a line like `mosquitto version 2.x starting`.
 
-To see the ACL at work, try a publish it allows:
+To see the permissions at work, publish as a plugin in its own branch, with
+the password from the `[homecore]` table of its config file:
 
 ```bash
-mosquitto_pub -h 127.0.0.1 -u plugin.thermostat \
-  -P "<thermostat plaintext password>" \
-  -t "homecore/devices/zwave_37/cmd" -m '{"on":true}' -d
+mosquitto_pub -h 127.0.0.1 -u plugin.lutron \
+  -P "<lutron plaintext password>" \
+  -t "homecore/devices/lutron/72/availability" -m 'online' -d
 ```
 
-`plugin.thermostat` has `homecore/devices/+/cmd` in its `allow_pub`, so
-this goes through. Now try a topic outside its ACL:
+`plugin.lutron` may write in `homecore/devices/lutron/…`, so this goes
+through. Now try another plugin's branch:
 
 ```bash
-mosquitto_pub -h 127.0.0.1 -u plugin.thermostat \
-  -P "<password>" \
-  -t "homecore/plugins/plugin.zigbee/register" -m '{}' -d
+mosquitto_pub -h 127.0.0.1 -u plugin.lutron \
+  -P "<lutron plaintext password>" \
+  -t "homecore/devices/hue/001788fffe6841b3/state" -m '{}' -d
 ```
 
-Mosquitto drops the publish and logs the denial. The embedded broker
-would have accepted it.
+Mosquitto drops the publish and logs the denial. The embedded broker,
+once it asks for logins, refuses it too.
 
 ### homeCore is up
 
@@ -359,6 +362,7 @@ used to be done here by hand is not:
 | Change a plugin's `password` in its config | Its login gets the new password |
 | Add a runtime, or reset its key | Its login gets the new key |
 | Make, reset or remove a device login | Same on Mosquitto |
+| A plugin finds or drops a device | Nothing: permissions are per plugin, never per device, so no plugin is disconnected |
 
 `journalctl -u homecore` shows `Mosquitto logins: …` lines for each.
 
@@ -410,11 +414,15 @@ if the broker hasn't answered after 30 seconds, and starts plugins once it
 does.
 
 **Plugins connect, but Mosquitto's log fills with denied publishes.**
-The plugin publishes outside its ACL. Either the ACL is too narrow (fix
-`allow_pub`) or the plugin misbehaves. Compare with the topics in the
-[broker guide](./broker#topics).
+A plugin publishes outside its own topics. A plugin homeCore runs may
+write only in its own branch, `homecore/devices/<instance>/…`.
+<!-- TRANSITION(plugin-identity) --> One on an SDK from before device IDs had
+an instance still uses the flat `homecore/devices/<id>/…` topics, which
+Mosquitto doesn't allow: update the plugin. For a `[[broker.clients]]`
+entry, its `allow_pub` is too narrow or the client misbehaves. Compare with
+the topics in the [broker guide](./broker#topics).
 
-**A plugin logs in, but homeCore never sees its state.**
+**A script logs in, but homeCore never sees its state.**
 Its `allow_pub` doesn't cover its state topic. This often happens after
 device ids change and the ACL patterns don't.
 

@@ -134,6 +134,85 @@ Plugins usually retry their first connection a few times and then exit;
 homeCore's supervisor takes over from there (see
 [Supervision](./overview#supervision)).
 
+## Device IDs
+
+A device ID is `<instance>.<local id>`:
+
+- **The instance** is your plugin as homeCore installed it: `plugin.hue` is
+  `hue`. The SDK knows it, so you never write it yourself.
+- **The local ID** is yours, unique within the instance: lowercase letters,
+  digits, `_` and `-`, starting with a letter or digit, up to 64 characters.
+  No prefix of your own: the instance already says whose device it is.
+
+Build every ID with your SDK's helpers, never by formatting a string. The
+helper adds the instance, refuses an invalid local ID, and puts the device's
+topics in your plugin's branch, `homecore/devices/<instance>/<local id>/…`,
+which is where the broker checks that the device is yours.
+
+| SDK | Device ID from a local ID | Local ID from parts |
+|---|---|---|
+| Rust | `publisher.device_id("sensor_1")?` (or `client.device_id`) | `plugin_sdk_rs::local_id(&[hub, serial])` → `Option<String>` |
+| Python | `self.device_id("sensor_1")` | `local_id(hub, serial)` from `homecore_plugin_sdk` |
+| Node.js | `this.deviceId('sensor_1')` | `localId([hub, serial])` |
+| .NET | `client.DeviceId("sensor_1")` | `DeviceIds.LocalId(hub, serial)` |
+
+The parts helper lowercases each part, turns anything outside `a-z 0-9 _ -`
+into `_`, and joins the parts with `_`. It gives nothing (`None`, `null`)
+rather than cut an ID longer than 64 characters, since a cut could make two
+devices one.
+
+Rules for a local ID:
+
+- **Take it from the device's permanent identity**: a serial number, a MAC,
+  a UUID or number the hub gave it. Never a display name, an address, or the
+  order devices were found in. A rename in the device's own app must not
+  change its ID.
+- **Add the hub** when one instance can talk to more than one
+  (`<bridge>_<device>`), so two bridges never collide. Where one instance
+  talks to one hub, leave it out: a second hub is a second instance.
+- **Never reuse one.** homeCore keeps the IDs of removed devices
+  (`GET /api/v1/devices/removed`).
+- **A configured ID** (one a person typed in your settings) is checked, not
+  rewritten. Refuse an invalid one with a notice rather than fix it up
+  silently.
+
+Another plugin's device ID (`zwave.46`) is that plugin's: registering it,
+publishing for it or listening to its commands is refused (see
+[Device IDs](./overview.md#device-ids)). Reading its state is fine (see
+[Reading other plugins' devices](#reading-other-plugins-devices)).
+
+A plugin ID with `_` in it (`plugin.hello_node`) has no valid instance yet,
+so the helpers refuse to make IDs for it. Use `-` in a plugin ID.
+
+### Moving devices that already have IDs
+
+<!-- TRANSITION(plugin-identity) -->
+A plugin that registered devices under IDs of its own making (`hue_abc`)
+moves each to its new ID by naming the old one when it registers it:
+
+| SDK | Old ID at registration |
+|---|---|
+| Rust | `register_device_detailed(…, DeviceHardware::new().previously(old_id))` |
+| Python | `register_device_full(new_id, name, …, previous_id=old_id)` (any `register_device*`) |
+| Node.js | `registerDeviceFull(newId, name, { …, previousId: oldId })` |
+| .NET | `RegisterDeviceFullAsync(newId, name, …, previousId: oldId)` |
+
+The first time homeCore sees it, it renames the device and everything that
+names it (automations, history, scenes, rotations, saved room lights, alert
+rules and mode definitions) and clears the old ID's retained topics. Later
+registrations with the same `previous_id` change nothing. The SDK stops
+counting the old ID as yours, so removing devices that are gone never
+unregisters it. Register each device before you remove the ones that are
+gone, or the old ID is unregistered before it can be renamed. Move any files
+of your own that hold old IDs (learned state, a memory file) at the same
+time.
+
+homeCore also still accepts the flat topics, `homecore/devices/<id>/…`, from
+plugins on an older SDK, and sends a command to a device with an instance on
+its flat topic as well. The SDKs ignore that copy. An external Mosquitto
+allows only the branch topics. The flat topics and `previous_id` go in a
+later release.
+
 ## Rust SDK (`plugin-sdk-rs`)
 
 The quickest start is `plugins/hc-plugin-template`: a working virtual-light
@@ -179,10 +258,14 @@ async fn main() -> anyhow::Result<()> {
             .await
     });
 
+    // The device's id: this plugin's instance and a local id of its own,
+    // "my-device.sensor_001" here. See "Device IDs" below.
+    let id = publisher.device_id("sensor_001")?;
+
     // Register the device.
     publisher
         .register_device_full(
-            "my_device_001",
+            &id,
             "My Device",
             Some("sensor"),
             Some("living_room"),
@@ -196,12 +279,12 @@ async fn main() -> anyhow::Result<()> {
     // Subscribing to commands is a SEPARATE call. Skip it and the device
     // appears in homeCore and updates its state, but every command goes
     // nowhere because nothing listens on its cmd topic.
-    publisher.subscribe_commands("my_device_001").await?;
+    publisher.subscribe_commands(&id).await?;
 
     publisher
-        .publish_state("my_device_001", &json!({ "temperature": 22.5, "humidity": 45.0 }))
+        .publish_state(&id, &json!({ "temperature": 22.5, "humidity": 45.0 }))
         .await?;
-    publisher.publish_availability("my_device_001", true).await?;
+    publisher.publish_availability(&id, true).await?;
 
     // Returns only when the loop stops.
     event_loop.await?
@@ -224,7 +307,7 @@ poll.
 ```rust
 // Full state (retained; replaces the previous state).
 publisher
-    .publish_state("my_device_001", &json!({
+    .publish_state(&id, &json!({
         "temperature": 22.8,     // always °C; the app converts for the person
         "humidity": 44.5,
         "battery_pct": 87
@@ -233,20 +316,21 @@ publisher
 
 // Partial (JSON merge patch: only the fields given).
 publisher
-    .publish_state_partial("my_device_001", &json!({ "temperature": 22.8 }))
+    .publish_state_partial(&id, &json!({ "temperature": 22.8 }))
     .await?;
 
 // After a command, attach what caused the change so the app and the
 // audit log can say so.
 publisher
-    .publish_state_for_command("my_device_001", &new_state, &command_payload, "my-plugin")
+    .publish_state_for_command(&id, &new_state, &command_payload, "my-plugin")
     .await?;
 ```
 
 ### Handling commands
 
 homeCore never writes device state. A command arrives on
-`homecore/devices/{id}/cmd`, the plugin does whatever the device needs, and
+the device's `cmd` topic (`homecore/devices/<instance>/<local id>/cmd`), the
+plugin does whatever the device needs, and
 then publishes what actually happened. That is how the app can show a light
 as off after a command the bulb refused.
 
@@ -282,12 +366,14 @@ commands only for the devices it owns. In Rust that is the explicit
 `subscribe_commands()` call; in Python, Node.js and .NET, registering a device
 subscribes for you.
 
-:::note The embedded broker doesn't enforce topic ACLs
-The embedded broker checks each plugin's login but not which topics it uses,
-so a misbehaving plugin could subscribe outside its own devices. With an
-external Mosquitto (recommended), homeCore lets each plugin use only its own
-`homecore/plugins/<plugin_id>/` topics and its own devices' commands, and
-write no device another plugin registered. See
+:::note Which topics a plugin may use
+A plugin may write only in its own branch, `homecore/devices/<instance>/…`,
+and its own `homecore/plugins/<plugin_id>/` topics. It may read any device's
+state, availability and schema, and hear commands only for its own devices.
+An external Mosquitto (recommended) enforces this with fixed permissions per
+plugin; the embedded broker checks the same rules whenever it asks for
+logins. homeCore also refuses a registration of another plugin's device. See
+[Device IDs](./overview.md#device-ids) and
 [External Mosquitto deployment](../administration/broker#external-mosquitto-deployment).
 :::
 
@@ -344,7 +430,7 @@ publisher
 | Node.js | `client.publishCommandResult(id, ok, { code, message })` |
 | .NET | `client.PublishCommandResultAsync(id, ok, code, message)` |
 
-It goes to `homecore/devices/{id}/cmd/result` as
+It goes to the device's `cmd/result` topic as
 `{"ok": bool, "code"?: string, "message"?: string}`. A failure's message
 shows on the rule run that sent the command, on the Events page, and in
 [Diagnostics](../administration/troubleshooting#commands-that-didnt-work),
@@ -459,8 +545,8 @@ sensors from YoLink and Ecowitt.
 
 ```rust
 // Subscribe to another plugin's device state (restored after a reconnect).
-client.subscribe_state("yolink_sensor_a").await?;
-client.subscribe_state("ecowitt_outdoor_temp").await?;
+client.subscribe_state("yolink.d88b4c01000413df").await?;
+client.subscribe_state("ecowitt.temp_1").await?;
 
 // Keep a publisher: `run_managed_with_state` consumes the client.
 let publisher = client.device_publisher();
@@ -477,7 +563,7 @@ client.run_managed_with_state(
 ).await?;
 
 // Later, from a task holding the publisher:
-publisher.unsubscribe_state("ecowitt_outdoor_temp").await?;
+publisher.unsubscribe_state("ecowitt.temp_1").await?;
 ```
 
 `run_managed_with_state` replaces `run_managed`. `DevicePublisher` has
@@ -491,9 +577,10 @@ The Rust SDK can also follow other devices' availability
 `(device_id, online)`) and schemas (`subscribe_schema` with
 `with_schema_handler`).
 
-Such a plugin needs `allow_sub = ["homecore/devices/+/state"]`, which is
-broader than the usual plugin's, when the broker enforces topic ACLs. See
-[hc-thermostat](./thermostat) for a complete example.
+Every plugin may read other devices' state, availability and schema, on
+either broker, so this needs no extra permission. Hearing another plugin's
+commands is never allowed. See [hc-thermostat](./thermostat) for a complete
+example.
 
 ## Python SDK (`hc-plugin-sdk-py`)
 
@@ -508,7 +595,7 @@ runs on the Python it was built for; see
 ```python
 from homecore_plugin_sdk import PluginBase
 
-DEVICE_ID = "light.virtual_py_01"
+LOCAL_ID = "virtual_light"   # the device's own id; the SDK adds the instance
 CAPABILITIES = {
     "on":             {"type": "boolean"},
     "brightness_pct": {"type": "number", "minimum": 0, "maximum": 100},
@@ -530,9 +617,10 @@ class MyPlugin(PluginBase):
     def on_connect(self) -> None:
         # Runs again after every reconnect, so register here, not in __init__.
         self.enable_management(version="0.1.0")
-        self.register_device(DEVICE_ID, "Virtual Light", CAPABILITIES, area="living_room")
-        self.publish_availability(DEVICE_ID, True)
-        self.publish_state(DEVICE_ID, self._state())
+        dev = self.device_id(LOCAL_ID)   # "my-light.virtual_light"
+        self.register_device(dev, "Virtual Light", CAPABILITIES, area="living_room")
+        self.publish_availability(dev, True)
+        self.publish_state(dev, self._state())
         self.publish_plugin_status("active")
 
     def on_command(self, device_id: str, payload: dict) -> None:
@@ -579,7 +667,7 @@ const { PluginBase } = require('homecore-plugin-sdk');
 const configPath = process.argv[2];
 const hc = parse(fs.readFileSync(configPath, 'utf8')).homecore || {};
 
-const DEVICE_ID = 'light.virtual_js_01';
+const LOCAL_ID = 'virtual_light'; // the device's own id; the SDK adds the instance
 const CAPABILITIES = {
   on:             { type: 'boolean' },
   brightness_pct: { type: 'number', minimum: 0, maximum: 100 },
@@ -600,9 +688,10 @@ class MyPlugin extends PluginBase {
   onConnect() {
     // Runs again after every reconnect.
     this.enableManagement({ version: '0.1.0', configPath });
-    this.registerDevice(DEVICE_ID, 'Virtual Light', CAPABILITIES, 'living_room');
-    this.publishAvailability(DEVICE_ID, true);
-    this.publishState(DEVICE_ID, this._state());
+    const dev = this.deviceId(LOCAL_ID); // 'my-light.virtual_light' for plugin.my-light
+    this.registerDevice(dev, 'Virtual Light', CAPABILITIES, 'living_room');
+    this.publishAvailability(dev, true);
+    this.publishState(dev, this._state());
     this.publishPluginStatus('active');
   }
 
@@ -656,9 +745,10 @@ client.OnConnected += async () =>
         Version = "0.1.0",
         ConfigPath = configPath,
     });
-    await client.RegisterDeviceFullAsync("my_device_001", "My Device", deviceType: "sensor");
-    await client.PublishAvailabilityAsync("my_device_001", true);
-    await client.PublishStateAsync("my_device_001", new { temperature = 22.5 }); // °C
+    var dev = client.DeviceId("sensor_1");   // "my-device.sensor_1"; the SDK adds the instance
+    await client.RegisterDeviceFullAsync(dev, "My Device", deviceType: "sensor");
+    await client.PublishAvailabilityAsync(dev, true);
+    await client.PublishStateAsync(dev, new { temperature = 22.5 }); // °C
 };
 
 client.OnCommand += async (deviceId, payload) =>
@@ -1046,9 +1136,13 @@ Publish to `homecore/plugins/plugin.my-device/register`, without retain:
 every device shares this topic, and a broker keeps only the last retained
 message on a topic. Register each device again whenever you reconnect.
 
+The device id is `<instance>.<local id>` (see [Device IDs](#device-ids)):
+for `plugin.my-device` the instance is `my-device`, and every topic of the
+device is under `homecore/devices/my-device/<local id>/`.
+
 ```json
 {
-  "device_id":   "my_device_001",
+  "device_id":   "my-device.sensor_001",
   "plugin_id":   "plugin.my-device",
   "name":        "My Device",
   "area":        "living_room",
@@ -1062,7 +1156,7 @@ message on a topic. Register each device again whenever you reconnect.
 
 ### 3. Publish state (retained)
 
-Publish to `homecore/devices/my_device_001/state` with `retain=true`:
+Publish to `homecore/devices/my-device/sensor_001/state` with `retain=true`:
 
 ```json
 {"temperature": 22.5, "battery_pct": 87}
@@ -1070,12 +1164,12 @@ Publish to `homecore/devices/my_device_001/state` with `retain=true`:
 
 ### 4. Publish availability (retained)
 
-Publish `online` or `offline` to `homecore/devices/my_device_001/availability`
+Publish `online` or `offline` to `homecore/devices/my-device/sensor_001/availability`
 with `retain=true`.
 
 ### 5. Subscribe to commands
 
-Subscribe to `homecore/devices/my_device_001/cmd`. A payload has one of two
+Subscribe to `homecore/devices/my-device/sensor_001/cmd`. A payload has one of two
 shapes: a write to a writable attribute, `{"on": true}`, or a declared
 action, `{"action": "toggle"}`. It is never `{"command": …}`. Apply it to the
 device, then publish the new state.
@@ -1125,7 +1219,7 @@ publisher.register_device_schema(&device_id, &DeviceSchema {
 }).await?;
 ```
 
-The schema is published retained on `homecore/devices/{id}/schema`, so it
+The schema is published retained on the device's `schema` topic, so it
 survives the plugin being down. Republish it when the set of attributes
 changes; a sensor that gains a reading gains an attribute.
 

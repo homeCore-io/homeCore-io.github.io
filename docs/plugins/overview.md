@@ -29,10 +29,12 @@ Each plugin:
 
 1. Connects to homeCore's broker with its own `plugin_id` and password.
 2. Registers its devices on `homecore/plugins/{plugin_id}/register`.
-3. Publishes each device's state to `homecore/devices/{device_id}/state`
-   (retained) and its availability to `homecore/devices/{device_id}/availability`
-   (retained).
-4. Subscribes to `homecore/devices/{device_id}/cmd` for each device it owns.
+3. Publishes each device's state to
+   `homecore/devices/{instance}/{local_id}/state` (retained) and its
+   availability to `homecore/devices/{instance}/{local_id}/availability`
+   (retained). See [Device IDs](#device-ids) for the two parts.
+4. Subscribes to `homecore/devices/{instance}/{local_id}/cmd` for each device
+   it owns.
 
 The SDKs subscribe to each device's own command topic, never to a wildcard,
 so a plugin receives commands only for its own devices. They also restore
@@ -117,6 +119,24 @@ runtime is added.
 homeCore records each installed plugin in `config/plugins/managed.toml`, a
 file it owns. It never rewrites your `homecore.toml`. A `[[plugins]]` block
 there is for a plugin you built or unpacked yourself.
+
+### Who published it
+
+homeCore also records who published each plugin: homeCore for every plugin
+in the homeCore registry (it signs them all), or "uploaded" for a package
+installed from a file. An update must come from
+the same publisher. A package from anyone else that uses an installed
+plugin's id is refused, because installing it would hand it that plugin's
+broker login and devices. The same goes for a plugin you declared in
+`homecore.toml` or one running on a plugin runtime.
+
+To replace a plugin with a build from someone else on purpose (your own
+build of it, or a fork), install with `"replace_publisher": true`. The plugin
+keeps its settings, login and devices. A registry package must also be the
+plugin it is listed as.
+
+Plugins installed before homeCore 0.2.2 take the publisher of their next
+install.
 
 **Uninstall…** on the plugin's page stops the plugin and deletes its devices
 and its installed files, then asks whether to delete its settings too. Kept
@@ -215,7 +235,7 @@ A plugin registers a device by publishing JSON to
 
 ```json
 {
-  "device_id": "sonos_living_room",
+  "device_id": "sonos.rincon_48a6b8c0d1e201400",
   "plugin_id": "plugin.sonos",
   "name": "Living Room",
   "area": "living_room",
@@ -233,9 +253,71 @@ behind). homeCore shows these and acts on none of them.
 `device_type` says what the device is (`light`, `switch`, `lock`,
 `media_player` and so on). Clients use it to choose cards and controls, so
 lights and players from different plugins look and behave the same. The
-device's schema, published retained on `homecore/devices/{id}/schema`, says
+device's schema, published retained on the device's `schema` topic, says
 what each attribute is and what the device can do. See
 [Declaring a device](./developing-plugins#declaring-a-device).
+
+## Device IDs
+
+A device ID is `<instance>.<local ID>`, split at the first `.`:
+`lutron.72`, `zwave-2.5`,
+`hue.001788fffe6841b3_019f9c7b-e17d-4bf0-86c6-30610690fd62`.
+
+- **The instance** is the plugin that provides the device, as homeCore
+  named it at install: `plugin.hue` is `hue`. A second install of the same
+  plugin is an instance of its own (`zwave-2` for a second Z-Wave stick).
+  Lowercase letters, digits and `-`, starting with a letter, up to 32
+  characters.
+- **The local ID** is the plugin's own, unique within the instance. It is
+  built from the device's permanent identity: a serial, a MAC, a number the
+  hub gave it, never its name. Renaming a device in its own app never
+  changes its ID. Lowercase letters, digits, `_` and `-`, starting with a
+  letter or digit, up to 64 characters.
+
+A device's topics follow its ID: `lutron.72` reports on
+`homecore/devices/lutron/72/state` and takes commands on
+`homecore/devices/lutron/72/cmd`. So the broker can tell from a topic alone
+which plugin a device belongs to:
+
+- **A device ID with an instance belongs to that plugin.** homeCore refuses
+  another plugin that registers it, and the broker refuses one that publishes
+  for it or subscribes to its commands (the embedded broker checks topics
+  whenever it asks for logins; see [Broker](../administration/broker.md)).
+  homeCore raises a `refused` alert naming that plugin (see
+  [Alerts](../events/alerts.md#kinds-of-alert)).
+- On an external Mosquitto, each plugin's permissions cover its own branch,
+  `homecore/devices/<instance>/…`, and nothing per device, so devices coming
+  and going never change them. See
+  [External Mosquitto deployment](../administration/broker.md#external-mosquitto-deployment).
+
+The app shows device names everywhere. The ID is for automations written by
+hand, the API, and tracing a device back to its plugin and hub.
+
+### Moving to the new IDs
+
+<!-- TRANSITION(plugin-identity) -->
+Plugins used to make IDs of their own, such as `hue_001788fffe6841b3_light_…`,
+`lutron_72` or `zwave_46`, some from names. Each first-party plugin now
+registers its devices under new IDs and tells homeCore the old one
+(`previous_id`). The first time homeCore sees that, it renames the device and
+everything that names it: automations, history, scenes, rotations, saved room
+lights, alert rules and mode definitions. It also clears the old ID's retained
+topics, so a restart doesn't bring the old device back. Nothing needs doing by
+hand. Each plugin's page says what its IDs used to be.
+
+Not followed yet:
+
+- **Dashboard cards** whose settings name a device by its ID keep the old ID.
+  Pick the device again in the card's settings.
+- **Scripts and outside tools** that name devices by ID (`hc-cli`, your own
+  scripts, a `[[broker.clients]]` entry's topics) need the new IDs.
+
+Until a later release, homeCore also accepts the old flat topics
+(`homecore/devices/<id>/state`) for devices whose ID has no instance, so a
+plugin on an older SDK keeps working on the embedded broker. Commands to a
+device with an instance are also sent on its flat topic during this time. An
+external Mosquitto doesn't allow the flat topics: update every plugin before
+moving to Mosquitto.
 
 ## Connecting to a broker on another machine
 
@@ -326,12 +408,13 @@ describes its actions.
 
 | Direction | Topic | Purpose |
 |---|---|---|
-| Plugin → homeCore | `homecore/devices/{id}/state` | Full state (retained) |
-| Plugin → homeCore | `homecore/devices/{id}/state/partial` | Partial state (JSON merge patch) |
-| Plugin → homeCore | `homecore/devices/{id}/availability` | `online` or `offline` (retained) |
-| Plugin → homeCore | `homecore/devices/{id}/schema` | Device schema (retained) |
-| Plugin → homeCore | `homecore/devices/{id}/alerts` | The device's current alerts (retained) |
-| homeCore → Plugin | `homecore/devices/{id}/cmd` | A command for the device |
+| Plugin → homeCore | `homecore/devices/{instance}/{local_id}/state` | Full state (retained) |
+| Plugin → homeCore | `homecore/devices/{instance}/{local_id}/state/partial` | Partial state (JSON merge patch) |
+| Plugin → homeCore | `homecore/devices/{instance}/{local_id}/availability` | `online` or `offline` (retained) |
+| Plugin → homeCore | `homecore/devices/{instance}/{local_id}/schema` | Device schema (retained) |
+| Plugin → homeCore | `homecore/devices/{instance}/{local_id}/alerts` | The device's current alerts (retained) |
+| homeCore → Plugin | `homecore/devices/{instance}/{local_id}/cmd` | A command for the device |
+| Plugin → homeCore | `homecore/devices/{instance}/{local_id}/cmd/result` | How a command went |
 | Plugin → homeCore | `homecore/plugins/{id}/register` | Device registration |
 | Plugin → homeCore | `homecore/plugins/{id}/unregister` | Device removal |
 | Plugin → homeCore | `homecore/plugins/{id}/status` | Plugin status (retained) |
@@ -347,3 +430,7 @@ describes its actions.
 | Plugin → homeCore | `homecore/events/{event_type}` | A custom event |
 | homeCore → Plugin | `homecore/system/location` | The house's latitude and longitude (retained) |
 | homeCore → Plugin | `homecore/system/tz` | The house's time zone (retained) |
+
+`{instance}` and `{local_id}` are the two parts of the device ID; see
+[Device IDs](#device-ids). `{id}` in `homecore/plugins/{id}/…` is the full
+plugin id, such as `plugin.hue`.

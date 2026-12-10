@@ -23,6 +23,7 @@ homeCore recalculates the whole set whenever something relevant changes and ever
 | `low_battery` | A battery is at or below the `[battery]` threshold, until it climbs past the recovery band, or a device reports `battery_low: true` | warning |
 | `rule` | One of your time rules matches (see below) | the rule's |
 | `plugin` | A plugin says one of its declared alerts is true, such as a firmware update | `info`, `warning` or `error`, as the plugin declared |
+| `refused` | A plugin tried something that isn't its own: registering another plugin's device, or a topic its login may not use. One alert per plugin, naming what it tried and whose it was; it clears 10 minutes after the last refusal | warning |
 
 See [Battery monitoring](../devices/battery-monitoring.md) for the battery threshold, and [Alerts from Plugins](../plugins/plugin-alerts.md) for how plugins declare and report theirs.
 

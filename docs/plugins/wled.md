@@ -53,9 +53,20 @@ A controller whose WebSocket can't be reached is read on a timer instead.
    by address** with its IP, for example `192.168.1.74`.
 
 Adding a controller reads its name and MAC address from the controller. Its
-device ID is `wled_` plus the last six characters of its MAC (for example
-`wled_a1b2c3`), so it stays the same if the address changes. The plugin
-restarts to pick up a new controller, a changed address or a removed one.
+device ID is the plugin's instance and its full MAC, 12 hex digits (for
+example `wled.20500d54366c`), so it stays the same if the address changes.
+The plugin restarts to pick up a new controller, a changed address or a
+removed one.
+
+<!-- TRANSITION(plugin-identity) -->
+Earlier versions used `wled_` plus the last six characters of the MAC
+(`wled_54366c`). On its first start this version asks each controller for its
+full MAC, rewrites its entry in the settings (keeping the old ID as
+`previous_id`), moves its backups, and restarts once; homeCore then moves the
+device to its new ID with its automations and history (see
+[Device IDs](./overview.md#device-ids)). A controller that doesn't answer is
+left out, and a `controllers_held` warning names it, until it does. Actions
+still accept the old ID.
 
 Until at least one controller is added, the plugin shows a
 `no_devices_configured` notice on its page.

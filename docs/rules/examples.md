@@ -285,7 +285,7 @@ Rule(
 ### What the rule does
 
 1. The virtual switch `kitchen.music_switch` turns on.
-2. homeCore resolves `kitchen.sonos` to the speaker's device ID and publishes the command to `homecore/devices/{device_id}/cmd`.
+2. homeCore resolves `kitchen.sonos` to the speaker's device ID and publishes the command to that device's command topic.
 3. `hc-sonos` receives the command.
 4. The plugin looks up the Sonos favorite named `Morning Jazz`.
 5. The plugin starts playback on the kitchen speaker.
