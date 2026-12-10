@@ -83,10 +83,18 @@ prune after (`logging.prune_after_days`, default 0, never) and compression
 
 ## Devices
 
-Each node is a device named `zwave_{node_id}`. `zwave_1` is the controller,
-and `zwave_46` might be a lock. A node's name and room start out as Z-Wave JS
-has them. The name and room you give a device while adding it are written to
-Z-Wave JS as well.
+Each node is a device with the id `zwave.{node_id}`: the plugin's instance,
+then the node number. `zwave.1` is the controller, and `zwave.46` might be a
+lock. One instance talks to one controller; a second stick is a second
+instance, with ids such as `zwave-2.5`. A node's name and room start out as
+Z-Wave JS has them, and a node with no name there is called "Node 46". The
+name and room you give a device while adding it are written to Z-Wave JS as
+well.
+
+<!-- TRANSITION(plugin-identity) -->
+Earlier versions used `zwave_{node_id}`. The first time this version
+registers a node, homeCore moves it to its new id with its automations and
+history. See [Device IDs](./overview.md#device-ids).
 
 A multi-channel device is still one device. If Z-Wave JS reports an outlet's
 switch only on endpoint 1 and hides the root values, endpoint 1 is the device:
@@ -134,7 +142,7 @@ without a shared name publishes as `cc{class}_{property}`.
 Write an attribute, or send `{"action": ...}`:
 
 ```bash
-curl -X PATCH http://localhost:8080/api/v1/devices/zwave_46/state \
+curl -X PATCH http://localhost:8080/api/v1/devices/zwave.46/state \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"locked": true}'
 
@@ -241,7 +249,7 @@ first three stream their progress and can be canceled.
 ```bash
 curl -X POST http://localhost:8080/api/v1/plugins/plugin.zwave/command \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"action": "ping_node", "device_id": "zwave_46"}'
+  -d '{"action": "ping_node", "device_id": "zwave.46"}'
 ```
 
 ## Alerts

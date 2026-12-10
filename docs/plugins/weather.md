@@ -44,7 +44,7 @@ as a place yourself.
 1. Install Weather from **Settings › Plugins › Catalog**. Its settings are on
    its page under **Settings › Plugins › Weather**.
 2. With no places set, it reports the house at homeCore's location, as the
-   device `weather_home`.
+   device `weather.home`.
 3. To cover somewhere else, add a place under **Places**. Give it an id and a
    name, then either its latitude and longitude, a postal code and two letter
    country, or a place name under **Or its name**. The plugin looks up a postal code or
@@ -54,8 +54,10 @@ as a place yourself.
 5. For US warnings, fill in **Contact for the weather service** under
    **Warnings**.
 
-The id names the place's device (`weather_<id>`) for good, since history and
-automations are keyed to it. When you remove a place, its device is removed
+The id names the place's device (`weather.<id>`) for good, since history and
+automations are keyed to it. Use only lowercase letters, digits, `_` and
+`-`; a place with any other id gets no device, and a notice says what to use
+instead. When you remove a place, its device is removed
 too, but only once every remaining place has been found, so a failed lookup
 never removes a working device.
 
@@ -80,7 +82,7 @@ Each place in **Places** has these columns:
 
 | Column | Key | What it does |
 |---|---|---|
-| (id) | `id` | Names the device, `weather_<id>`. |
+| (id) | `id` | Names the device, `weather.<id>`. |
 | Name | `name` | Shown in the app. The device is called by the name plus "weather". |
 | Latitude, Longitude | `latitude`, `longitude` | Used as given. |
 | Postal code, Country (two letters) | `postal_code`, `country` | Looked up once if there are no coordinates. |
@@ -98,8 +100,11 @@ well inside the free service's limit of 10,000.
 
 ## Devices
 
-Each place is a device of type `weather`, with the id `weather_<id>`
-(`weather_home` for the house). Every reading is read only. Readings use
+Each place is a device of type `weather`, with the id `weather.<id>`
+(`weather.home` for the house). <!-- TRANSITION(plugin-identity) --> Earlier
+versions used `weather_<id>`; the first time this version registers a place,
+homeCore moves its device to the new id with its automations and history (see
+[Device IDs](./overview.md#device-ids)). Every reading is read only. Readings use
 homeCore's units, and the app shows °F, mph and inches to people who use
 them.
 
@@ -210,7 +215,7 @@ While a read keeps failing, a notice on the plugin's page names the place
 and the reason, such as a refused connection or a timeout. Check that the
 host can reach the internet.
 
-If there is no `weather_home` device, look for the `no_house_location`
+If there is no `weather.home` device, look for the `no_house_location`
 notice. Set homeCore's location, or add the house as a place.
 
 If a European place shows no warnings, check its country and **MeteoAlarm

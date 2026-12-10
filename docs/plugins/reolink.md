@@ -73,7 +73,7 @@ browser can play. Without go2rtc, cameras show their snapshots.
 Set **go2rtc address** under **Live video** to go2rtc's web address as the
 plugin reaches it, usually `http://127.0.0.1:1984`. With **Add the cameras'
 streams to go2rtc** on (the default), nothing else is needed. The plugin gives go2rtc two
-streams per camera, `reolink_<camera>` (the sub stream, H.264, which every
+streams per camera, `reolink_<camera>` (the camera's id without `reolink.`; the sub stream, H.264, which every
 browser plays) and `reolink_<camera>_hd` (the main stream). It keeps them
 current when a password or address changes. go2rtc saves them in its own
 config, so they outlast a restart. The plugin never touches a stream whose
@@ -137,13 +137,25 @@ The rest of the settings:
 
 ## Devices
 
-Each camera is a `camera` device with the id `reolink_<name>`, or
-`reolink_<name>_<channel>` for an NVR's camera, where `<name>` is the row's
-name in lowercase with spaces as `_` and channels count from 1. A camera's
-spotlight is a `light` device (`<camera>_spotlight`) and its siren a `siren`
-device (`<camera>_siren`), so cards, rules and scenes treat them like any
-other light or siren. When an address stops answering, its devices show as
-offline.
+Each camera is a `camera` device with an id from its serial number, never
+its name or address: `reolink.<serial>` for a camera on its own, and
+`reolink.<nvr serial>_<camera uid>` for an NVR's or Home Hub's camera. A
+camera's spotlight is a `light` device (`<camera>_spotlight`) and its siren a
+`siren` device (`<camera>_siren`), so cards, rules and scenes treat them like
+any other light or siren. When an address stops answering, its devices show
+as offline.
+
+A camera is added once its address has told the plugin its serial, and an
+NVR's camera once the NVR lists its uid (an NVR leaves out a camera that is
+off).
+
+<!-- TRANSITION(plugin-identity) -->
+Earlier versions made ids from the row's name (`reolink_driveway`,
+`reolink_nvr_2`, `reolink_driveway_spotlight`). The first time this version
+registers a device, homeCore moves it to its new id with its automations and
+history, and the plugin renames its stored snapshots. The old go2rtc streams
+(`reolink_driveway`, `reolink_driveway_hd`) are left in go2rtc unused; remove
+them there if you like. See [Device IDs](./overview.md#device-ids).
 
 A camera reports:
 

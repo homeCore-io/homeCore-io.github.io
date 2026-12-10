@@ -57,7 +57,7 @@ Alerts. Left out, `default_on` is `true`.
 ```rust
 use plugin_sdk_rs::types::{AlertAction, AlertActionTarget, PluginAlert};
 
-publisher.set_alerts("wled_eaves", &[
+publisher.set_alerts("wled.20500d54366c", &[
     PluginAlert::new("firmware_update", "Firmware 17.0.0 is out")
         .key("17.0.0")
         .action(AlertAction {
@@ -73,7 +73,7 @@ publisher.set_alerts("wled_eaves", &[
 Alerts describe current state. Each call sends the whole list for that
 device: an alert you stop sending has cleared, and an empty list clears them
 all. Call it when something changes, not on a timer. The SDK publishes the
-list retained on `homecore/devices/{id}/alerts` and sends it again after
+list retained on the device's `alerts` topic (`homecore/devices/wled/20500d54366c/alerts`) and sends it again after
 every reconnect.
 
 The fields:

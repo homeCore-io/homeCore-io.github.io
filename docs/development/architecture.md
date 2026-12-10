@@ -26,7 +26,7 @@ Topic-mapped devices (Tasmota, Shelly, Zigbee2MQTT, ...)
     ▼
 MQTT broker (embedded rumqttd, or an external broker)
     │
-    ▼  homecore/devices/{id}/state  (retained)
+    ▼  homecore/devices/{instance}/{local_id}/state  (retained)
 hc-mqtt-client  ──────────────────────────────────►  internal_bus
                                                       (Event::MqttMessage)
                                                              │
@@ -264,7 +264,7 @@ a second.
 
 For each `Event::MqttMessage` it receives from `internal_bus`:
 
-1. If the topic is a `homecore/devices/{id}/cmd` that a loaded
+1. If the topic is a device's `cmd` that a loaded
    topic-mapper profile claims, it relays the command to the device's
    native topic and stops there.
 2. Otherwise it offers the message to the ecosystem router (the
@@ -286,20 +286,30 @@ rule for every device at startup.
 
 ### Topic routing: `state` vs `state/partial`
 
-The router matches on `(parts[3], parts.get(4))`, because
-`topic.split('/')` puts `state` and `partial` in separate parts. A match
-of `parts[3]` against `"state/partial"` would never fire, and every
-per-attribute partial publish would go through the full-replace branch
-and wipe `device.attributes`. The routing is:
+Device topics are read by one parser, `hc_types::device_id::parse_device_topic`,
+which the SDKs mirror. It takes either shape, the instance's branch
+(`homecore/devices/<instance>/<local id>/<kind>`, giving the device id
+`<instance>.<local id>`) or, until the transition ends, the flat shape
+(`homecore/devices/<id>/<kind>`), and returns the device id and the kind.
+The two-level kinds (`state/partial`, `cmd/result`) are matched first, so a
+partial is never mistaken for a full state: a full replace would wipe
+`device.attributes`. The routing is:
 
-| Topic | `parts[3]` | `parts[4]` | Handler |
-|---|---|---|---|
-| `…/state` | `"state"` | `None` | `handle_state(partial=false)` (full replace) |
-| `…/state/partial` | `"state"` | `Some("partial")` | `handle_state(partial=true)` (merge) |
-| `…/availability` | `"availability"` | `None` | `handle_availability` |
-| `…/schema` | `"schema"` | `None` | `handle_device_schema` |
+| Kind | Handler |
+|---|---|
+| `state` | `handle_state(partial=false)` (full replace) |
+| `state/partial` | `handle_state(partial=true)` (merge) |
+| `availability` | `handle_availability` |
+| `schema` | `handle_device_schema` |
 
-`homecore/devices/{id}/alerts` is handled before these (an empty payload
+`device_topic(id, kind)` builds a topic from a device id the same way, and
+`command_topics(id)` gives where a command goes. <!-- TRANSITION(plugin-identity) --> During the transition a
+command for a device with an instance is also sent on its flat topic; core
+skips that copy wherever it acts on commands
+(`DeviceTopic::is_transition_copy`). Both are marked
+`TRANSITION(plugin-identity)` in the code.
+
+The device's `alerts` topic is handled before these (an empty payload
 clears a device's alerts). The bridge also handles plugin topics such as
 `homecore/plugins/{id}/heartbeat`, `…/alerts`, `…/manage/response` and
 `…/logs`.
@@ -312,7 +322,7 @@ remove the attribute.
 ### Availability handling
 
 The bridge also handles availability topics
-(`homecore/devices/{id}/availability`) and publishes
+(a device's `availability`) and publishes
 `Event::DeviceAvailabilityChanged { device_id, available }` to `pub_bus`.
 
 ---

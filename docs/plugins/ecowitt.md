@@ -115,7 +115,7 @@ won't let uploads in. Use host networking, publish the port yourself, or set
 | Also probe these hosts | `ecowitt.manual_hosts` | empty | Gateway addresses that discovery checks over HTTP. Use it for a gateway on another subnet, since the UDP broadcast doesn't cross VLANs. |
 | Username | `ecowitt.gateway_username` | `admin` | The gateway's web login name. Most firmware ignores it and checks only the password. |
 | Password | `ecowitt.gateway_password` | empty | The gateway's web password. Only needed to change gateway settings on firmware that asks for one. Reading never needs it. |
-| Device ID prefix | `ecowitt.device_prefix` | `ecowitt` | Starts every device id. Changing it renames every device and breaks rules that use the old ids, so set it once. |
+| Former device ID prefix | `ecowitt.device_prefix` | `ecowitt` | <!-- TRANSITION(plugin-identity) --> No longer part of any ID. It names the IDs devices had before (`ecowitt_weather`), so homeCore can move each device's automations and history to its new ID. Leave it as it was. |
 | Sensors | `devices` | | A name and a room for each sensor the gateway has reported. |
 
 The **Logging** section (level, how much to forward to homeCore, rotation
@@ -127,6 +127,16 @@ The plugin registers each sensor the first time the gateway reports it.
 Sensors with several channels, such as eight WH31 thermo-hygrometers, become
 one device per channel, with `{n}` as the channel number.
 
+A device ID is the plugin's instance (`ecowitt`) and the sensor: its kind
+and, for a sensor with channels, the channel (`ecowitt.temp_1`). A second
+console is a second instance, with IDs such as `ecowitt-2.weather`.
+
+<!-- TRANSITION(plugin-identity) -->
+Earlier versions started every ID with the **Device ID prefix** setting
+(`ecowitt_temp_1`). On its first report each device moves to its new ID,
+with its automations and history. See
+[Device IDs](./overview.md#device-ids).
+
 The plugin converts every reading to homeCore's shared units, whatever the
 gateway's display is set to: °C, %, hPa, m/s, mm, km and W/m². There is no
 unit setting. The app shows each person their own units. A value the
@@ -134,20 +144,20 @@ gateway can't read (`--`) is left out instead of being published as 0.
 
 | Device id | Type | Attributes |
 |---|---|---|
-| `{prefix}_weather` | `weather_station` | `temperature`, `humidity`, `dewpoint`, `windchill`, `feels_like`, `heat_index` (°C, %), `pressure` (relative), `pressure_absolute` (hPa), `wind_speed`, `wind_speed_avg10m`, `wind_gust`, `wind_gust_daily_max` (m/s), `wind_direction`, `wind_direction_avg10m` (degrees), `solar_radiation` (W/m²), `uvi`, `vpd` (kPa), `datetime` |
-| `{prefix}_indoor` | `temperature_sensor` | `temperature`, `humidity` |
-| `{prefix}_rain`, `{prefix}_piezo_rain` | `rain_sensor` | `rain_rate_mm_hr` (mm/h), `rain_event_mm`, `rain_hourly_mm`, `rain_24h_mm`, `rain_daily_mm`, `rain_weekly_mm`, `rain_monthly_mm`, `rain_yearly_mm`, `rain_total_mm` (mm). The piezo gauge also has `raining` (true or false). |
-| `{prefix}_temp_{n}` (WH31) | `temperature_sensor` | `temperature`, `humidity` |
-| `{prefix}_tf_{n}` (WN34 probe) | `temperature_sensor` | `temperature` |
-| `{prefix}_soil_{n}` (WH51) | `soil_sensor` | `soil_moisture_pct`, `soil_moisture_raw` |
-| `{prefix}_ec_{n}` (WH52) | `ec_sensor` | `temperature`, `soil_moisture_pct`, `ec` (µS/cm) |
-| `{prefix}_leaf_{n}` (WN35) | `leaf_sensor` | `leaf_wetness_pct` |
-| `{prefix}_leak_{n}` | `leak_sensor` | `water_detected` (true or false) |
-| `{prefix}_lds_{n}` (WH54) | `level_sensor` | `air_gap_mm`, `depth_mm` |
-| `{prefix}_pm25_{n}` | `air_quality_sensor` | `pm25`, `pm25_24h` (µg/m³). When polled, also `pm25_aqi` and `pm25_24h_aqi`. |
-| `{prefix}_co2` (WH45) | `air_quality_sensor` | `co2`, `co2_24h` (ppm), `pm25`, `pm10`, `pm1`, `pm4` and their 24 hour averages (µg/m³), `temperature`, `humidity` |
-| `{prefix}_lightning` (WH57) | `lightning_sensor` | `distance_km`, `strike_count`, `last_strike` |
-| `{prefix}_gw_{mac}` | `gateway` | The gateway itself: `ip`, `mac`, `gateway_time`, `timezone`, `ntp_server`, `update_available`, display units (`units.*`), Wi-Fi details (`network.ssid`, `network.ip` and so on) and upload settings (`customserver.*`). Its model and firmware go in the device details. |
+| `ecowitt.weather` | `weather_station` | `temperature`, `humidity`, `dewpoint`, `windchill`, `feels_like`, `heat_index` (°C, %), `pressure` (relative), `pressure_absolute` (hPa), `wind_speed`, `wind_speed_avg10m`, `wind_gust`, `wind_gust_daily_max` (m/s), `wind_direction`, `wind_direction_avg10m` (degrees), `solar_radiation` (W/m²), `uvi`, `vpd` (kPa), `datetime` |
+| `ecowitt.indoor` | `temperature_sensor` | `temperature`, `humidity` |
+| `ecowitt.rain`, `ecowitt.piezo_rain` | `rain_sensor` | `rain_rate_mm_hr` (mm/h), `rain_event_mm`, `rain_hourly_mm`, `rain_24h_mm`, `rain_daily_mm`, `rain_weekly_mm`, `rain_monthly_mm`, `rain_yearly_mm`, `rain_total_mm` (mm). The piezo gauge also has `raining` (true or false). |
+| `ecowitt.temp_{n}` (WH31) | `temperature_sensor` | `temperature`, `humidity` |
+| `ecowitt.tf_{n}` (WN34 probe) | `temperature_sensor` | `temperature` |
+| `ecowitt.soil_{n}` (WH51) | `soil_sensor` | `soil_moisture_pct`, `soil_moisture_raw` |
+| `ecowitt.ec_{n}` (WH52) | `ec_sensor` | `temperature`, `soil_moisture_pct`, `ec` (µS/cm) |
+| `ecowitt.leaf_{n}` (WN35) | `leaf_sensor` | `leaf_wetness_pct` |
+| `ecowitt.leak_{n}` | `leak_sensor` | `water_detected` (true or false) |
+| `ecowitt.lds_{n}` (WH54) | `level_sensor` | `air_gap_mm`, `depth_mm` |
+| `ecowitt.pm25_{n}` | `air_quality_sensor` | `pm25`, `pm25_24h` (µg/m³). When polled, also `pm25_aqi` and `pm25_24h_aqi`. |
+| `ecowitt.co2` (WH45) | `air_quality_sensor` | `co2`, `co2_24h` (ppm), `pm25`, `pm10`, `pm1`, `pm4` and their 24 hour averages (µg/m³), `temperature`, `humidity` |
+| `ecowitt.lightning` (WH57) | `lightning_sensor` | `distance_km`, `strike_count`, `last_strike` |
+| `ecowitt.gw_{mac}` | `gateway` | The gateway itself: `ip`, `mac`, `gateway_time`, `timezone`, `ntp_server`, `update_available`, display units (`units.*`), Wi-Fi details (`network.ssid`, `network.ip` and so on) and upload settings (`customserver.*`). Its model and firmware go in the device details. |
 
 The plugin reads the gateway device every 5 minutes. It never publishes the
 gateway's Wi-Fi password.
