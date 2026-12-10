@@ -118,6 +118,23 @@ homeCore records each installed plugin in `config/plugins/managed.toml`, a
 file it owns. It never rewrites your `homecore.toml`. A `[[plugins]]` block
 there is for a plugin you built or unpacked yourself.
 
+### Who published it
+
+homeCore also records who published each plugin: the registry's signing key,
+or "uploaded" for a package installed from a file. An update must come from
+the same publisher. A package from anyone else that uses an installed
+plugin's id is refused, because installing it would hand it that plugin's
+broker login and devices. The same goes for a plugin you declared in
+`homecore.toml` or one running on a plugin runtime.
+
+To replace a plugin with a build from someone else on purpose (your own
+build of it, or a fork), install with `"replace_publisher": true`. The plugin
+keeps its settings, login and devices. A registry package must also be the
+plugin it is listed as.
+
+Plugins installed before homeCore 0.2.2 take the publisher of their next
+install.
+
 **Uninstall…** on the plugin's page stops the plugin and deletes its devices
 and its installed files, then asks whether to delete its settings too. Kept
 settings, credentials included, are used again if you reinstall it. Over the

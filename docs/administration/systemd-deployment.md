@@ -183,7 +183,9 @@ writable by the `mosquitto` user (the package sets it up that way).
 ### Fill in the real passwords
 
 In `passwd.setup.sh`, replace each `CHANGE_ME_<ID>` with the plaintext
-from the matching `[[broker.clients]].password`. Then run it. It empties
+from the matching `[[broker.clients]].password`, keeping it inside its
+single quotes so `$`, spaces and `;` are taken as they are (write a single
+quote in a password as `'\''`). Then run it. It empties
 `passwd` and writes one hashed entry per client:
 
 ```bash

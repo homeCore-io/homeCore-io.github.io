@@ -314,8 +314,9 @@ It writes three files:
   `topic read …`. `internal.core` always gets `readwrite` on `#`,
   `$SYS/#` and `$CONTROL/dynamic-security/#`.
 - `passwd.setup.sh`: a helper script. Replace each `CHANGE_ME_<ID>`
-  placeholder with the plaintext password from the matching entry, then
-  run it where `mosquitto_passwd` is available (an `eclipse-mosquitto`
+  placeholder with the plaintext password from the matching entry,
+  keeping it inside its single quotes (write a single quote in a password
+  as `'\''`), then run it where `mosquitto_passwd` is available (an `eclipse-mosquitto`
   container works) to produce the hashed `passwd` file.
 
 Only `internal.core`, and clients homeCore doesn't know about such as a
