@@ -50,14 +50,12 @@ You need:
   little longer than the thermostat's longest run, which is 4 hours unless
   you change it.
 
-If homeCore uses an external Mosquitto broker, the plugin needs to publish
-in its own branch, `homecore/devices/thermostat/#`, and to the switches'
-command topics, `homecore/devices/+/+/cmd`. It needs to subscribe to its own
-commands and state and to `homecore/devices/+/+/state`,
-`homecore/devices/+/+/state/partial`, `homecore/devices/+/+/availability` and
-`homecore/devices/+/+/schema` (the sensors and switches). The plugin's README
-lists the exact patterns, and `hc-cli broker generate-mosquitto-config`
-writes them for you.
+The thermostat turns the plug or switch on and off through homeCore's API,
+like any other command, so homeCore checks and records each one. When the
+plugin starts, homeCore gives it a key that can command devices but can't
+rename, move or delete them (the `devices:command` scope). You don't need to
+set anything up for this, on the built-in broker or on an external
+Mosquitto.
 
 ## Install and set up
 
@@ -301,6 +299,11 @@ alert. The page says what to fix.
 If it says the switch isn't answering, check that the switch is online and
 that its plugin reports its `on` state. Use **Send it again** once it is
 back. The thermostat keeps retrying on its own, less often each time.
+
+If the plugin page says it can't switch until homeCore grants API access,
+the plugin hasn't received its key from homeCore yet. The thermostats keep
+deciding, and the last on or off for each switch is sent as soon as the key
+arrives. If the notice stays, restart the plugin and check homeCore's log.
 
 If it says there is no current reading, check the sensors are online and
 reporting. The thermostat turns the switch off meanwhile, unless **With no
