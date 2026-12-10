@@ -30,6 +30,45 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.3.1, App v0.1.102 and hc-mcp v0.1.14, 2026-12-10
+
+Fixes for what the first start of v0.3.0 turned up.
+
+- **Restart works for a plugin on a plugin runtime.** The Assistant (and any
+  plugin placed on a runtime) has a Restart button on its page now; homeCore
+  asks the runtime, which stops it and starts it again. There is still no
+  Stop: a runtime runs what is placed on it.
+- **A busy homeCore no longer strands a plugin without house access.** On
+  v0.3.0's first start, homeCore was moving every device to its new id and
+  answered plugins slowly. It gave up handing the Assistant its access key
+  after 40 seconds and withdrew it, so every question about the house failed
+  with "invalid API key" until the Assistant restarted. homeCore now keeps
+  trying for about 8 minutes.
+- **The Assistant no longer blames your Claude key** when homeCore refuses its
+  own key. It says which key it is, and that restarting the Assistant fixes it.
+- **Thermostats read a quiet sensor from homeCore at start.** A YoLink sensor
+  only sends changes, which the broker doesn't keep, so a thermostat starting
+  up said "no reading" until the sensor's next report, up to an hour later.
+  It now reads the sensor's last reading from homeCore, with its real age, so
+  a sensor that reported 20 minutes ago counts straight away and still goes
+  stale on time. The thermostat asks for one more permission for this,
+  `devices:read`, which homeCore grants by itself.
+
+### Upgrade notes
+
+Update core to v0.3.1 and the app to v0.1.102, then the Thermostat and the
+Assistant from the Catalog. Update the plugin runtime's image too (runtime
+host 0.2.9): the Restart button needs it, and a runtime still on 0.2.8 says
+it can't. No settings change.
+
+### Release matrix
+
+**Tagged:** `v0.3.1` (core, with runtime host 0.2.9), `hc-thermostat-v0.1.29`,
+`v0.1.102` (app; image `ghcr.io/homecore-io/hc-web-svelte`), `v0.1.14`
+(hc-mcp, in the plugin registry as `plugin.mcp`).
+
+---
+
 ## Matter v0.1.4 and Node.js SDK v0.4.13, 2026-12-10
 
 Goes with core v0.3.0: Matter 0.1.4 needs it, and the Catalog says so.
