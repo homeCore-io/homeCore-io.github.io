@@ -123,11 +123,13 @@ humidity is two. Devices behind a Matter bridge (a Hue bridge, an IKEA hub)
 each become their own. They are named as the device or the bridge names them;
 rename them and put them in rooms in homeCore.
 
-Ids start with `matter_` and come from the device's own Matter unique id. So
+Ids look like `matter.<uid>_<endpoint>` and come from the device's own Matter unique id. So
 a device keeps its homeCore id if it is paired again, after a reset for
 instance, and its name, room, history and automations come back with it. A
 device that gives no unique id (allowed before Matter 1.2) gets an id from
-the number this controller gave it instead.
+the number this controller gave it instead. Before v0.3.0 they were
+`matter_…`; each device moves to its new id, with its rules and history,
+the first time the new version starts.
 
 | Matter device | homeCore type | Reports | Takes |
 |---|---|---|---|
