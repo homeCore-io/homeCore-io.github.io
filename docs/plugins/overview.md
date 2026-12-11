@@ -126,9 +126,11 @@ homeCore also records who published each plugin: homeCore for every plugin
 in the homeCore registry (it signs them all), or "uploaded" for a package
 installed from a file. An update must come from
 the same publisher. A package from anyone else that uses an installed
-plugin's id is refused, because installing it would hand it that plugin's
-broker login and devices. The same goes for a plugin you declared in
-`homecore.toml` or one running on a plugin runtime.
+plugin's id never installs over it, because that would hand it the plugin's
+broker login and devices. From homeCore 0.3.2 it is installed beside it, as
+a [copy](#more-than-one-of-the-same-plugin) with its own id and devices;
+updating the installed plugin with it is refused. The same goes for a plugin
+you declared in `homecore.toml` or one running on a plugin runtime.
 
 To replace a plugin with a build from someone else on purpose (your own
 build of it, or a fork), install with `"replace_publisher": true`. The plugin
@@ -137,6 +139,40 @@ plugin it is listed as.
 
 Plugins installed before homeCore 0.2.2 take the publisher of their next
 install.
+
+### More than one of the same plugin
+
+From homeCore 0.3.2 a plugin can be installed more than once: two Z-Wave
+networks, two Lutron processors, a second Matter fabric. In the Catalog,
+choose the installed plugin and **Add another**. Each copy is a plugin of its
+own:
+
+| | First | Second copy |
+|---|---|---|
+| Plugin id | `plugin.zwave` | `plugin.zwave-2` |
+| Its devices | `zwave.5` | `zwave-2.5` |
+| Settings | `config/plugins/plugin.zwave.toml` | `config/plugins/plugin.zwave-2.toml` |
+| Broker login | its own | its own |
+| Name in the app | Z-Wave | Z-Wave 2 |
+
+homeCore picks the copy's id, the next number not used before. A removed
+copy's number isn't used again, just as a removed device's id isn't. Give
+each copy a name you'll recognise ("Z-Wave upstairs") under **Name** on its
+**Settings** tab. Each copy updates on its own, and **Update all** updates
+every copy.
+
+Point the copy at its own hub or network in its settings. A plugin that
+listens on a port (Ecowitt's receiver, Sonos's API, Matter's bridge) needs
+a different port for the second copy. If the port is taken, the plugin
+raises a notice naming the setting to change.
+
+The Assistant runs once per house, so the Catalog doesn't offer another one.
+
+Over the API: `POST /api/v1/plugins/install` with `{"id": "plugin.zwave",
+"new_instance": true}` adds a copy, and `"instance": "plugin.zwave-2"` updates
+that copy. `GET /api/v1/plugins` gives each plugin's `package` and
+`display_name`, and `PATCH /api/v1/plugins/{id}` with `{"name": "…"}` names
+it.
 
 **Uninstall…** on the plugin's page stops the plugin and deletes its devices
 and its installed files, then asks whether to delete its settings too. Kept

@@ -47,6 +47,11 @@ automations work either way.
 The receiver listens on TCP port 8888 by default. Gateway discovery uses a
 UDP broadcast to port 45000.
 
+For a second gateway with its own copy of the plugin, give that copy another
+`listen_port` and point its gateway's custom upload there, or poll it. If the
+port is taken, the plugin raises a notice saying so; polling goes on
+regardless.
+
 ## Install and set up
 
 1. Install Ecowitt from **Settings › Plugins › Catalog**. Its settings are
