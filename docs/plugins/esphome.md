@@ -49,6 +49,21 @@ through the cloud.
 Give the board a fixed address in your router (a DHCP reservation), so it
 stays where homeCore looks for it.
 
+## With ESPHome's Device Builder
+
+ESPHome's [Device Builder](https://esphome.io/guides/getting_started_hassio/) (its dashboard) keeps your
+boards' YAML, compiles it, and installs it on the board: over USB from your
+browser the first time, over Wi-Fi after that. Run it beside homeCore
+(Docker image `esphome/esphome`).
+
+On the plugin's page, give the Device Builder's address under **Use ESPHome's
+Device Builder** (`http://<machine>:6052`). Its boards are then listed with an
+**Add** button: homeCore reads each board's key and port from its YAML, so
+there is nothing to copy; only the board's IP address is asked for when the
+Device Builder knows it only by its `.local` name. From the board's whole
+configuration, the plugin keeps the API key and port and nothing else. A
+Device Builder with a password can't be read yet.
+
 ## Add a board
 
 On the plugin's page, choose **Add a board** and give its address, the port
