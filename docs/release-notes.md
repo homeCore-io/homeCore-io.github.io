@@ -30,6 +30,54 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.3.2, App v0.1.103, Matter v0.1.5 and hc-mcp v0.1.15, 2026-12-11
+
+- **A plugin can be installed more than once.** Two Z-Wave networks, two
+  Lutron processors, a second Matter fabric: in the Catalog, an
+  installed plugin has **Add another**, which installs a second copy beside
+  the first. The copy gets its own id (`plugin.zwave-2`), its own settings,
+  login, devices and log file, and starts out named "Z-Wave 2". Rename it on
+  its Settings tab. A removed copy's id is never handed out again. See
+  [More than one of the same plugin](plugins/overview.md#more-than-one-of-the-same-plugin).
+- **Updates go to the copy you're looking at.** Updating one copy, from its
+  page or with Update all, leaves the others alone.
+- **A plugin from another publisher with the same name installs beside
+  yours** as a copy, never over it. The Catalog offers "Install beside it";
+  replacing the publisher is still the separate step it was.
+- **Some plugins run only once.** The Assistant doesn't offer Add another.
+- **Ports.** A copy that can't get its port says so in a notice naming the
+  setting to change, rather than restarting over and over: Matter's bridge
+  (`bridge_port`, new, default 5541), Sonos's `api_port` and Ecowitt's
+  `receiver_port`.
+- **Plugin replies no longer wait behind device registrations.** homeCore
+  handled a plugin's heartbeat, settings replies and notices in the same line
+  as device updates. While v0.3.0 moved devices to their new ids, a slow move
+  held everything behind it for seconds at a time. They now go separately,
+  and a renamed device's history moves in the background.
+
+### Upgrade notes
+
+Update core to v0.3.2 and the app to v0.1.103, then the plugins from the
+Catalog (every Rust plugin, Matter and the Assistant have a new version).
+Update the plugin runtime's image too (runtime host 0.2.10) before placing a
+second copy of a plugin on a runtime. Nothing changes for a plugin you run
+once, and no settings change. Add another needs core 0.3.2; the app hides
+it on an older core.
+
+### Release matrix
+
+**Tagged:** `v0.3.2` (core, with runtime host 0.2.10 and Rust SDK 0.6.11),
+`hc-caseta-v0.1.24`, `hc-ecowitt-v0.1.34`, `hc-hue-v0.2.16`,
+`hc-isy-v0.1.22`, `hc-lutron-v0.1.33`, `hc-mysa-v0.1.8`, `hc-nuheat-v0.1.9`,
+`hc-reolink-v0.1.13`, `hc-roku-v0.1.22`, `hc-sonos-v0.1.28`,
+`hc-thermostat-v0.1.30`, `hc-weather-v0.1.10`, `hc-wled-v0.1.33`,
+`hc-yolink-v0.1.28`, `hc-zwave-v0.1.29`, `v0.1.103` (app; image
+`ghcr.io/homecore-io/hc-web-svelte`), `v0.1.5` (hc-matter, in the plugin
+registry as `plugin.matter`), `v0.1.15` (hc-mcp, in the plugin registry as
+`plugin.mcp`, single-instance).
+
+---
+
 ## v0.3.1, App v0.1.102 and hc-mcp v0.1.14, 2026-12-10
 
 Fixes for what the first start of v0.3.0 turned up.
