@@ -30,6 +30,27 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## Sonos v0.1.29, 2026-12-11
+
+- **Refresh favourites and playlists.** The Favourites section of the Sonos
+  page has a Refresh button that reads your Sonos favourites and playlists
+  again straight away. Before, a favourite added in the Sonos app showed up
+  at the next read, up to five minutes later. Rules and the Assistant can do
+  the same with the plugin's new "Refresh favourites and playlists" action.
+- **Favourites and Playlists show even when empty.** Each says where its
+  items come from. Playlists are the ones saved in the Sonos app; a Spotify or
+  Apple Music playlist shows once it's saved there, or as a favourite.
+
+### Upgrade notes
+
+Update Sonos from the Catalog. No settings change.
+
+### Release matrix
+
+**Tagged:** `hc-sonos-v0.1.29`.
+
+---
+
 ## v0.3.2, App v0.1.103, Matter v0.1.5 and hc-mcp v0.1.15, 2026-12-11
 
 - **A plugin can be installed more than once.** Two Z-Wave networks, two
