@@ -110,7 +110,14 @@ its config file, under `[matter]`. The plugin restarts when it is saved.
 | `log_level` | `info` | How much the Matter server logs: `debug`, `info`, `warn` or `error`. Its info lines reach the plugin's log as debug. |
 | `dcl_offline` | off | Never look certificates up online; use only those bundled and stored. |
 | `allow_test_devices` | off | Accept development kits with Matter's test certificates. A product sold as Matter certified never needs it. |
+| `bridge_port` | `5541` | The port the [bridge](#sharing-homecore-devices-with-other-apps) listens on. Change it only when another program, or another copy of this plugin, has 5541; the bridge's notice says so. |
 | `storage_dir` | `data/matter-server` | Where the pairings are kept. Only in the file: moving it leaves every paired device behind. |
+
+A second Matter fabric is a second copy of the plugin (homeCore 0.3.2 and
+later: **Add another** in the Catalog; see
+[More than one of the same plugin](./overview#more-than-one-of-the-same-plugin)).
+It keeps its own pairings, and if you turn on its bridge, give it another
+`bridge_port`.
 
 The pairings sit with the plugin's data on the runtime, beside its installed
 versions, so updates and rollbacks keep them.
