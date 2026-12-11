@@ -30,6 +30,81 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.3.3 and App v0.1.104, 2026-12-11
+
+A round of bug fixing across core and the plugins: about 30 fixes, each with
+a test that failed before it.
+
+- **A command made while homeCore has lost its broker fails instead of
+  going out late.** Before, it waited and was carried out whenever the
+  broker came back, minutes later if need be (a light toggled long after
+  you asked), and a long outage held up automations and the app. Now a
+  device command waits up to 3 seconds for the connection, then fails: the
+  app says "Not sent, try again", and an automation's step fails with the
+  reason in its history.
+- **Renaming devices is all-or-nothing.** A rename that fails part-way is
+  finished the next time, instead of leaving scenes, rooms or alerts on the
+  old id. History written during a rename follows the device, rules and
+  modes catch up with a rename they missed, and an old id can no longer come
+  back as a ghost device.
+- **Plugin configuration files are readable by homeCore only.** They hold a
+  plugin's broker password and often its cloud login; they were readable by
+  every user on the machine. New and rewritten files are now private. See
+  the upgrade notes for existing ones.
+- **Plugins that could freeze:** Hue and WLED (WLED with about 33 devices
+  or more) could stop altogether on a machine with one CPU while answering
+  an action, and Sonos the same way when refreshing or grouping. Sonos also
+  reads its favourites from every speaker at once, so a sleeping speaker no
+  longer slows it, and a copy that can't get its API port checks its
+  speakers once a minute instead of sending their events to another
+  program.
+- **Plugin logs:** every Rust plugin's log rotation could delete its own live
+  log after a long stop, overwrite an older log after a restart, or stop
+  logging if its file was deleted. All fixed.
+- **Installing plugins:** two "Add another" at once no longer pick the same
+  copy, a package can't install over another package's copy or reach
+  another plugin's files, ids that would share another plugin's devices
+  (`plugin.core`, a bare `hue`) are refused, and a plugin that runs once
+  updates the copy already there.
+- **Device ownership:** a device belongs to the plugin its id names, for
+  registering, removing and renaming alike. homeCore's own switches, timers
+  and modes no longer also act on a plugin device whose id happens to look
+  like theirs (`hue.switch_1`). Every homeCore plugin now reports how a
+  command went in the way another plugin can't imitate, so no plugin can
+  mark theirs done or failed.
+- **External Mosquitto:** a homeCore restart no longer disconnects every
+  plugin (it sends only what changed), a logins file that won't parse no
+  longer deletes every device login, a login the broker missed is tried
+  again, and a plugin's login is pinned to its own client id.
+- **History on a slow disk** no longer holds up homeCore's other writes;
+  history is written by a thread of its own.
+
+### Upgrade notes
+
+Update core to v0.3.3 and the app to v0.1.104, then every plugin from the
+Catalog. No settings change.
+
+Plugin configuration files written before this version keep their old
+permissions until homeCore next rewrites them. To make them private now, on
+the machine running homeCore: `chmod 600 config/plugins/*.toml` (in the
+homeCore data folder).
+
+On an external Mosquitto, the first start of v0.3.3 updates each plugin's
+login once (to record what it set), which reconnects each plugin once. Later
+starts change nothing that hasn't changed.
+
+### Release matrix
+
+**Tagged:** `v0.3.3` (core, with Rust SDK 0.6.12; runtime host unchanged at
+0.2.10), `hc-caseta-v0.1.25`, `hc-ecowitt-v0.1.35`, `hc-hue-v0.2.17`,
+`hc-isy-v0.1.23`, `hc-lutron-v0.1.34`, `hc-mysa-v0.1.9`, `hc-nuheat-v0.1.10`,
+`hc-reolink-v0.1.14`, `hc-roku-v0.1.23`, `hc-sonos-v0.1.30`,
+`hc-thermostat-v0.1.31`, `hc-weather-v0.1.11`, `hc-wled-v0.1.34`,
+`hc-yolink-v0.1.29`, `hc-zwave-v0.1.30`, `v0.1.104` (app; image
+`ghcr.io/homecore-io/hc-web-svelte`).
+
+---
+
 ## Sonos v0.1.29, 2026-12-11
 
 - **Refresh favourites and playlists.** The Favourites section of the Sonos
