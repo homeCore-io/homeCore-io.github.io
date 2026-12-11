@@ -71,6 +71,7 @@ the plugin's page in the web app, and MCP clients can call them. See
 | [hc-reolink](./reolink) | Rust | Reolink cameras, NVRs and Home Hubs |
 | [hc-matter](./matter) | TypeScript | Matter lights, plugs, locks, blinds, thermostats and sensors, in a Node.js [plugin runtime](./runtimes) |
 | [Assistant (hc-mcp)](./assistant) | Python | A chat about the house, in a Python [plugin runtime](./runtimes) |
+| [hc-esphome](./esphome) | Python | ESPHome boards: lights, switches, covers, fans, locks, climate, sensors and buttons, in a Python [plugin runtime](./runtimes) |
 
 None of these is built into homeCore. Each is released as its own package and
 installed from the registry.
