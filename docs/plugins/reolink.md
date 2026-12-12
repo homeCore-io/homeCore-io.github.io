@@ -149,14 +149,6 @@ A camera is added once its address has told the plugin its serial, and an
 NVR's camera once the NVR lists its uid (an NVR leaves out a camera that is
 off).
 
-<!-- TRANSITION(plugin-identity) -->
-Earlier versions made ids from the row's name (`reolink_driveway`,
-`reolink_nvr_2`, `reolink_driveway_spotlight`). The first time this version
-registers a device, homeCore moves it to its new id with its automations and
-history, and the plugin renames its stored snapshots. The old go2rtc streams
-(`reolink_driveway`, `reolink_driveway_hd`) are left in go2rtc unused; remove
-them there if you like. See [Device IDs](./overview.md#device-ids).
-
 A camera reports:
 
 | Attribute | Values |

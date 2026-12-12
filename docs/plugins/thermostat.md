@@ -31,10 +31,7 @@ never talks to hardware directly.
 Each thermostat runs an AC, a heater or a fan. An AC or a fan cools (modes
 Cool and Off), and a heater heats (Heat and Off). Each one is a homeCore
 device of type `thermostat` with the id `thermostat.<id>`, such as
-`thermostat.office_ac`. <!-- TRANSITION(plugin-identity) --> Earlier versions
-used `thermostat_<id>`; the first time this version registers a thermostat,
-homeCore moves it to the new id with its automations and history (see
-[Device IDs](./overview.md#device-ids)).
+`thermostat.office_ac`.
 
 ## Before you start
 

@@ -69,15 +69,8 @@ config, so one that is asleep at start is still shown, offline.
   it and subscribes to its events there.
 - A speaker that sleeps for a week keeps its ID too.
 
-<!-- TRANSITION(plugin-identity) -->
-Earlier versions made the ID from the speaker's name (`sonos_office_1`), or
-took it from a `[[devices]]` `hc_id` pin in the settings file. On its first
-start this version moves each speaker to its UUID ID and tells homeCore the
-old one, which moves the device with its automations, history and scenes
-(see [Device IDs](./overview.md#device-ids)). A pin now only says which ID the
-speaker had before; it no longer chooses the ID. Actions that still name a
-speaker by its old ID, such as a "group with" in an automation, are
-understood.
+A `[[devices]]` array in the settings file, from earlier versions, no longer
+does anything: the plugin says so in its log. Remove it.
 
 Set a speaker's name or room on the device in homeCore, which the plugin
 never overwrites.

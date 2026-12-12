@@ -101,10 +101,7 @@ well inside the free service's limit of 10,000.
 ## Devices
 
 Each place is a device of type `weather`, with the id `weather.<id>`
-(`weather.home` for the house). <!-- TRANSITION(plugin-identity) --> Earlier
-versions used `weather_<id>`; the first time this version registers a place,
-homeCore moves its device to the new id with its automations and history (see
-[Device IDs](./overview.md#device-ids)). Every reading is read only. Readings use
+(`weather.home` for the house). Every reading is read only. Readings use
 homeCore's units, and the app shows °F, mph and inches to people who use
 them.
 

@@ -35,20 +35,22 @@ and offers the message to the `EcosystemRouter` before its own handling:
    as `{device}`.
 3. The payload is parsed as JSON (or kept as a scalar), `field_map`
    renames its keys, and `coerce` converts values to homeCore's units.
-4. The result becomes the state (or availability) of the device ID
-   `{prefix}{device}`, exactly as if a plugin had published it to
-   `homecore/devices/{id}/state`.
+4. The result becomes the state (or availability) of the device
+   `<instance>.<local id>`, exactly as if a plugin had published it to
+   `homecore/devices/<instance>/<local id>/state`. The instance is the
+   profile's (see [Profile structure](#profile-structure)) and the local ID
+   comes from the topic (see [Pattern syntax](#pattern-syntax)).
 
 A device the registry has not seen is created on its first state message,
-so no registration step is needed. Its plugin ID is the part of the
-device ID before the first `_` (`shelly_abc` belongs to `shelly`). When the
+so no registration step is needed. It belongs to the profile's instance
+(`tasmota.kitchen` belongs to `tasmota`). When the
 profile [says what the device is](#saying-what-a-device-is), it is registered
 with that type and name, and gets the type's schema, so the app shows its
 controls. Removing such a device in the app keeps it removed when it reports
 again (it is listed under **Deleted** in Settings › Devices, to bring back).
 
-Commands go the other way. A message on `homecore/devices/{id}/cmd` that
-matches a `cmd_topics` source is translated and published to the
+Commands go the other way. A message on
+`homecore/devices/<instance>/<local id>/cmd` that matches a `cmd_topics` source is translated and published to the
 device's native topic instead of being handled as a plugin command.
 
 ---
@@ -88,20 +90,32 @@ the app with its error; the other profiles still load.
 
 ## Profile structure
 
-A profile is a TOML file with an `[ecosystem]` block (`name`, an optional
-`description`, and `prefix`), three optional arrays,
+A profile is a TOML file with an `[ecosystem]` block (`name`, and an
+optional `instance` and `description`), three optional arrays,
 `[[ecosystem.state_topics]]` (inbound state),
 `[[ecosystem.availability_topics]]` (inbound availability) and
 `[[ecosystem.cmd_topics]]` (outbound commands), and an optional
 `[ecosystem.devices]` table that [says what a device is](#saying-what-a-device-is).
 
+A profile is an instance of its own, as an installed plugin is. Its devices
+are `<instance>.<local id>` and their topics are in its branch,
+`homecore/devices/<instance>/…`. `instance` defaults to `name`; set it when
+the name isn't a usable instance or you want a shorter one (the Zigbee2MQTT
+profile is `name = "zigbee2mqtt"`, `instance = "zigbee"`). An instance is
+`a-z`, `0-9` and `-`, starts with a letter, and can't be `core`.
+
+A profile from before device IDs carried an instance set `prefix` (such as
+`prefix = "tasmota_"`). homeCore no longer loads one: the app and the log
+say the profile doesn't load and what to change. Remove `prefix`, write
+`device_id` templates as local IDs, and write command sources in the
+profile's branch.
+
 ### Minimal example
 
 ```toml
 [ecosystem]
-name        = "my-firmware"
+name        = "myfirmware"
 description = "Custom firmware devices"
-prefix      = "myfirmware_"
 
 [[ecosystem.state_topics]]
 pattern = "myfirmware/{device}/status"
@@ -115,7 +129,7 @@ pattern = "myfirmware/{device}/status"
 ```
 
 This maps every `myfirmware/<name>/status` topic to the device
-`myfirmware_<name>`, renaming `relay` to `on` and `temp` to `temperature`
+`myfirmware.<name>`, renaming `relay` to `on` and `temp` to `temperature`
 and converting `on` to a boolean.
 
 ---
@@ -135,26 +149,28 @@ Any name works in braces, and a pattern can capture several. MQTT
 wildcards (`+`, `#`) are not supported in patterns; a `+` is matched as
 literal text.
 
-The device ID defaults to `prefix` followed by the `device` capture (or
-`nodeId`, or else the first capture). Characters awkward in topics and
-URLs (`:`, space and `/`) become `_`.
+The local ID defaults to the `device` capture (or `nodeId`, or else the
+first capture). It is made lower case, and anything other than `a-z`, `0-9`
+and `-` becomes `_` (`:`, a space, `/`). A topic whose local ID comes out
+empty or longer than 64 characters is logged and not taken in.
 
-| Pattern | Topic | Captured `{device}` | homeCore device ID (prefix=`t_`) |
+| Pattern | Topic | Captured `{device}` | homeCore device ID (instance `t`) |
 |---|---|---|---|
-| `stat/{device}/POWER` | `stat/kitchen/POWER` | `kitchen` | `t_kitchen` |
-| `zigbee2mqtt/{device}` | `zigbee2mqtt/living_room_light` | `living_room_light` | `t_living_room_light` |
-| `devices/{device}/sensors/data` | `devices/esp32-01/sensors/data` | `esp32-01` | `t_esp32-01` |
+| `stat/{device}/POWER` | `stat/kitchen/POWER` | `kitchen` | `t.kitchen` |
+| `zigbee2mqtt/{device}` | `zigbee2mqtt/Living Room Light` | `Living Room Light` | `t.living_room_light` |
+| `devices/{device}/sensors/data` | `devices/esp32-01/sensors/data` | `esp32-01` | `t.esp32-01` |
 
 ### Choosing the device ID
 
-Set `device_id` on a state topic to build the ID from a template instead.
-It may use any capture. The prefix isn't added for you, so include it in
-the template:
+Set `device_id` on a state topic to build the local ID from a template
+instead. It may use any capture. Write only the local ID: the profile's
+instance goes in front of it, and a template with an instance in it is
+refused.
 
 ```toml
 [[ecosystem.state_topics]]
 pattern   = "{device}/status/switch:{switch_id}"
-device_id = "shelly_{device}_switch_{switch_id}"
+device_id = "{device}_switch_{switch_id}"
 ```
 
 Several topics can feed one device by giving them the same `device_id`;
@@ -244,8 +260,8 @@ attribute   = "on"
 device_type = "switch"            # every device on this topic is a switch
 name        = "Plug {device}"     # the name homeCore shows; {var} works
 
-# One device, by its homeCore device ID. Wins over the topic, field by field.
-[ecosystem.devices.tasmota_hall]
+# One device, by its local ID (tasmota.hall). Wins over the topic, field by field.
+[ecosystem.devices.hall]
 device_type = "dimmer_light"
 name        = "Hall lights"
 ```
@@ -335,9 +351,9 @@ json_field = "state"               # extract .state from JSON payload
 ```
 
 An availability topic is for every device of the profile it speaks for:
-the one with the topic's own ID (`prefix` and `{device}`), and those the
+the one with the topic's own ID (the instance and `{device}`), and those the
 profile's state topics make with a `device_id` that uses the same capture.
-`shellies/sh1/online` is for `shelly_sh1_relay0` and `shelly_sh1_relay1`.
+`shellies/sh1/online` is for `shelly-gen1.sh1_relay0` and `shelly-gen1.sh1_relay1`.
 It makes no device: a device appears with its first reading.
 
 ---
@@ -349,7 +365,7 @@ topic and format.
 
 ```toml
 [[ecosystem.cmd_topics]]
-source    = "homecore/devices/tasmota_{device}/cmd"
+source    = "homecore/devices/tasmota/{device}/cmd"
 target    = "cmnd/{device}/POWER"
 attribute = "on"                   # extract only "on" from the cmd JSON
 
@@ -359,7 +375,7 @@ attribute = "on"                   # extract only "on" from the cmd JSON
 
 `source` uses the same pattern syntax as `state_topics`, and `target` can
 use its captures. When a `SetDeviceState` action publishes to
-`homecore/devices/tasmota_kitchen/cmd`, the mapper captures
+`homecore/devices/tasmota/kitchen/cmd`, the mapper captures
 `device=kitchen`, takes the `on` attribute, coerces it and publishes
 `"ON"` to `cmnd/kitchen/POWER`.
 
@@ -429,49 +445,39 @@ Gosund SP111 and similar), temperature and humidity sensors (AM2301,
 DHT22, SHT3x, DS18B20), and dimmer control. Availability via LWT
 (`tele/{device}/LWT`).
 
-Device IDs: `tasmota_{topic_name}`, where the topic name is set in the
-Tasmota console with `Topic mydevice`, and `tasmota_{topic_name}_relay1` and
+Device IDs: `tasmota.{topic_name}`, where the topic name is set in the
+Tasmota console with `Topic mydevice`, and `tasmota.{topic_name}_relay1` and
 `_relay2` for a dual relay. Every relay is a `switch`; name a dimmer's type
-under `[ecosystem.devices]`. Before v0.1.126 the dual-relay state entries
-used `{device}_relay1` without the prefix, so a relay's readings went to one
-device and its commands to another. If you copied the profile from an older
-release, replace your copy; the old `{device}_relay1` devices can be removed.
+under `[ecosystem.devices]`.
 
 `tele/{device}/SENSOR` is one entry that maps both the power monitoring
 and the temperature and humidity fields, and `stat/{device}/RESULT` is
 one entry that maps `POWER` and the dimmer fields (`Dimmer`, `CT`,
-`Color`). Before v0.1.97 the example profile had two entries for each of
-those topics, and because only the first match is used, temperature,
-humidity and the dimmer fields were never published. If you copied the
-profile from an older release, replace your copy with the current
-example, or merge each pair of entries into one.
+`Color`). Only the first match is used, so keep one entry per topic.
 
 Commands: a relay's or dimmer's whole command goes out as one Backlog
 message (`POWER ON; Dimmer 80; CT 333`) through the
 `homecore_cmd_to_tasmota_backlog` transform in `custom-transforms.rhai`,
-and dual relays get `POWER1` and `POWER2`. Before v0.1.121 the dimmer entry
-sat behind a plain `POWER` entry with the same source and never ran, and
-that entry also caught `tasmota_{device}_relay1`, sending
-`cmnd/{device}_relay1/POWER` instead of `cmnd/{device}/POWER1`. If you
-copied the profile from an older release, replace your copy, or move the
-relay entries above the general one.
+and dual relays get `POWER1` and `POWER2`. The relay entries come before
+the general one, so `tasmota.{device}_relay1` goes to
+`cmnd/{device}/POWER1`.
 
 ### `shelly-gen1.toml`
 
 Every original-firmware (Gen1) Shelly on the `shellies/` topic prefix:
 relays, rollers, dimmers and bulbs, metering, inputs, and more.
 
-Device IDs: `shelly_{device}_relay{n}`, `shelly_{device}_roller{n}`,
-`shelly_{device}_light{n}` and so on, where `{device}` is the Shelly's
-MQTT ID (for example `shelly1-AABBCC`).
+Device IDs: `shelly-gen1.{device}_relay{n}`, `shelly-gen1.{device}_roller{n}`,
+`shelly-gen1.{device}_light{n}` and so on, where `{device}` is the Shelly's
+MQTT ID made lower case (`shelly1-AABBCC` becomes `shelly1-aabbcc`).
 
 ### `shelly-gen2.toml`
 
 Shelly Plus, Pro and Mini devices (Gen2 and Gen3), which use an RPC-based
 topic schema that differs from Gen1's.
 
-Device IDs: `shelly_{device}_switch_{n}`, `shelly_{device}_light_{n}`,
-`shelly_{device}_cover_{n}`, `shelly_{device}_sensor` and similar.
+Device IDs: `shelly-gen2.{device}_switch_{n}`, `shelly-gen2.{device}_light_{n}`,
+`shelly-gen2.{device}_cover_{n}`, `shelly-gen2.{device}_sensor` and similar.
 
 ### `zigbee2mqtt.toml`
 
@@ -485,8 +491,8 @@ locks (`locked`), thermostats (`temperature`, `heat_setpoint`,
 `cool_setpoint`, `hvac_mode`, `hvac_action`, `fan_mode`) and signal
 quality. Availability via the `{device}/availability` JSON payload.
 
-Device IDs: `zigbee_{z2m_friendly_name}`. Use underscored names in Z2M
-for clean IDs. Every kind of device shares one topic, so give each device its type
+Device IDs: `zigbee.{z2m_friendly_name}` (the profile's instance is
+`zigbee`). Use lower-case, underscored names in Z2M for clean IDs. Every kind of device shares one topic, so give each device its type
 under `[ecosystem.devices]`; the profile's end has an example.
 
 ---
@@ -494,8 +500,8 @@ under `[ecosystem.devices]`; the profile's end has an example.
 ## Writing a new profile
 
 1. Create `config/profiles/examples/my-ecosystem.toml`.
-2. Define the `[ecosystem]` block with `name`, `description` and
-   `prefix`.
+2. Define the `[ecosystem]` block with `name` and `description`, and
+   `instance` if the name isn't the instance you want.
 3. Add one `[[ecosystem.state_topics]]` entry per distinct topic the
    device publishes. Rename keys with `field_map` (remembering that
    unlisted keys are dropped) or wrap scalars with `attribute`, and
@@ -503,8 +509,8 @@ under `[ecosystem.devices]`; the profile's end has an example.
 4. Add `[[ecosystem.availability_topics]]` if the device publishes an
    availability or LWT topic.
 5. Add `[[ecosystem.cmd_topics]]` for each command the device accepts,
-   mapping `homecore/devices/{prefix}{device}/cmd` to the device's
-   command topic.
+   mapping `homecore/devices/<instance>/{device}/cmd` to the device's
+   command topic. A source outside the profile's branch is refused.
    Then [say what the devices are](#saying-what-a-device-is), so they get a
    schema and the app shows their controls.
 6. Test it on a sandbox homeCore, not the house. Paste it into the
@@ -549,5 +555,6 @@ Common problems:
 | Profile not loaded | File is in `examples/`, ends in `.off`, or doesn't parse | The app lists a file that doesn't load with its error; the log says "Ecosystem profile doesn't load". "Ecosystem profiles loaded" gives the count |
 | Attributes missing | `field_map` is present and the key isn't in it | Add the key to `field_map`, or remove `field_map` entirely for full passthrough |
 | `on` attribute is a string, not a bool | Missing `coerce` | Add `on = "onoff_to_bool"` to `[coerce]` |
-| Commands not reaching device | `source` pattern wrong or attribute name mismatch | Check that `source` matches the homeCore device ID exactly |
+| Commands not reaching device | `source` pattern wrong or attribute name mismatch | Check that `source` matches the device's command topic, `homecore/devices/<instance>/<local id>/cmd`, exactly |
+| Profile doesn't load: "`prefix = …` is gone" | The profile is from before device IDs carried an instance | Remove `prefix`; write `device_id` templates as local IDs and command sources as `homecore/devices/<instance>/…/cmd` |
 | "Rhai transform … called but no script loaded", or a startup warning that a transform names no function | No `.rhai` file in the profiles directory defines it, or the file failed to compile | Check the startup log for "Loaded Rhai transforms" or "does not compile"; see [Rhai transforms](#rhai-transforms) |

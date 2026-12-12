@@ -91,11 +91,6 @@ Z-Wave JS has them, and a node with no name there is called "Node 46". The
 name and room you give a device while adding it are written to Z-Wave JS as
 well.
 
-<!-- TRANSITION(plugin-identity) -->
-Earlier versions used `zwave_{node_id}`. The first time this version
-registers a node, homeCore moves it to its new id with its automations and
-history. See [Device IDs](./overview.md#device-ids).
-
 A multi-channel device is still one device. If Z-Wave JS reports an outlet's
 switch only on endpoint 1 and hides the root values, endpoint 1 is the device:
 it publishes `on`, and writes go to endpoint 1. A device with several

@@ -113,8 +113,8 @@ trigger: DeviceStateChanged(
 ```ron
 // Any of three contact sensors opens
 trigger: DeviceStateChanged(
-    device_id: "sensor_front",
-    device_ids: ["sensor_back", "sensor_garage"],
+    device_id: "zwave.sensor_front",
+    device_ids: ["zwave.sensor_back", "zwave.sensor_garage"],
     attribute: Some("open"),
     to: Some(true),
 ),
@@ -132,7 +132,7 @@ trigger: DeviceStateChanged(
 ```ron
 // Motion reported true, and still true 30 seconds later
 trigger: DeviceStateChanged(
-    device_id: "motion_hallway",
+    device_id: "zwave.motion_hallway",
     attribute: Some("motion"),
     to: Some(true),
     for_duration_secs: Some(30),
@@ -296,7 +296,7 @@ A chain of three rules, shown as the parts that differ:
 ```ron
 // Rule 1: bedroom motion starts the morning routine
 trigger: DeviceStateChanged(
-    device_id: "motion_bedroom",
+    device_id: "zwave.motion_bedroom",
     attribute: Some("motion"),
     to: Some(true),
 ),
@@ -320,7 +320,7 @@ actions: [
     RuleAction(
         enabled: true,
         action: SetDeviceState(
-            device_id: "smart_plug_coffee",
+            device_id: "zwave.smart_plug_coffee",
             state: { "on": true },
         ),
     ),
@@ -336,7 +336,7 @@ actions: [
     RuleAction(
         enabled: true,
         action: SetDeviceState(
-            device_id: "thermostat_main",
+            device_id: "thermostat.main",
             state: { "setpoint": 21 },
         ),
     ),
@@ -362,7 +362,7 @@ Pair it with conditions so the actions only run when something needs attention:
 trigger: SystemStarted,
 conditions: [
     DeviceState(
-        device_id: "yolink_garage_door",
+        device_id: "yolink.garage_door",
         attribute: "open",
         op: Eq,
         value: true,
@@ -387,7 +387,7 @@ Fires when a device goes online or offline.
 
 ```ron
 trigger: DeviceAvailabilityChanged(
-    device_id: "hue_001788fffe6841b3_1",
+    device_id: "hue.001788fffe6841b3_1",
     to: Some(false),               // optional: only when it goes offline
     for_duration_secs: Some(60),   // optional: wait before firing
 ),
@@ -457,14 +457,14 @@ Fires when a mode turns on or off.
 
 ```ron
 trigger: ModeChanged(
-    mode_id: Some("mode_night"),   // optional: leave out to match any mode
+    mode_id: Some("core.mode_night"),   // optional: leave out to match any mode
     to: Some(true),                // optional: only when it turns on
 ),
 ```
 
 | Field | Required | Description |
 |---|---|---|
-| `mode_id` | no | The mode's device ID, such as `"mode_night"`. Leave it out to match any mode. |
+| `mode_id` | no | The mode's device ID, such as `"core.mode_night"`. Leave it out to match any mode. |
 | `to` | no | `true` for turning on only, `false` for turning off only. Leave it out for both. |
 
 ---
@@ -475,7 +475,7 @@ Fires when a button device (a Pico remote, a keypad, a scene switch) reports a p
 
 ```ron
 trigger: ButtonEvent(
-    device_id: "lutron_pico_bedroom",
+    device_id: "lutron.pico_bedroom",
     button_number: Some(2),   // optional: one button only
     event: Pushed,            // Pushed | Held | DoubleTapped | Released
 ),
@@ -497,7 +497,7 @@ Fires when a numeric attribute is past a threshold. The `Crosses...` operators f
 
 ```ron
 trigger: NumericThreshold(
-    device_id: "sensor_basement_temp",
+    device_id: "zwave.sensor_basement_temp",
     attribute: "temperature",
     op: CrossesAbove,
     value: 27.0,                   // °C
@@ -572,7 +572,7 @@ Leave out `device_id` to match any battery-powered device.
 
 ```ron
 trigger: DeviceBatteryLow(
-    device_id: None,   // or Some("yolink_d88b4c0400064299") for one device
+    device_id: None,   // or Some("yolink.d88b4c0400064299") for one device
 ),
 ```
 
@@ -588,7 +588,7 @@ The counterpart to `DeviceBatteryLow`. Fires once when a device that was low cli
 
 ```ron
 trigger: DeviceBatteryRecovered(
-    device_id: None,   // or Some("yolink_d88b4c0400064299")
+    device_id: None,   // or Some("yolink.d88b4c0400064299")
 ),
 ```
 

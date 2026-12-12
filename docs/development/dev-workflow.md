@@ -485,7 +485,7 @@ cargo test -p homecore --test integration_test
 3. Starts the MQTT client and `Core` (state bridge and rule engine),
    subscribing to the event bus before anything is published.
 4. Connects an MQTT client named `virtual-device` and publishes
-   `{"on": true}` to `homecore/devices/test_light/state`.
+   `{"on": true}` to `homecore/devices/test/light/state`.
 5. Asserts that `DeviceStateChanged` and `RuleFired` both arrive on the
    bus.
 

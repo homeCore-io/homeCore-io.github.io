@@ -108,11 +108,6 @@ Each device's id is the plugin's instance and the YoLink device id, such as
 vocabulary. Temperatures are in °C, and the app shows each person their own
 units.
 
-<!-- TRANSITION(plugin-identity) -->
-Earlier versions used `yolink_<YoLink device id>`. The first time this
-version registers a device, homeCore moves it to its new id with its
-automations and history. See [Device IDs](./overview.md#device-ids).
-
 | Device | `device_type` | Attributes |
 |---|---|---|
 | Leak sensor | `water_sensor` | `water_detected`, `temperature` (its own, °C), `probe_fault`, `freeze_warning`, `battery_pct`, `battery_low`, `last_seen` |

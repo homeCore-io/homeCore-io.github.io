@@ -106,7 +106,7 @@ hc-cli rule run "Porch lights at sunset" --skip-checks
 
 hc-cli mode list
 hc-cli mode get "Night Mode"                 # on or off
-hc-cli mode set mode_away on
+hc-cli mode set core.mode_away on
 ```
 
 `rule list` takes `--enabled`, `--disabled` and `--tag <tag>`. `hc-cli automation` is another name for `hc-cli rule`.

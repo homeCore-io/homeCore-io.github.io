@@ -15,59 +15,59 @@ In the web app, helpers are under **Settings › Helpers** and modes under **Set
 
 homeCore owns its helpers (`plugin_id = "core.glue"`), and each one's `device_type` is its kind. Their state persists across restarts. There are eleven kinds:
 
-| Kind | ID prefix | State it holds | Commands |
+| Kind | ID starts with | State it holds | Commands |
 |---|---|---|---|
-| `switch` | `switch_` | `on` | `{"on": true}`, `{"action": "toggle"}` |
-| `timer` | `timer_` | `state`, `remaining_secs` and more (see [Timers](#timers)) | `start`, `pause`, `resume`, `cancel`, `restart`, `extend` |
-| `counter` | `counter_` | `count`, with `step` and optional `min` and `max` | `increment`, `decrement`, `reset`, `set` with `value` |
-| `number` | `number_` | `value`, with `min`, `max`, `step` and an optional `unit` | `{"value": 75}`, `increment`, `decrement` |
-| `select` | `select_` | `selected`, one of `options` | `{"option": "Away"}` |
-| `text` | `text_` | `value`, with an optional `max_length` | `{"value": "…"}` |
-| `button` | `button_` | `last_pressed` | `press` |
-| `datetime` | `datetime_` | `value`: a date, a time, or both (`has_date`, `has_time`) | `{"value": "2026-04-04T08:00:00"}` |
-| `group` | `group_` | `on`, `active_count` and `member_count`: whether any or all of `member_ids` show `attribute` equal to `expect` (`mode` is `any` or `all`) | `recalculate`; otherwise it follows its members |
-| `threshold` | `threshold_` | `above`: whether `source_attribute` on `source_device_id` is above `threshold`, with `hysteresis` | none; it follows its source |
-| `schedule` | `schedule_` | `active`: whether now falls inside one of its `blocks` | none; it follows the clock |
+| `switch` | `core.switch_` | `on` | `{"on": true}`, `{"action": "toggle"}` |
+| `timer` | `core.timer_` | `state`, `remaining_secs` and more (see [Timers](#timers)) | `start`, `pause`, `resume`, `cancel`, `restart`, `extend` |
+| `counter` | `core.counter_` | `count`, with `step` and optional `min` and `max` | `increment`, `decrement`, `reset`, `set` with `value` |
+| `number` | `core.number_` | `value`, with `min`, `max`, `step` and an optional `unit` | `{"value": 75}`, `increment`, `decrement` |
+| `select` | `core.select_` | `selected`, one of `options` | `{"option": "Away"}` |
+| `text` | `core.text_` | `value`, with an optional `max_length` | `{"value": "…"}` |
+| `button` | `core.button_` | `last_pressed` | `press` |
+| `datetime` | `core.datetime_` | `value`: a date, a time, or both (`has_date`, `has_time`) | `{"value": "2026-04-04T08:00:00"}` |
+| `group` | `core.group_` | `on`, `active_count` and `member_count`: whether any or all of `member_ids` show `attribute` equal to `expect` (`mode` is `any` or `all`) | `recalculate`; otherwise it follows its members |
+| `threshold` | `core.threshold_` | `above`: whether `source_attribute` on `source_device_id` is above `threshold`, with `hysteresis` | none; it follows its source |
+| `schedule` | `core.schedule_` | `active`: whether now falls inside one of its `blocks` | none; it follows the clock |
 
 Commands written as `increment` or `press` are actions: send `{"action": "increment"}`. A schedule block names its `days` (`Mon` to `Sun`) and a `start` and `end` time such as `"08:00"`. An end earlier than the start runs overnight.
 
 ### Managing helpers
 
 ```bash
-# Create a switch. The prefix is added if you leave it off: this makes switch_away_mode.
+# Create a switch. The id is the device id in full, core.<kind>_<name>.
 curl -s -X POST http://localhost:8080/api/v1/glue \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"type": "switch", "id": "away_mode", "name": "Away Mode"}'
+  -d '{"type": "switch", "id": "core.switch_away_mode", "name": "Away Mode"}'
 
 # Create a timer
 curl -s -X POST http://localhost:8080/api/v1/glue \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"type": "timer", "id": "garage_close", "name": "Garage close delay"}'
+  -d '{"type": "timer", "id": "core.timer_garage_close", "name": "Garage close delay"}'
 
 # Create a select with its options
 curl -s -X POST http://localhost:8080/api/v1/glue \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"type": "select", "id": "house_mode", "name": "House Mode", "config": {"options": ["Home", "Away"]}}'
+  -d '{"type": "select", "id": "core.select_house_mode", "name": "House Mode", "config": {"options": ["Home", "Away"]}}'
 
 # List every helper
 curl -s http://localhost:8080/api/v1/glue \
   -H "Authorization: Bearer $TOKEN" | jq
 
 # Change a helper's settings (here, a timer's own length)
-curl -s -X PATCH http://localhost:8080/api/v1/glue/timer_garage_close \
+curl -s -X PATCH http://localhost:8080/api/v1/glue/core.timer_garage_close \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"config": {"duration_secs": 600}}'
 
 # Delete a helper
-curl -s -X DELETE http://localhost:8080/api/v1/glue/switch_away_mode \
+curl -s -X DELETE http://localhost:8080/api/v1/glue/core.switch_away_mode \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-Settings for each kind go in a `config` object, both when creating and when changing a helper: `{"step": 1, "min": 0}` for a counter, `{"options": ["Home", "Away"]}` for a select, `{"members": [...], "attribute": "open", "mode": "any"}` for a group. A create with an ID that already exists answers `409`.
+Settings for each kind go in a `config` object, both when creating and when changing a helper: `{"step": 1, "min": 0}` for a counter, `{"options": ["Home", "Away"]}` for a select, `{"members": [...], "attribute": "open", "mode": "any"}` for a group. A create with an ID that already exists answers `409`, and one whose ID isn't `core.<kind>_<name>` answers `400` naming the shape it needs.
 
 `PATCH /glue/{id}` changes only the settings each kind allows, so it can't overwrite a live reading:
 
@@ -87,17 +87,17 @@ A switch and a button have nothing to configure. A group, threshold or schedule 
 
 Deleting a helper disables the rules that name it and returns their names, the same as deleting any device. `DELETE /glue/{id}` refuses anything that isn't a helper. These endpoints need `devices:read` to list and `devices:write` to change.
 
-You can also seed helpers from `config/glue.toml`. homeCore creates each entry that doesn't exist yet and leaves existing helpers alone, unless the entry sets `override_from_config = true`. That reapplies its settings while keeping the live state. Settings go at the top level of the entry.
+You can also seed helpers from `config/glue.toml`. homeCore creates each entry that doesn't exist yet and leaves existing helpers alone, unless the entry sets `override_from_config = true`. That reapplies its settings while keeping the live state. Settings go at the top level of the entry. Each `id` is the full device ID, `core.<kind>_<name>`; an entry with a bare one (`switch_vacation_mode`) is left out, with a warning naming the shape it needs.
 
 ```toml
 [[glue]]
 type = "switch"
-id   = "switch_vacation_mode"
+id   = "core.switch_vacation_mode"
 name = "Vacation Mode"
 
 [[glue]]
 type = "timer"
-id   = "timer_bathroom"
+id   = "core.timer_bathroom"
 name = "Bathroom Timer"
 ```
 
@@ -109,19 +109,19 @@ A virtual switch is an on/off flag. Use one as a software condition in rules: aw
 
 ```bash
 # Turn on
-curl -s -X PATCH http://localhost:8080/api/v1/devices/switch_away_mode/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/core.switch_away_mode/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"on": true}'
 
 # Turn off
-curl -s -X PATCH http://localhost:8080/api/v1/devices/switch_away_mode/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/core.switch_away_mode/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"on": false}'
 
 # Toggle
-curl -s -X PATCH http://localhost:8080/api/v1/devices/switch_away_mode/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/core.switch_away_mode/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"action": "toggle"}'
@@ -136,7 +136,7 @@ Rules are RON files. A condition that away mode is on, and an action that turns 
 ```ron
 conditions: [
     DeviceState(
-        device_id: "switch_away_mode",
+        device_id: "core.switch_away_mode",
         attribute: "on",
         op: Eq,
         value: true,
@@ -144,7 +144,7 @@ conditions: [
 ],
 actions: [
     RuleAction(action: SetDeviceState(
-        device_id: "switch_away_mode",
+        device_id: "core.switch_away_mode",
         state: {"on": true},
     )),
 ],
@@ -175,43 +175,43 @@ The states are `idle`, `running`, `paused`, `finished` and `cancelled`.
 
 ```bash
 # Start a 5-minute timer
-curl -s -X PATCH http://localhost:8080/api/v1/devices/timer_garage_close/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/core.timer_garage_close/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"action": "start", "duration_secs": 300}'
 
 # Start with the timer's own length
-curl -s -X PATCH http://localhost:8080/api/v1/devices/timer_garage_close/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/core.timer_garage_close/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"action": "start"}'
 
 # Restart from the full length of the current run
-curl -s -X PATCH http://localhost:8080/api/v1/devices/timer_garage_close/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/core.timer_garage_close/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"action": "restart"}'
 
 # Add five minutes to a running or paused timer
-curl -s -X PATCH http://localhost:8080/api/v1/devices/timer_garage_close/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/core.timer_garage_close/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"action": "extend", "duration_secs": 300}'
 
 # Pause
-curl -s -X PATCH http://localhost:8080/api/v1/devices/timer_garage_close/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/core.timer_garage_close/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"action": "pause"}'
 
 # Resume
-curl -s -X PATCH http://localhost:8080/api/v1/devices/timer_garage_close/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/core.timer_garage_close/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"action": "resume"}'
 
 # Cancel
-curl -s -X PATCH http://localhost:8080/api/v1/devices/timer_garage_close/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/core.timer_garage_close/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"action": "cancel"}'
@@ -244,7 +244,7 @@ Rule(
     enabled: true,
     priority: 0,
     trigger: DeviceStateChanged(
-        device_id: "timer_garage_close",
+        device_id: "core.timer_garage_close",
         attribute: Some("state"),
         to: Some("finished"),
     ),
@@ -276,7 +276,7 @@ Rule(
     conditions: [],
     actions: [
         RuleAction(action: SetDeviceState(
-            device_id: "timer_garage_close",
+            device_id: "core.timer_garage_close",
             state: {"action": "start", "duration_secs": 600},
         )),
     ],
@@ -292,7 +292,7 @@ Rule(
     enabled: true,
     priority: 0,
     trigger: DeviceStateChanged(
-        device_id: "timer_garage_close",
+        device_id: "core.timer_garage_close",
         attribute: Some("state"),
         to: Some("finished"),
     ),
@@ -329,7 +329,7 @@ Rule(
     conditions: [],
     actions: [
         RuleAction(action: SetDeviceState(
-            device_id: "timer_garage_close",
+            device_id: "core.timer_garage_close",
             state: {"action": "cancel"},
         )),
     ],
@@ -342,7 +342,7 @@ A mode is a named on/off device owned by homeCore (`plugin_id = "core.mode"`). T
 
 ### Kinds of mode
 
-Solar modes turn on and off at sun events, each with an optional offset in minutes. The sun events are `Sunrise`, `Sunset`, `SolarNoon`, `CivilDawn` and `CivilDusk`. `mode_night` (on at sunset, off at sunrise) and `mode_day` (the reverse) always exist. homeCore writes them to `modes.toml` if they are missing and refuses to delete them.
+Solar modes turn on and off at sun events, each with an optional offset in minutes. The sun events are `Sunrise`, `Sunset`, `SolarNoon`, `CivilDawn` and `CivilDusk`. `core.mode_night` (on at sunset, off at sunrise) and `core.mode_day` (the reverse) always exist. homeCore writes them to `modes.toml` if they are missing and refuses to delete them.
 
 Manual modes are on/off flags that only people and rules change.
 
@@ -352,7 +352,7 @@ A manual mode can also follow conditions. Give it a definition with `PUT /api/v1
 
 ```toml
 [[modes]]
-id = "mode_night"
+id = "core.mode_night"
 name = "Night Mode"
 kind = "solar"
 on_event = "Sunset"
@@ -361,12 +361,12 @@ off_event = "Sunrise"
 # off_offset_minutes = 15    # 15 minutes after sunrise
 
 [[modes]]
-id   = "mode_away"
+id   = "core.mode_away"
 name = "Away"
 kind = "manual"
 
 [[modes]]
-id   = "mode_movie"
+id   = "core.mode_movie"
 name = "Movie Night"
 kind = "manual"
 ```
@@ -378,32 +378,32 @@ kind = "manual"
 curl -s http://localhost:8080/api/v1/modes \
   -H "Authorization: Bearer $TOKEN" | jq
 
-# Create a manual mode (the id must start with mode_)
+# Create a manual mode (the id is core.mode_<name>)
 curl -s -X POST http://localhost:8080/api/v1/modes \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"id": "mode_guests", "name": "Guests", "kind": "manual"}'
+  -d '{"id": "core.mode_guests", "name": "Guests", "kind": "manual"}'
 
 # Turn a manual mode on: modes are commanded like any device
-curl -s -X PATCH http://localhost:8080/api/v1/devices/mode_away/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/core.mode_away/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"on": true}'
 
 # Move a solar mode's offsets (at most 720 minutes either way)
-curl -s -X PATCH http://localhost:8080/api/v1/modes/mode_night \
+curl -s -X PATCH http://localhost:8080/api/v1/modes/core.mode_night \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"on_offset_minutes": -30, "off_offset_minutes": 15}'
 
 # Rename a mode (its id, and every rule that uses it, stays)
-curl -s -X PATCH http://localhost:8080/api/v1/modes/mode_away \
+curl -s -X PATCH http://localhost:8080/api/v1/modes/core.mode_away \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"name": "Away from home"}'
 
 # Delete a mode
-curl -s -X DELETE http://localhost:8080/api/v1/modes/mode_guests \
+curl -s -X DELETE http://localhost:8080/api/v1/modes/core.mode_guests \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -412,17 +412,17 @@ curl -s -X DELETE http://localhost:8080/api/v1/modes/mode_guests \
 ### In rules
 
 ```ron
-// Trigger: when mode_night turns on
-trigger: ModeChanged(mode_id: Some("mode_night"), to: Some(true)),
+// Trigger: when core.mode_night turns on
+trigger: ModeChanged(mode_id: Some("core.mode_night"), to: Some(true)),
 
-// Condition: is mode_night on?
+// Condition: is core.mode_night on?
 conditions: [
-    ModeIs(mode_id: "mode_night", on: true),
+    ModeIs(mode_id: "core.mode_night", on: true),
 ],
 
-// Action: turn mode_away on (On, Off or Toggle)
+// Action: turn core.mode_away on (On, Off or Toggle)
 actions: [
-    RuleAction(action: SetMode(mode_id: "mode_away", command: On)),
+    RuleAction(action: SetMode(mode_id: "core.mode_away", command: On)),
 ],
 ```
 
@@ -434,7 +434,7 @@ Each mode is also a device whose `device_id` is the mode's id:
 
 ```bash
 # Check mode state
-curl -s http://localhost:8080/api/v1/devices/mode_night \
+curl -s http://localhost:8080/api/v1/devices/core.mode_night \
   -H "Authorization: Bearer $TOKEN" | jq .attributes.on
 ```
 
@@ -442,7 +442,7 @@ So a plain device condition works too:
 
 ```ron
 DeviceState(
-    device_id: "mode_night",
+    device_id: "core.mode_night",
     attribute: "on",
     op: Eq,
     value: true,

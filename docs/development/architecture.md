@@ -287,10 +287,11 @@ rule for every device at startup.
 ### Topic routing: `state` vs `state/partial`
 
 Device topics are read by one parser, `hc_types::device_id::parse_device_topic`,
-which the SDKs mirror. It takes either shape, the instance's branch
-(`homecore/devices/<instance>/<local id>/<kind>`, giving the device id
-`<instance>.<local id>`) or, until the transition ends, the flat shape
-(`homecore/devices/<id>/<kind>`), and returns the device id and the kind.
+which the SDKs mirror. It reads the instance's branch,
+`homecore/devices/<instance>/<local id>/<kind>`, and returns the instance,
+the local id and the kind (`.device_id()` gives `<instance>.<local id>`). The
+bridge ignores any other topic under `homecore/devices/`, with a warning once
+per topic.
 The two-level kinds (`state/partial`, `cmd/result`) are matched first, so a
 partial is never mistaken for a full state: a full replace would wipe
 `device.attributes`. The routing is:
@@ -302,12 +303,9 @@ partial is never mistaken for a full state: a full replace would wipe
 | `availability` | `handle_availability` |
 | `schema` | `handle_device_schema` |
 
-`device_topic(id, kind)` builds a topic from a device id the same way, and
-`command_topics(id)` gives where a command goes. <!-- TRANSITION(plugin-identity) --> During the transition a
-command for a device with an instance is also sent on its flat topic; core
-skips that copy wherever it acts on commands
-(`DeviceTopic::is_transition_copy`). Both are marked
-`TRANSITION(plugin-identity)` in the code.
+`device_topic(id, kind)` builds a topic from a device id the same way,
+`device_topic(id, "cmd")` included, and gives nothing for an id without an
+instance.
 
 The device's `alerts` topic is handled before these (an empty payload
 clears a device's alerts). The bridge also handles plugin topics such as
@@ -477,9 +475,9 @@ devices' `cmd` topics and publish state changes to `pub_bus`.
 
 | Manager | Where | Purpose |
 |---|---|---|
-| `TimerManager` | `hc-core/src/timer_manager.rs` | Countdown timer devices (`timer_` prefix) with start/pause/resume/cancel/restart commands |
+| `TimerManager` | `hc-core/src/timer_manager.rs` | Countdown timer devices (`core.timer_…`) with start/pause/resume/cancel/restart commands |
 | `GlueManager` | `hc-core/src/glue/` | Core's own helper devices (`plugin_id = "core.glue"`): switches, counters, numbers, selects, text, buttons, date-times, groups, thresholds and schedules. Definitions are seeded from `config/glue.toml`. |
-| `ModeManager` | `hc-core/src/mode_manager.rs` | Solar modes (`mode_day`, `mode_night`) and named boolean modes from `modes.toml` |
+| `ModeManager` | `hc-core/src/mode_manager.rs` | Solar modes (`core.mode_day`, `core.mode_night`) and named boolean modes from `modes.toml` |
 | Alert engine | `hc-core/src/alerts.rs` | Works out what needs attention and announces changes |
 | Battery watcher | `hc-core/src/battery_watcher.rs` | Turns state changes into `DeviceBatteryLow` / `DeviceBatteryRecovered`, with hysteresis |
 

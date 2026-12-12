@@ -170,10 +170,6 @@ Notes on commands and scene IDs:
   it. Caséta scenes have no LED, so a scene has no on or off state.
 - One instance talks to one bridge. A second bridge is a second instance,
   with IDs such as `caseta-2.9`.
-- <!-- TRANSITION(plugin-identity) --> Earlier versions used `caseta_9` and
-  `caseta_scene_<name>`. The first time this version registers a device,
-  homeCore moves it to its new ID with its automations and history. See
-  [Device IDs](./overview.md#device-ids).
 
 ### Pico remotes
 

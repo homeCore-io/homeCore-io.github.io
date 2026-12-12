@@ -119,7 +119,7 @@ Rule(
         RuleAction(action: SetDeviceState(device: "hallway.light", state: { "on": true })),
         RuleAction(action: Comment(text: "Wait for 5 minutes without motion, then turn off")),
         RuleAction(action: WaitForExpression(
-            expression: "device_state(\"motion_hallway\")[\"motion\"] == false",
+            expression: "device_state(\"zwave.motion_hallway\")[\"motion\"] == false",
             hold_duration_ms: Some(300000),
         )),
         RuleAction(action: SetDeviceState(device: "hallway.light", state: { "on": false })),
@@ -127,7 +127,7 @@ Rule(
 )
 ```
 
-The expression is a Rhai script, so it uses the motion sensor's raw device ID (`motion_hallway` here) rather than its canonical name. It is checked every 500 ms by default and has to stay true for the whole `hold_duration_ms`; motion resets the count.
+The expression is a Rhai script, so it uses the motion sensor's raw device ID (`zwave.motion_hallway` here) rather than its canonical name. It is checked every 500 ms by default and has to stay true for the whole `hold_duration_ms`; motion resets the count.
 
 A pair of rules with a cancelable `Delay` and `CancelDelays` does not work for this: delay keys are private to the rule that set them, and canceling a delay makes the run skip ahead to the "off" step instead of stopping. See [Cancelable delays](./advanced.md#cancelable-delays). One rule with `run_mode: Restart` and a cancelable `Delay` does work from v0.1.97, counting the five minutes from the last motion; see [Run modes](./advanced.md#run-modes). A [timer helper](../devices/virtual-devices.md) is another reliable way to do it.
 
@@ -234,7 +234,7 @@ Rule(
     ),
 
     conditions: [
-        ModeIs(mode_id: "mode_away", on: true),
+        ModeIs(mode_id: "core.mode_away", on: true),
     ],
 
     actions: [
@@ -242,7 +242,7 @@ Rule(
             SetDeviceState(device: "entryway.light", state: { "on": true, "brightness_pct": 80 }),
             SetDeviceState(device: "hallway.thermostat", state: { "hvac_mode": "heat", "setpoint": 21 }),   // °C
         ])),
-        RuleAction(action: SetMode(mode_id: "mode_away", command: Off)),
+        RuleAction(action: SetMode(mode_id: "core.mode_away", command: Off)),
         RuleAction(action: CallService(
             url: "http://192.168.1.20:5005/Entryway/say/Welcome+home",
             method: "GET",
@@ -415,9 +415,9 @@ Rule(
     ),
 
     conditions: [
-        ModeIs(mode_id: "mode_night", on: true),
+        ModeIs(mode_id: "core.mode_night", on: true),
         // Scripts take raw device IDs
-        ScriptExpression(script: "!device_state(\"switch_expected_motion\")[\"on\"] && !device_state(\"mode_away\")[\"on\"]"),
+        ScriptExpression(script: "!device_state(\"core.switch_expected_motion\")[\"on\"] && !device_state(\"core.mode_away\")[\"on\"]"),
     ],
 
     actions: [
@@ -430,7 +430,7 @@ Rule(
 )
 ```
 
-The script could also be two more conditions (`DeviceState` on the switch and `ModeIs` on `mode_away`); a script is handy when the logic needs `||` or arithmetic.
+The script could also be two more conditions (`DeviceState` on the switch and `ModeIs` on `core.mode_away`); a script is handy when the logic needs `||` or arithmetic.
 
 ---
 
@@ -455,7 +455,7 @@ Rule(
             ],
         )),
         RuleAction(action: Conditional(
-            condition: "device_state(\"yolink_water_sensor\")[\"water_detected\"] == true",
+            condition: "device_state(\"yolink.water_sensor\")[\"water_detected\"] == true",
             then_actions: [
                 Notify(channel: "telegram", message: "Water sensor is WET (detected at startup)", title: Some("WATER ALERT")),
             ],

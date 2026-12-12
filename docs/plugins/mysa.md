@@ -98,11 +98,6 @@ Each thermostat is a `thermostat` device with the id `mysa.<id>`
 lowercase, with anything but letters, digits, `_` and `-` as `_`. The app
 draws it with its standard thermostat card and details.
 
-<!-- TRANSITION(plugin-identity) -->
-Earlier versions used `mysa_<id>`. The first time this version registers a
-thermostat, homeCore moves it to its new id with its automations and history.
-See [Device IDs](./overview.md#device-ids).
-
 | Attribute | Values |
 |---|---|
 | `temperature` | the room temperature, °C |

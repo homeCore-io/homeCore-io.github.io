@@ -114,11 +114,6 @@ isy.13_a6_99_1         Insteon address "13 A6 99 1"
 isy.00_3c_89_ab_00_00  address "00:3C:89:AB:00:00"
 ```
 
-<!-- TRANSITION(plugin-identity) -->
-Earlier versions used `isy_<address>`. The first time this version registers
-a device, homeCore moves it to its new ID with its automations and history.
-See [Device IDs](./overview.md#device-ids).
-
 The plugin picks each device's type from its ISY category, type code and the
 unit of measure (UOM) of its main value:
 

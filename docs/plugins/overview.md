@@ -329,32 +329,6 @@ which plugin a device belongs to:
 The app shows device names everywhere. The ID is for automations written by
 hand, the API, and tracing a device back to its plugin and hub.
 
-### Moving to the new IDs
-
-<!-- TRANSITION(plugin-identity) -->
-Plugins used to make IDs of their own, such as `hue_001788fffe6841b3_light_…`,
-`lutron_72` or `zwave_46`, some from names. Each first-party plugin now
-registers its devices under new IDs and tells homeCore the old one
-(`previous_id`). The first time homeCore sees that, it renames the device and
-everything that names it: automations, history, scenes, rotations, saved room
-lights, alert rules and mode definitions. It also clears the old ID's retained
-topics, so a restart doesn't bring the old device back. Nothing needs doing by
-hand. Each plugin's page says what its IDs used to be.
-
-Not followed yet:
-
-- **Dashboard cards** whose settings name a device by its ID keep the old ID.
-  Pick the device again in the card's settings.
-- **Scripts and outside tools** that name devices by ID (`hc-cli`, your own
-  scripts, a `[[broker.clients]]` entry's topics) need the new IDs.
-
-Until a later release, homeCore also accepts the old flat topics
-(`homecore/devices/<id>/state`) for devices whose ID has no instance, so a
-plugin on an older SDK keeps working on the embedded broker. Commands to a
-device with an instance are also sent on its flat topic during this time. An
-external Mosquitto doesn't allow the flat topics: update every plugin before
-moving to Mosquitto.
-
 ## Connecting to a broker on another machine
 
 A plugin can run on a different machine from homeCore. Point it at

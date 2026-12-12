@@ -20,7 +20,7 @@ There are four ways to make or change a rule, and they all end up as the same RO
 
 Most fields named `device_id` also accept the spelling `device`. They can hold any of these, and homeCore tries them in this order:
 
-1. A raw device ID, such as `yolink_d88b4c01000cf2e5`.
+1. A raw device ID, such as `yolink.d88b4c01000cf2e5`.
 2. A canonical name, such as `living_room.floor_lamp`.
 3. A display name, such as `Kitchen Speaker`. The plugin's name and a name you gave the device in homeCore both work.
 
@@ -35,7 +35,7 @@ trigger: DeviceStateChanged(
 
 ```ron
 trigger: DeviceStateChanged(
-    device_id: "yolink_front_door",
+    device_id: "yolink.front_door",
     attribute: Some("open"),
 ),
 ```
@@ -44,7 +44,7 @@ If a reference matches no device, or a display name matches more than one, homeC
 
 homeCore resolves names in every device field a rule has: triggers (the battery triggers included), conditions, device steps, `picture_from` on `Notify`, `device_id` on `PlayFromRotation`, `device_ids` in an `AlertFilter`, and steps nested in `Parallel`, `Conditional`, the repeat steps, `PingHost`, `ForEachAlert` and the `otherwise` list of `WaitAlertCleared`. Rhai scripts are the one place that takes the raw device ID only: `device_state("...")` in `ScriptExpression`, `RunScript`, the gates, and script questions in `Conditional`.
 
-Mode IDs such as `mode_night` are device IDs already.
+Mode IDs such as `core.mode_night` are device IDs already.
 
 ## What a rule is made of
 
@@ -133,7 +133,7 @@ Rule(
     // Optional fields:
     // cooldown_secs: Some(300),
     // run_mode: Single,           // Parallel | Single | Restart | Queued(max_queue: 10)
-    // trigger_condition: Some("device_state(\"mode_night\")[\"on\"] == true"),
+    // trigger_condition: Some("device_state(\"core.mode_night\")[\"on\"] == true"),
     // required_expression: Some("current_hour() >= 6 && current_hour() < 22"),
 )
 ```

@@ -412,7 +412,7 @@ The payload has the same shape as core's own log lines:
   "level": "INFO",
   "target": "hc_yolink::bridge",
   "message": "Device registered",
-  "fields": {"device_id": "yolink_front_door"}
+  "fields": {"device_id": "yolink.front_door"}
 }
 ```
 
