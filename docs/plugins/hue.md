@@ -77,7 +77,7 @@ under **Settings › Plugins › Hue › Settings**.
 | Discovery timeout | `hue.discovery_timeout_secs` | 5 s | How long a search waits for bridges to answer. |
 | Static bridges | `bridges` | none | Bridges added by hand: name, host, app key, bridge ID, Verify TLS (on), Allow self-signed (on). Most installs leave this empty and add bridges from the page. |
 | Event stream | `hue.eventstream_enabled` | on | Follow the bridge's push stream so changes arrive at once. Shown on the page as **Live updates**. |
-| Reconnect delay | `hue.eventstream_reconnect_secs` | 3 s | How long to wait before reconnecting a dropped event stream. |
+| Reconnect delay | `hue.eventstream_reconnect_secs` | 3 s | How long to wait before reconnecting a dropped event stream; doubles on each failure, up to 60 s. |
 | Resync interval | `hue.resync_interval_secs` | 60 s | A full read of every bridge, as a backstop for anything the stream missed. Minimum 5. |
 | Heartbeat | `hue.heartbeat_secs` | 30 s | How often the plugin reports its health to homeCore. |
 | Compact motion sensors | `hue.compact_motion_facets` | on | A motion sensor's motion, temperature and light level are one device. Off: three devices. |
@@ -326,7 +326,10 @@ switch them on or off with a fade.
 ## Troubleshooting
 
 If the event stream drops, the plugin reconnects after 3 seconds (the
-reconnect delay) and keeps trying. The full read every 60 seconds carries on
+reconnect delay), then waits twice as long each time it fails, up to a minute,
+and keeps trying. A stream that goes quiet for 2 minutes is treated as dropped
+too, so a connection that died without closing is noticed. Each reconnect
+reads the bridge in full, and the full read every 60 seconds carries on
 meanwhile and catches anything the stream missed. With live updates turned
 off, that read is the only way changes arrive.
 
