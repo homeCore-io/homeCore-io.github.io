@@ -98,10 +98,17 @@ ESPHome marks as diagnostic (Wi-Fi signal, uptime) are kept out of the way.
 **Button presses and events.** An ESPHome `event` (a single, double or long
 press) sets an attribute to the event's type, with the time beside it
 (`press` and `press_at`), so an automation can start on it. It is also sent as
-an `esphome_event` event.
+an `esphome_event` event. The same press twice in a row leaves `press`
+unchanged, so to catch every press, start the automation on `press_at`
+changing, or on the `homecore/events/esphome_event` message.
+
+**Colours.** A colour keeps its own dimness: setting a dim red leaves it dim
+red, separate from the light's brightness.
 
 When a board goes offline its devices show as unavailable, and come back by
-themselves when it does. If you change a board's YAML and flash it, its
+themselves when it does. A board still unreachable after 90 seconds gets a
+notice on the plugin; a reboot or firmware update shorter than that doesn't.
+If you change a board's YAML and flash it, its
 devices follow: new entities appear, removed ones leave homeCore.
 
 Not shown in homeCore yet: media players, alarm panels, sirens, dates and
