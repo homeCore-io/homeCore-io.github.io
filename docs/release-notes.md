@@ -30,6 +30,101 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.3.4, App v0.1.105, Matter v0.1.6 and hc-mcp v0.1.16, 2026-12-11
+
+A bug hunt through every plugin, in two rounds: about 240 fixes, most with a
+test that failed before them. The rule for this round was **no silent
+errors**: a command that fails says so, a connection that dies is noticed and
+reconnected, and a failure is logged or shown instead of dropped.
+
+- **Commands report how they really went.** Across the plugins, a command
+  that failed used to be answered "ok", or not at all, so an automation
+  waited out its timeout. Now every command gets an answer, and a refused
+  value is refused with the reason instead of being quietly changed or
+  dropped.
+- **Thermostat (hc-thermostat):** a switch that won't turn off is no longer
+  given up on after three tries. It is asked again until it confirms, and the
+  new **"Thermostat's switch won't turn off"** alert is raised. That alert is
+  shown above warnings on Home and sent to the house's alert channel
+  without any setup; turn that off under Settings → Alerts if you don't want
+  it. A switch turned on by hand still stops at the thermostat's longest run.
+  A °F sensor is no longer converted twice, and two thermostats reading one
+  sensor no longer share a reading.
+- **Hue:** the live event stream reconnects when it drops or goes quiet for
+  2 minutes, backing off up to a minute, and reads the bridge in full after
+  each reconnect. Colour temperature uses each lamp's own range, motion
+  sensitivity the sensor's own scale, and a write the bridge answers with an
+  error fails instead of reporting ok. Removing and re-adding a bridge no
+  longer doubles every event (which ran automations twice).
+- **Lutron:** a command is answered once the repeater has worked through it,
+  so a refusal reaches the command that caused it. The keepalive asks the
+  time, which the repeater always answers, so a quiet house no longer drops
+  its connection about once a minute. Keypad presses now start Button
+  automations, a reconnect no longer turns active scenes off and on, and a
+  garage pulse sent while the repeater was away no longer goes out minutes
+  later.
+- **Caseta:** an error is no longer blamed on the wrong command (which marked
+  a zone offline), and a command during login is refused at once instead of
+  going out late.
+- **Z-Wave:** commands to one device arrive in the order they were sent.
+  Replacing a failed lock includes the new one securely (S2, or S0 for an
+  S0-only lock). Writes are checked against the device, and a device that
+  didn't take one says so. CO alarms now raise the carbon monoxide alert.
+- **Matter:** the bridged thermostat's minimum heat/cool gap is 2 °C (it was
+  0.2 °C), a mode a device can't take no longer blocks its other updates, a
+  failed restore puts the previous pairings back, and both of the bridge's
+  connections notice a peer that went quiet.
+- **Sonos and Roku:** stream links with `&` play, leftover subscriptions
+  from before a restart are ignored and cancelled, a speaker that moved is
+  found again, and each Roku copy keeps its own channel icons.
+- **WLED and Reolink:** saving a playlist can no longer wipe your other
+  presets, an unreadable settings file is never overwritten, and identify
+  puts the light back as it was. The Reolink panel shows new stills and
+  failed controls, and a slow snapshot no longer holds up doorbell events.
+- **YoLink:** Siren and MultiOutlet (power strip) commands now follow
+  YoLink's API; before, a power strip never reported its state. An empty
+  account no longer restarts the plugin over and over, and a new device is
+  picked up without waiting an hour.
+- **Ecowitt:** the gateway is tied to its MAC address, so another console
+  at its old address isn't taken for it. Batteries report the same way
+  polled or uploaded, and a numbered channel no longer merges every sensor
+  into one.
+- **Mysa, NuHeat and Weather:** one unreadable thermostat no longer stops
+  the others, logins no longer renew on every call, Weather follows a
+  house location set or moved after it started, and a storm warning lasts
+  until the hazard ends instead of until its message expires.
+- **Assistant (hc-mcp):** event tools only show what the person may see
+  (lock codes were visible), and automations that reach a lock through a
+  scene need confirming like any other lock change.
+- **App:** a plugin page whose request homeCore refused now shows the error
+  instead of empty data.
+
+### Upgrade notes
+
+Update core to v0.3.4 and the app to v0.1.105, then every plugin from the
+Catalog, Matter and the Assistant included. No settings change.
+
+- **Ecowitt:** `gateway_username` is no longer used (the console's login
+  takes only a password). An old setting is ignored; remove it at leisure.
+- **Lutron:** after updating, check that Lutron commands still answer
+  promptly. A repeater that doesn't answer the time query falls back to the
+  old behaviour and logs a warning.
+- **YoLink Siren and power strip, Z-Wave secure replace:** built from the
+  manufacturers' documentation and not yet tried on those devices here.
+  Please report anything odd.
+
+### Release matrix
+
+**Tagged:** `v0.3.4` (core, with Rust SDK 0.6.13; runtime host unchanged at
+0.2.10), `hc-caseta-v0.1.26`, `hc-ecowitt-v0.1.36`, `hc-hue-v0.2.18`,
+`hc-isy-v0.1.24`, `hc-lutron-v0.1.35`, `hc-mysa-v0.1.10`, `hc-nuheat-v0.1.11`,
+`hc-reolink-v0.1.15`, `hc-roku-v0.1.24`, `hc-sonos-v0.1.31`,
+`hc-thermostat-v0.1.32`, `hc-weather-v0.1.12`, `hc-wled-v0.1.35`,
+`hc-yolink-v0.1.30`, `hc-zwave-v0.1.31`, `v0.1.105` (app; image
+`ghcr.io/homecore-io/hc-web-svelte`), `v0.1.6` (Matter), `v0.1.16` (hc-mcp).
+
+---
+
 ## v0.3.3 and App v0.1.104, 2026-12-11
 
 A round of bug fixing across core and the plugins: about 30 fixes, each with
