@@ -106,14 +106,30 @@ changing, or on the `homecore/events/esphome_event` message.
 red, separate from the light's brightness.
 
 When a board goes offline its devices show as unavailable, and come back by
-themselves when it does. A board still unreachable after 90 seconds gets a
-notice on the plugin; a reboot or firmware update shorter than that doesn't.
+themselves when it does. A board that loses power or Wi-Fi can't say so, so
+the plugin checks each board every 10 seconds and marks it offline after about
+45 seconds without an answer (see [Settings](#settings)). A board still
+unreachable after 90 seconds gets a notice on the plugin; a reboot or firmware
+update shorter than that doesn't.
 If you change a board's YAML and flash it, its
 devices follow: new entities appear, removed ones leave homeCore.
 
 Not shown in homeCore yet: media players, alarm panels, sirens, dates and
 times, cameras, updates, Bluetooth and voice features, and a board's
 user-defined actions. The plugin's page lists any a board has.
+
+## Settings
+
+The plugin's settings form in the app (Connections) edits its config file,
+under `[esphome]`. The plugin restarts when it is saved. Boards, finding boards
+on the network and the Device Builder's address are on the plugin's page
+instead.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `keepalive_secs` | `10` | How often each board is checked, 5 to 60 seconds. A board that stops answering shows as offline after about 4.5 times this. A board that asks to be checked less often (a sleepy one) still is. |
+
+A value outside that range stops the plugin at start, and its log names it.
 
 ## Finding boards on the network
 
