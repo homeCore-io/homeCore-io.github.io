@@ -112,6 +112,8 @@ Every plugin publishes and accepts the same names for the same ideas, in the sam
 | `current_a` | Current drawn now | A |
 | `battery_pct` | Battery left | %, 0 to 100 |
 | `battery_low` | The battery needs replacing soon | bool |
+| `rssi` | Received signal strength of the device's radio (was `wifi_rssi`, `signal_dbm`) | dBm |
+| `signal` | How good the device's link is, in words | `good`, `fair`, `poor`, `unknown` |
 | `volume` | Media volume | %, 0 to 100 |
 | `muted` | Sound is muted | bool |
 | `state` | A media player's playback | `playing`, `paused`, `stopped`, `idle`, `buffering` |

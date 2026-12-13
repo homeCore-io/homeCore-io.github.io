@@ -285,9 +285,16 @@ publisher
     }))
     .await?;
 
-// Partial (JSON merge patch: only the fields given).
+// Partial: only the fields given. A null is kept as a null (a value the
+// device can't read now); the key stays.
 publisher
     .publish_state_partial(&id, &json!({ "temperature": 22.8 }))
+    .await?;
+
+// A name you no longer publish is removed with removal_patch; otherwise
+// homeCore keeps it with its last value.
+publisher
+    .publish_state_partial(&id, &plugin_sdk_rs::removal_patch(["temp_c"]))
     .await?;
 
 // After a command, attach what caused the change so the app and the

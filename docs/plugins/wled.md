@@ -105,7 +105,7 @@ value, the plugin uses it and converts from WLED's own scale:
 | `power_on_preset_id`, `power_on` | The preset used at power-on, and whether it comes on then. |
 | `effects`, `palettes`, `presets`, `playlists` | Lists by name, so screens and rules show names instead of numbers. |
 | `led_count`, `led_current_ma`, `led_max_current_ma`, `led_fps` | The strip, its estimated current draw and its limit. |
-| `wifi_signal_pct`, `wifi_rssi` | Signal strength. |
+| `wifi_signal_pct`, `rssi` | Wi-Fi signal: quality in %, strength in dBm. |
 | `firmware_build`, `firmware_source`, `firmware_latest`, `firmware_status` | What it runs and what is on offer. |
 | `connection` | `push` while the WebSocket is up, `poll` while it is read on a timer. |
 
