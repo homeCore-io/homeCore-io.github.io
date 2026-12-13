@@ -31,6 +31,7 @@ through the cloud.
 
 ## What you need
 
+- homeCore 0.3.7 or newer.
 - The plugin installed from the Catalog. It runs in a [Python plugin
   runtime](./runtimes).
 - For each board, its **address** and its **API encryption key**. ESPHome
@@ -92,8 +93,13 @@ light, switch, fan, cover, valve, lock or thermostat.
 Readings use homeCore's shared names where ESPHome says what they are: a
 temperature sensor is `temperature` in °C (converted from °F if the board
 reports that), a door sensor is `open`, motion is `motion`, power is
-`power_w`, and so on. Anything else keeps the entity's own id. Readings
-ESPHome marks as diagnostic (Wi-Fi signal, uptime) are kept out of the way.
+`power_w`, and so on. Wi-Fi signal strength is `rssi` (dBm) and battery is
+`battery_pct`, as on any other device. Anything else keeps the entity's own
+id. Other readings ESPHome marks as diagnostic (uptime, say) keep their own
+names, so they don't take a name meant for what the board measures.
+
+A reading the board can't give right now (a sensor that's unplugged, a text
+not yet set) shows as unknown rather than disappearing.
 
 **Button presses and events.** An ESPHome `event` (a single, double or long
 press) sets an attribute to the event's type, with the time beside it
@@ -112,7 +118,9 @@ the plugin checks each board every 10 seconds and marks it offline after about
 unreachable after 90 seconds gets a notice on the plugin; a reboot or firmware
 update shorter than that doesn't.
 If you change a board's YAML and flash it, its
-devices follow: new entities appear, removed ones leave homeCore.
+devices follow: new entities appear, removed ones leave homeCore, and a
+reading you rename or remove leaves the device instead of keeping its last
+value.
 
 Not shown in homeCore yet: media players, alarm panels, sirens, dates and
 times, cameras, updates, Bluetooth and voice features, and a board's

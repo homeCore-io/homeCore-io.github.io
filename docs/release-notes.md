@@ -30,6 +30,46 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-esphome v0.1.0, 2026-12-13
+
+- **ESPHome boards in homeCore.** The new ESPHome plugin connects straight to
+  each board over ESPHome's native API, with nothing going through the cloud.
+  Their lights, switches, fans, covers, valves, locks and thermostats become
+  devices, and their sensors, settings, buttons and events show on the
+  board's own device. See [ESPHome](plugins/esphome.md).
+- **Add boards by address and key,** or from ESPHome's Device Builder: give
+  its address on the plugin's page and add its boards with one click, with
+  no keys to copy. homeCore tries the board before saving it, and says in
+  words what's wrong when it can't connect (wrong key, no key set, port
+  closed, another board at that address).
+- **Readings use homeCore's shared names** (`temperature` in °C, `open`,
+  `motion`, `power_w`, `rssi`, `battery_pct`), so automations and cards treat
+  them like any other device's. Button presses set `press` (single, double,
+  long) with the time in `press_at`.
+- **Offline in under a minute.** Each board is checked every 10 seconds, and
+  one that loses power or Wi-Fi shows as offline after about 45 seconds. The
+  interval is a setting (`keepalive_secs`, 5 to 60).
+- **Boards follow their YAML.** Flash a board with new entities and they
+  appear. Removed entities leave homeCore, and so does a reading you rename
+  or remove.
+
+### Upgrade notes
+
+- Needs homeCore v0.3.7 and a Python plugin runtime. Install it from the
+  Catalog (Devices).
+- Each board needs an API encryption key in its YAML (`api: encryption:
+  key:`), which ESPHome requires since 2026.1.
+- Not yet shown in homeCore: media players, alarm panels, sirens, dates and
+  times, cameras and Bluetooth or voice features. The plugin's page lists any
+  a board has. Flashing and updating firmware stay in ESPHome's own tools.
+
+### Release matrix
+
+**Tagged:** `hc-esphome-v0.1.0` (in hc-plugins-py), in the plugin registry as
+`plugin.esphome`, for x86_64 and aarch64. Built with Python SDK v0.5.14.
+
+---
+
 ## v0.3.7, plugins 0.2.1 (Hue 0.3.1) and SDKs, 2026-12-13
 
 Signal strength now has one name across plugins. A plugin can also report a
