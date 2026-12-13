@@ -67,13 +67,8 @@ name  = "Living Room TV"
 area  = "Living Room"
 ```
 
-<!-- TRANSITION(plugin-identity) -->
-Earlier versions used `roku_<serial>`, an `hc_id` pin in `[[devices]]`, or
-the address for a Roku with no serial. This version tells homeCore each
-Roku's old id when it registers it (the pin first, else the id it
-remembered, else `roku_<serial>`), and homeCore moves the device with its
-automations and history (see [Device IDs](./overview.md#device-ids)). A pin
-no longer chooses the id, and actions still accept an old id.
+An `hc_id` in a `[[devices]]` entry, from earlier versions, no longer does
+anything: the plugin names it in its log as an obsolete setting. Remove it.
 
 ## Settings
 

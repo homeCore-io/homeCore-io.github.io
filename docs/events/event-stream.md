@@ -24,10 +24,10 @@ websocat "ws://localhost:8080/api/v1/events/stream?token=$TOKEN"
 websocat "ws://localhost:8080/api/v1/events/stream?token=$TOKEN&type=rule_fired,scene_activated"
 
 # Filter to one device
-websocat "ws://localhost:8080/api/v1/events/stream?token=$TOKEN&device_id=yolink_garage_door"
+websocat "ws://localhost:8080/api/v1/events/stream?token=$TOKEN&device_id=yolink.garage_door"
 
 # Combine filters
-websocat "ws://localhost:8080/api/v1/events/stream?token=$TOKEN&type=device_state_changed&device_id=thermostat_main"
+websocat "ws://localhost:8080/api/v1/events/stream?token=$TOKEN&type=device_state_changed&device_id=thermostat.main"
 ```
 
 Browsers can't set headers on a WebSocket upgrade, so the credential goes in `?token=`. It can be a JWT or an API key. homeCore checks it before accepting the upgrade, and a missing or invalid token gets HTTP 401. A connection from an address on `[auth].whitelist` may leave the token out. When a token is given, homeCore judges the connection by the token, even from a whitelisted address, the same as for REST.
@@ -144,7 +144,7 @@ Clients normally use `alert_raised` and `alert_cleared` rather than `plugin_aler
 {
   "type": "device_state_changed",
   "timestamp": "2026-03-28T14:22:00Z",
-  "device_id": "yolink_front_door",
+  "device_id": "yolink.front_door",
   "device_name": "Front Door",
   "previous": {"open": false, "battery_pct": 85},
   "current":  {"open": true,  "battery_pct": 85},
@@ -182,7 +182,7 @@ Clients normally use `alert_raised` and `alert_cleared` rather than `plugin_aler
 {
   "type": "device_availability_changed",
   "timestamp": "2026-03-28T14:22:00Z",
-  "device_id": "hue_001788fffe6841b3_light_1",
+  "device_id": "hue.001788fffe6841b3_light_1",
   "device_name": "Floor Lamp",
   "available": false
 }
@@ -197,7 +197,7 @@ Clients normally use `alert_raised` and `alert_cleared` rather than `plugin_aler
   "room_id": "2f6c1d0e-8b1a-4c3e-9a77-5d0f0e2b9c41",
   "room_name": "Living Room",
   "on": false,
-  "lights": ["hue_001788fffe6841b3_light_1", "lutron_21"],
+  "lights": ["hue.001788fffe6841b3_light_1", "lutron.21"],
   "snapshot_saved": true,
   "snapshot_used": false,
   "source": "api"
@@ -223,7 +223,7 @@ Clients normally use `alert_raised` and `alert_cleared` rather than `plugin_aler
 {
   "type": "mode_changed",
   "timestamp": "2026-03-28T19:41:00Z",
-  "mode_id": "mode_night",
+  "mode_id": "core.mode_night",
   "mode_name": "Night Mode",
   "on": true
 }
@@ -235,7 +235,7 @@ Clients normally use `alert_raised` and `alert_cleared` rather than `plugin_aler
 {
   "type": "timer_state_changed",
   "timestamp": "2026-03-28T14:32:00Z",
-  "timer_id": "timer_garage_close",
+  "timer_id": "core.timer_garage_close",
   "timer_name": "Garage close delay",
   "state": "finished",
   "remaining_secs": 0
@@ -248,7 +248,7 @@ Clients normally use `alert_raised` and `alert_cleared` rather than `plugin_aler
 {
   "type": "device_battery_low",
   "timestamp": "2026-04-27T14:22:00Z",
-  "device_id": "yolink_d88b4c0400064299",
+  "device_id": "yolink.d88b4c0400064299",
   "device_name": "Front door sensor",
   "battery_pct": 18.0,
   "threshold_pct": 20.0
@@ -261,7 +261,7 @@ Clients normally use `alert_raised` and `alert_cleared` rather than `plugin_aler
 {
   "type": "device_battery_recovered",
   "timestamp": "2026-04-30T09:14:23Z",
-  "device_id": "yolink_d88b4c0400064299",
+  "device_id": "yolink.d88b4c0400064299",
   "device_name": "Front door sensor",
   "battery_pct": 92.0
 }
@@ -274,9 +274,9 @@ Clients normally use `alert_raised` and `alert_cleared` rather than `plugin_aler
   "type": "alert_raised",
   "timestamp": "2026-03-28T14:30:00Z",
   "alert": {
-    "id": "wet:yolink_d88b4c0400064300",
+    "id": "wet:yolink.d88b4c0400064300",
     "kind": "wet",
-    "device_id": "yolink_d88b4c0400064300",
+    "device_id": "yolink.d88b4c0400064300",
     "message": "Laundry leak sensor: wet",
     "reason": "Wet",
     "severity": "critical",
@@ -322,7 +322,7 @@ curl -s "http://localhost:8080/api/v1/events?type=rule_fired" \
   -H "Authorization: Bearer $TOKEN" | jq
 
 # Filter by device
-curl -s "http://localhost:8080/api/v1/events?device_id=yolink_front_door" \
+curl -s "http://localhost:8080/api/v1/events?device_id=yolink.front_door" \
   -H "Authorization: Bearer $TOKEN" | jq
 
 # Limit
@@ -347,10 +347,10 @@ For longer records, use [device history](../devices/overview.md#device-history) 
 websocat "ws://localhost:8080/api/v1/events/stream?token=$TOKEN&type=rule_fired"
 
 # Debug a specific device: all its events
-websocat "ws://localhost:8080/api/v1/events/stream?token=$TOKEN&device_id=thermostat_main"
+websocat "ws://localhost:8080/api/v1/events/stream?token=$TOKEN&device_id=thermostat.main"
 
 # Watch one door sensor's state changes only
-websocat "ws://localhost:8080/api/v1/events/stream?token=$TOKEN&type=device_state_changed&device_id=yolink_garage_door"
+websocat "ws://localhost:8080/api/v1/events/stream?token=$TOKEN&type=device_state_changed&device_id=yolink.garage_door"
 
 # Watch mode changes
 websocat "ws://localhost:8080/api/v1/events/stream?token=$TOKEN&type=mode_changed"

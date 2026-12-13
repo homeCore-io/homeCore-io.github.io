@@ -84,15 +84,9 @@ A plugin's device ID is `{instance}.{local_id}`, such as `lutron.72`, and
 its topics are in its plugin's branch: `homecore/devices/lutron/72/state`.
 `{instance}` is the plugin as homeCore installed it (`lutron` for
 `plugin.lutron`). See [Device IDs](../plugins/overview.md#device-ids).
-
-<!-- TRANSITION(plugin-identity) -->
-A device whose ID has no instance, such as homeCore's own `mode_night` or one
-from a plugin on an older SDK, still uses the flat topics
-(`homecore/devices/mode_night/state`). homeCore sends a command for a device
-with an instance on its flat topic as well, for plugins that haven't moved
-yet. The embedded broker accepts the flat topics until a later release; an
-external Mosquitto doesn't (see
-[External Mosquitto deployment](#external-mosquitto-deployment)).
+homeCore's own devices are in the `core` branch: `core.mode_night` reports on
+`homecore/devices/core/mode_night/state`. Every device ID has an instance;
+homeCore refuses one without.
 
 Plugins also use more topics under `homecore/plugins/{plugin_id}/`,
 including `status`, `heartbeat`, `logs`, `capabilities`, `alerts`,
@@ -184,8 +178,8 @@ allow_sub = ["homecore/#"]
 [[broker.clients]]
 id       = "script.energy"
 password = "another-strong-password"
-allow_pub = ["homecore/devices/+/state"]
-allow_sub = ["homecore/devices/+/cmd"]
+allow_pub = ["homecore/devices/energy/+/state"]
+allow_sub = ["homecore/devices/energy/+/cmd"]
 ```
 
 In `allow_pub` and `allow_sub`, `+` and `#` stand for whole topic levels
@@ -309,15 +303,6 @@ A device being added or removed changes neither role, so no plugin is
 disconnected for it; only installing or removing a plugin touches its own
 login. homeCore also refuses a registration of another plugin's device and
 raises a `refused` alert, on either broker.
-
-<!-- TRANSITION(plugin-identity) -->
-Mosquitto doesn't allow the flat device topics
-(`homecore/devices/<id>/state`), because they can't be told apart by plugin
-without a rule per device. A plugin built on an SDK from before device IDs
-had an instance works only with the embedded broker: update every plugin
-before moving to Mosquitto. Earlier versions of homeCore kept a role per
-plugin listing each of its devices (`hc.owned.<plugin_id>`) and a shared
-`hc.devices.any`; the first start of this version removes them.
 
 Runtime keys and device-login passwords are kept by homeCore only as
 hashes, so they reach Mosquitto only when they are made. If Mosquitto's
@@ -472,11 +457,11 @@ logins:
 
 ```bash
 # Watch every device's state
-mosquitto_sub -h localhost -p 1883 -t "homecore/devices/+/state" -v
+mosquitto_sub -h localhost -p 1883 -t "homecore/devices/+/+/state" -v
 
 # Send a command
 mosquitto_pub -h localhost -p 1883 \
-  -t "homecore/devices/light.living_room/cmd" \
+  -t "homecore/devices/lutron/72/cmd" \
   -m '{"on":true,"brightness_pct":80}'
 ```
 

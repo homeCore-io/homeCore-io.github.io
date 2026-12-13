@@ -58,7 +58,7 @@ including:
 
 - `data/state.redb`: device registry, users and other state
 - `data/history.db`: time-series history
-- `config/modes.toml`: the built-in `mode_night` and `mode_day` modes
+- `config/modes.toml`: the built-in `core.mode_night` and `core.mode_day` modes
 
 ## 2. Log in and get a token
 
@@ -110,10 +110,10 @@ inside core. Create a switch to experiment with:
 curl -s -X POST http://localhost:8080/api/v1/glue \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"type": "switch", "id": "quickstart", "name": "Quickstart Switch"}' | jq
+  -d '{"type": "switch", "id": "core.switch_quickstart", "name": "Quickstart Switch"}' | jq
 ```
 
-Core adds the type prefix to the id, so the device is `switch_quickstart`.
+The id is the device ID in full: `core.`, the kind, and a name of your own.
 It has an `on` attribute that starts as `false`. Check that it appeared:
 
 ```bash
@@ -133,7 +133,7 @@ Leave it running. Events show up here as you work through the next steps.
 
 ## 6. Create your first automation rule
 
-This rule fires when `switch_quickstart` turns on and writes a line to the
+This rule fires when `core.switch_quickstart` turns on and writes a line to the
 log:
 
 ```bash
@@ -146,7 +146,7 @@ RULE_ID=$(curl -s -X POST http://localhost:8080/api/v1/automations \
     "priority": 10,
     "trigger": {
       "DeviceStateChanged": {
-        "device_id": "switch_quickstart",
+        "device_id": "core.switch_quickstart",
         "attribute": "on",
         "to": true
       }
@@ -174,7 +174,7 @@ Core assigns the rule's id and saves the rule as a RON file in `rules/`.
 Turn the switch on:
 
 ```bash
-curl -s -X PATCH http://localhost:8080/api/v1/devices/switch_quickstart/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/core.switch_quickstart/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"on": true}'

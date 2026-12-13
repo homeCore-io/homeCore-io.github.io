@@ -152,13 +152,6 @@ integration ID 72. A scene is the phantom button it lives on:
 main repeater; a second repeater is a second instance, with IDs such as
 `lutron-2.72`.
 
-<!-- TRANSITION(plugin-identity) -->
-Earlier versions used `lutron_72`, `lutron_tc_1_3` and, for a scene, its
-name (`lutron_scene_movie_mode`). The first time this version registers a
-device, homeCore moves it to its new ID with its automations and history, and
-the button names you gave move with it. See
-[Device IDs](./overview.md#device-ids).
-
 A pulsed contact closure output, such as a garage door or gate relay, is
 published as a scene because it takes `activate` and doesn't latch. A
 maintained one latches, so give it the `switch` kind.

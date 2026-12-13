@@ -415,12 +415,9 @@ does.
 
 **Plugins connect, but Mosquitto's log fills with denied publishes.**
 A plugin publishes outside its own topics. A plugin homeCore runs may
-write only in its own branch, `homecore/devices/<instance>/…`.
-<!-- TRANSITION(plugin-identity) --> One on an SDK from before device IDs had
-an instance still uses the flat `homecore/devices/<id>/…` topics, which
-Mosquitto doesn't allow: update the plugin. For a `[[broker.clients]]`
-entry, its `allow_pub` is too narrow or the client misbehaves. Compare with
-the topics in the [broker guide](./broker#topics).
+write only in its own branch, `homecore/devices/<instance>/…`. For a
+`[[broker.clients]]` entry, its `allow_pub` is too narrow or the client
+misbehaves. Compare with the topics in the [broker guide](./broker#topics).
 
 **A script logs in, but homeCore never sees its state.**
 Its `allow_pub` doesn't cover its state topic. This often happens after

@@ -76,8 +76,8 @@ allow_sub = ["homecore/#"]
 [[broker.clients]]
 id       = "plugin.hue"
 password = "hue-plugin-password"
-allow_pub = ["homecore/devices/hue_+/state", "homecore/plugins/hue/+"]
-allow_sub = ["homecore/devices/hue_+/cmd"]
+allow_pub = ["homecore/devices/hue/+/state", "homecore/plugins/plugin.hue/+"]
+allow_sub = ["homecore/devices/hue/+/cmd"]
 
 # ── Authentication ────────────────────────────────────────────────────────────
 [auth]
@@ -722,14 +722,14 @@ join them from homeCore's device data if you need them.
 
 Modes live in a separate file, `config/modes.toml` under the base
 directory, which core reloads when it changes. The API and **Settings › Modes**
-write to the same file. `mode_night` and `mode_day` are built in: core
+write to the same file. `core.mode_night` and `core.mode_day` are built in: core
 writes them on first start if they're missing, and the API won't delete
 them.
 
 ```toml
 # Solar modes follow sun events, with optional offsets in minutes
 [[modes]]
-id        = "mode_night"
+id        = "core.mode_night"
 name      = "Night Mode"
 kind      = "solar"
 on_event  = "Sunset"
@@ -738,7 +738,7 @@ off_event = "Sunrise"
 # off_offset_minutes = 0
 
 [[modes]]
-id        = "mode_day"
+id        = "core.mode_day"
 name      = "Day Mode"
 kind      = "solar"
 on_event  = "Sunrise"
@@ -746,19 +746,19 @@ off_event = "Sunset"
 
 # Manual modes are on/off flags set by you, the API or rules
 [[modes]]
-id   = "mode_away"
+id   = "core.mode_away"
 name = "Away"
 kind = "manual"
 
 [[modes]]
-id   = "mode_vacation"
+id   = "core.mode_vacation"
 name = "Vacation"
 kind = "manual"
 ```
 
 | Key | Description |
 |---|---|
-| `id` | Mode id. Must start with `mode_` when created through the API. Rules refer to it. |
+| `id` | The mode's device ID, `core.mode_<name>`. Rules refer to it. An entry with a bare ID (`mode_away`) is left out, with a warning. |
 | `name` | Display name. |
 | `kind` | `"solar"` or `"manual"`. |
 | `on_event` / `off_event` | Solar only: `Sunrise`, `Sunset`, `SolarNoon`, `CivilDawn` or `CivilDusk`. |
@@ -766,7 +766,7 @@ kind = "manual"
 
 How solar modes behave:
 
-- `mode_night` is on from sunset to sunrise and off in daylight.
+- `core.mode_night` is on from sunset to sunrise and off in daylight.
 - Offsets move the change: `on_offset_minutes = -30` turns night mode on 30
   minutes before sunset.
 - Each mode is also a device (plugin `core.mode`) with an `on` attribute, so
@@ -782,16 +782,16 @@ curl -s http://localhost:8080/api/v1/modes -H "Authorization: Bearer $TOKEN" | j
 curl -s -X POST http://localhost:8080/api/v1/modes \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"id": "mode_away", "name": "Away", "kind": "manual"}'
+  -d '{"id": "core.mode_away", "name": "Away", "kind": "manual"}'
 
 # Turn a mode on (modes are devices)
-curl -s -X PATCH http://localhost:8080/api/v1/devices/mode_away/state \
+curl -s -X PATCH http://localhost:8080/api/v1/devices/core.mode_away/state \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"on": true}'
 
 # Adjust a solar offset (minutes relative to the sun event)
-curl -s -X PATCH http://localhost:8080/api/v1/modes/mode_night \
+curl -s -X PATCH http://localhost:8080/api/v1/modes/core.mode_night \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"on_offset_minutes": -30}'

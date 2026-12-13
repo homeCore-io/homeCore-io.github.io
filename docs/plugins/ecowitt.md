@@ -120,11 +120,14 @@ won't let uploads in. Use host networking, publish the port yourself, or set
 | Also probe these hosts | `ecowitt.manual_hosts` | empty | Gateway addresses that discovery checks over HTTP. Use it for a gateway on another subnet, since the UDP broadcast doesn't cross VLANs. |
 | Username | `ecowitt.gateway_username` | `admin` | The gateway's web login name. Most firmware ignores it and checks only the password. |
 | Password | `ecowitt.gateway_password` | empty | The gateway's web password. Only needed to change gateway settings on firmware that asks for one. Reading never needs it. |
-| Former device ID prefix | `ecowitt.device_prefix` | `ecowitt` | <!-- TRANSITION(plugin-identity) --> No longer part of any ID. It names the IDs devices had before (`ecowitt_weather`), so homeCore can move each device's automations and history to its new ID. Leave it as it was. |
 | Sensors | `devices` | | A name and a room for each sensor the gateway has reported. |
 
 The **Logging** section (level, how much to forward to homeCore, rotation
 and pruning) works the same as in every plugin.
+
+An `ecowitt.device_prefix` in the settings file, from earlier versions, no
+longer does anything: the plugin names it in its log as an obsolete setting.
+Remove it.
 
 ## Devices
 
@@ -135,12 +138,6 @@ one device per channel, with `{n}` as the channel number.
 A device ID is the plugin's instance (`ecowitt`) and the sensor: its kind
 and, for a sensor with channels, the channel (`ecowitt.temp_1`). A second
 console is a second instance, with IDs such as `ecowitt-2.weather`.
-
-<!-- TRANSITION(plugin-identity) -->
-Earlier versions started every ID with the **Device ID prefix** setting
-(`ecowitt_temp_1`). On its first report each device moves to its new ID,
-with its automations and history. See
-[Device IDs](./overview.md#device-ids).
 
 The plugin converts every reading to homeCore's shared units, whatever the
 gateway's display is set to: °C, %, hPa, m/s, mm, km and W/m². There is no

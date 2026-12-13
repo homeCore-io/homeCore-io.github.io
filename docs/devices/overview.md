@@ -482,20 +482,43 @@ an instance of its own (`zwave-2.5`). See
 | hc-mysa | `mysa.{mysa id}` | `mysa.30c922dd87a8` |
 | hc-weather | `weather.{place id}` | `weather.home` |
 | hc-thermostat | `thermostat.{id}` | `thermostat.office_ac` |
-| Timers | `timer_{name}` | `timer_garage_close` |
-| Switches | `switch_{name}` | `switch_away_mode` |
-| Modes | `mode_{name}` | `mode_night` |
+| Timers | `core.timer_{name}` | `core.timer_garage_close` |
+| Switches | `core.switch_{name}` | `core.switch_away_mode` |
+| Other helpers | `core.{kind}_{name}` | `core.counter_guests` |
+| Modes | `core.mode_{name}` | `core.mode_night` |
 
 Parts in a local ID are lowercased, with anything outside `a-z`, `0-9`, `_`
 and `-` turned into `_`. A Hue `resource_id` is the bridge's own resource ID,
-a UUID. homeCore's own timers, switches and modes keep their IDs for now.
+a UUID. homeCore's own devices (helpers and modes) are in the `core`
+instance, and a mode's ID is its device ID: rules, scripts, scenes and the
+API all name night mode `core.mode_night`. An ID without an instance
+(`mode_night`) is not a device ID, and homeCore refuses it wherever one is
+needed.
 
-<!-- TRANSITION(plugin-identity) -->
-Plugins used to make IDs such as `hue_001788fffe6841b3_light_…`, `lutron_21`
-or `sonos_living_room`. Each moves its devices to the new IDs, and homeCore
-renames each device with its automations, history and scenes the first time
-the updated plugin registers it. Dashboard cards that name a device by ID are
-not followed yet: pick the device again in the card's settings.
+### The move to `core.` IDs
+
+Before this release homeCore's own devices had bare IDs (`mode_night`,
+`timer_bathroom`, `switch_away_mode`). The first time the new version starts,
+it moves each one to `core.<old id>` once, before rules, modes and helpers
+load:
+
+- It makes a backup first, in the kept-backups folder, and copies `glue.toml` to
+  `glue.toml.pre-core-ids` beside it. If the backup can't be
+  made, nothing changes and it tries again at the next start.
+- Each device moves with everything homeCore keeps about it: history, scenes,
+  rotations, saved room lights and alert rules.
+- Rule files (scripts and `mode:` fields included), `modes.toml`,
+  `mode_definitions.json` and `glue.toml` are rewritten wherever they name a
+  moved ID as a whole quoted string, such as `device_state("mode_night")`.
+- Each device moved and each file rewritten is logged. A mention it can't
+  rewrite, such as an ID a script builds from pieces or one in
+  `homecore.toml`, is a warning naming the file: change those by hand.
+- The old IDs' retained MQTT topics are cleared.
+
+A second start finds nothing to do. The web app follows the move on its own.
+Your own scripts, `hc-cli` commands and outside tools that name these devices
+need the new IDs; `GET /api/v1/devices/renamed` lists each old ID with its new
+one.
 
 ## Media players
 

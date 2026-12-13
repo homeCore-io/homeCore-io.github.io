@@ -184,35 +184,6 @@ publishing for it or listening to its commands is refused (see
 A plugin ID with `_` in it (`plugin.hello_node`) has no valid instance yet,
 so the helpers refuse to make IDs for it. Use `-` in a plugin ID.
 
-### Moving devices that already have IDs
-
-<!-- TRANSITION(plugin-identity) -->
-A plugin that registered devices under IDs of its own making (`hue_abc`)
-moves each to its new ID by naming the old one when it registers it:
-
-| SDK | Old ID at registration |
-|---|---|
-| Rust | `register_device_detailed(…, DeviceHardware::new().previously(old_id))` |
-| Python | `register_device_full(new_id, name, …, previous_id=old_id)` (any `register_device*`) |
-| Node.js | `registerDeviceFull(newId, name, { …, previousId: oldId })` |
-| .NET | `RegisterDeviceFullAsync(newId, name, …, previousId: oldId)` |
-
-The first time homeCore sees it, it renames the device and everything that
-names it (automations, history, scenes, rotations, saved room lights, alert
-rules and mode definitions) and clears the old ID's retained topics. Later
-registrations with the same `previous_id` change nothing. The SDK stops
-counting the old ID as yours, so removing devices that are gone never
-unregisters it. Register each device before you remove the ones that are
-gone, or the old ID is unregistered before it can be renamed. Move any files
-of your own that hold old IDs (learned state, a memory file) at the same
-time.
-
-homeCore also still accepts the flat topics, `homecore/devices/<id>/…`, from
-plugins on an older SDK, and sends a command to a device with an instance on
-its flat topic as well. The SDKs ignore that copy. An external Mosquitto
-allows only the branch topics. The flat topics and `previous_id` go in a
-later release.
-
 ## Rust SDK (`plugin-sdk-rs`)
 
 The quickest start is `plugins/hc-plugin-template`: a working virtual-light

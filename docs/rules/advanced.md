@@ -63,7 +63,7 @@ actions: [
     // Wait until there has been no motion for 5 minutes straight.
     // Scripts use the raw device ID, not the canonical name.
     RuleAction(action: WaitForExpression(
-        expression: "device_state(\"motion_hallway\")[\"motion\"] == false",
+        expression: "device_state(\"zwave.motion_hallway\")[\"motion\"] == false",
         hold_duration_ms: Some(300000),
     )),
     RuleAction(action: SetDeviceState(device: "hallway.light", state: { "on": false })),
@@ -112,8 +112,8 @@ Two optional Rhai expressions can stop a rule before its conditions are checked.
 - `trigger_condition` records `trigger_gate_failed`.
 
 ```ron
-// Only bother with this rule while mode_night is on
-trigger_condition: Some("device_state(\"mode_night\")[\"on\"] == true"),
+// Only bother with this rule while core.mode_night is on
+trigger_condition: Some("device_state(\"core.mode_night\")[\"on\"] == true"),
 
 // Daytime hours only
 required_expression: Some("current_hour() >= 6 && current_hour() < 22"),
@@ -362,12 +362,12 @@ homeCore saves the file as `work.ics` with a `work.meta.json` sidecar recording 
 
 ## Hub mode system (`ModeChanged`, `ModeIs`, `SetMode`)
 
-Modes are named on/off flags such as `mode_night` and `mode_away`. You make and change them in **Settings › Modes** or in `modes.toml`. Renaming a mode keeps its ID, so rules that use it keep working. Some follow the sun (night, day); others you switch yourself or from rules. They let one rule behave differently depending on the state of the house.
+Modes are named on/off flags such as `core.mode_night` and `core.mode_away`. You make and change them in **Settings › Modes** or in `modes.toml`. Renaming a mode keeps its ID, so rules that use it keep working. Some follow the sun (night, day); others you switch yourself or from rules. They let one rule behave differently depending on the state of the house.
 
 ```ron
-// Turn on the porch light when mode_night turns on
+// Turn on the porch light when core.mode_night turns on
 trigger: ModeChanged(
-    mode_id: Some("mode_night"),   // leave out to react to any mode
+    mode_id: Some("core.mode_night"),   // leave out to react to any mode
     to: Some(true),                // leave out to react to both directions
 ),
 
@@ -379,11 +379,11 @@ actions: [
 ```ron
 // Check a mode in conditions
 conditions: [
-    ModeIs(mode_id: "mode_away", on: false),
+    ModeIs(mode_id: "core.mode_away", on: false),
 ],
 ```
 
 ```ron
 // Set a mode from a rule: On, Off or Toggle
-RuleAction(action: SetMode(mode_id: "mode_away", command: On)),
+RuleAction(action: SetMode(mode_id: "core.mode_away", command: On)),
 ```

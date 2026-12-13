@@ -68,7 +68,7 @@ RuleAction(action: Notify(
 RuleAction(action: Notify(
     channel: "pushover",
     message: "Someone is at the front door",
-    picture_from: Some("reolink_front_door"),
+    picture_from: Some("reolink.front_door"),
 )),
 ```
 
@@ -233,13 +233,13 @@ Rule(
     trigger: Cron(expression: "0 * * * * *"),   // every minute (sec min hour dom month dow)
     conditions: [
         DeviceState(
-            device_id: "yolink_garage_door",
+            device_id: "yolink.garage_door",
             attribute: "open",
             op: Eq,
             value: true,
         ),
         TimeElapsed(
-            device_id: "yolink_garage_door",
+            device_id: "yolink.garage_door",
             attribute: "open",
             duration_secs: 600,
         ),
@@ -274,12 +274,12 @@ Rule(
     priority: 0,
     cooldown_secs: Some(3600),   // once per hour at most
     trigger: DeviceStateChanged(
-        device_id: "sensor_basement_temp",
+        device_id: "zwave.sensor_basement_temp",
         attribute: Some("temperature"),
     ),
     conditions: [
         DeviceState(
-            device_id: "sensor_basement_temp",
+            device_id: "zwave.sensor_basement_temp",
             attribute: "temperature",
             op: Gt,
             value: 29,   // °C: every plugin publishes temperatures in °C

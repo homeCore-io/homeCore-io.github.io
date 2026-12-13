@@ -118,12 +118,6 @@ sensor is named after its motion, contact or button resource, with its other
 resources folded in. The names in the app are the Hue names; the ID is for
 automations written by hand and for troubleshooting.
 
-<!-- TRANSITION(plugin-identity) -->
-Earlier versions used IDs like `hue_{bridge}_light_{resource}`. The first
-time this version registers a device, homeCore moves it to its new ID, with
-its automations, history and scenes. See
-[Device IDs](./overview.md#device-ids).
-
 With compact motion sensors turned off, temperature and light level arrive as
 `temperature_sensor` and `illuminance_sensor` devices of their own.
 

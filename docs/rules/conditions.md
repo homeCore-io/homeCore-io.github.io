@@ -136,13 +136,13 @@ trigger: Cron(
 ),
 conditions: [
     DeviceState(
-        device_id: "yolink_garage_door",
+        device_id: "yolink.garage_door",
         attribute: "open",
         op: Eq,
         value: true,
     ),
     TimeElapsed(
-        device_id: "yolink_garage_door",
+        device_id: "yolink.garage_door",
         attribute: "open",
         duration_secs: 600,
     ),
@@ -170,7 +170,7 @@ Runs a Rhai expression that must return `true` or `false`.
 
 ```ron
 ScriptExpression(
-    script: r#"device_state("thermostat")["temperature"] > 24 && current_hour() < 22"#,
+    script: r#"device_state("thermostat.main")["temperature"] > 24 && current_hour() < 22"#,
 ),
 ```
 
@@ -194,8 +194,8 @@ Examples:
 // Two devices at once
 ScriptExpression(
     script: r#"
-        let garage = device_state("yolink_garage_door");
-        let motion = device_state("motion_garage");
+        let garage = device_state("yolink.garage_door");
+        let motion = device_state("zwave.motion_garage");
         garage["open"] == true && motion["motion"] == false
     "#,
 ),
@@ -218,7 +218,7 @@ Inverts the result of the condition inside it.
 // Away mode is NOT on
 Not(
     condition: DeviceState(
-        device_id: "virtual_switch_away_mode",
+        device_id: "core.switch_away_mode",
         attribute: "on",
         op: Eq,
         value: true,
@@ -236,14 +236,14 @@ Passes when a mode is on (or off).
 
 ```ron
 ModeIs(
-    mode_id: "mode_night",
+    mode_id: "core.mode_night",
     on: true,   // is night mode on?
 ),
 ```
 
 | Field | Required | Description |
 |---|---|---|
-| `mode_id` | yes | The mode's device ID, such as `"mode_night"`. |
+| `mode_id` | yes | The mode's device ID, such as `"core.mode_night"`. |
 | `on` | yes | `true` to require the mode to be on, `false` to require it to be off. |
 
 This reads the mode device's `on` attribute, so it does the same job as a `DeviceState` check on that device with less to write. A mode that doesn't exist counts as off.
@@ -374,7 +374,7 @@ conditions: [
     // ...and the controller has no warning or worse
     NoAlertActive(
         filter: AlertFilter(
-            device_ids: ["wled_1"],
+            device_ids: ["wled.1"],
             min_severity: Some(warning),
         ),
     ),
@@ -401,7 +401,7 @@ Groups conditions that must all pass. The top-level list already works this way.
 And(
     conditions: [
         ModeIs(
-            mode_id: "mode_night",
+            mode_id: "core.mode_night",
             on: true,
         ),
         TimeWindow(
@@ -422,13 +422,13 @@ Passes when at least one of the conditions inside passes. It stops at the first 
 Or(
     conditions: [
         DeviceState(
-            device_id: "yolink_front_door",
+            device_id: "yolink.front_door",
             attribute: "open",
             op: Eq,
             value: true,
         ),
         DeviceState(
-            device_id: "yolink_back_door",
+            device_id: "yolink.back_door",
             attribute: "open",
             op: Eq,
             value: true,
@@ -447,13 +447,13 @@ Passes when exactly one of the conditions inside passes.
 Xor(
     conditions: [
         DeviceState(
-            device_id: "switch_away_mode",
+            device_id: "core.switch_away_mode",
             attribute: "on",
             op: Eq,
             value: true,
         ),
         DeviceState(
-            device_id: "switch_vacation_mode",
+            device_id: "core.switch_vacation_mode",
             attribute: "on",
             op: Eq,
             value: true,
@@ -475,19 +475,19 @@ Top-level conditions are combined with AND. For other logic, nest `And`, `Or`, `
 And(
     conditions: [
         ModeIs(
-            mode_id: "mode_night",
+            mode_id: "core.mode_night",
             on: true,
         ),
         Or(
             conditions: [
                 DeviceState(
-                    device_id: "thermostat",
+                    device_id: "thermostat.main",
                     attribute: "temperature",
                     op: Gt,
                     value: 26,
                 ),
                 DeviceState(
-                    device_id: "thermostat",
+                    device_id: "thermostat.main",
                     attribute: "temperature",
                     op: Lt,
                     value: 18,
@@ -502,8 +502,8 @@ And(
 // The same test as a script
 ScriptExpression(
     script: r#"
-        let night = device_state("mode_night")["on"] == true;
-        let temp  = device_state("thermostat")["temperature"];
+        let night = device_state("core.mode_night")["on"] == true;
+        let temp  = device_state("thermostat.main")["temperature"];
         night && (temp > 26 || temp < 18)
     "#,
 ),

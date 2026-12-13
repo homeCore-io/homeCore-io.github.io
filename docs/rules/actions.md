@@ -79,7 +79,7 @@ If a display name matches more than one device, homeCore marks the rule invalid.
 ```ron
 // Mirror switch A onto switch B
 action: SetDeviceState(
-    device_id: "switch_b",
+    device_id: "core.switch_b",
     state: { "on": true },
     track_event_value: true,
 ),
@@ -129,10 +129,10 @@ Sends a different state depending on which mode is on. The first entry whose mod
 
 ```ron
 action: SetDeviceStatePerMode(
-    device_id: "light_desk",
+    device_id: "hue.light_desk",
     modes: [
-        (mode: "mode_night", state: { "on": true, "brightness_pct": 12, "color_temp": 2700 }),
-        (mode: "mode_away", state: { "on": false }),
+        (mode: "core.mode_night", state: { "on": true, "brightness_pct": 12, "color_temp": 2700 }),
+        (mode: "core.mode_away", state: { "on": false }),
     ],
     default_state: Some({ "on": true, "brightness_pct": 70, "color_temp": 4000 }),
 ),
@@ -152,7 +152,7 @@ Moves numeric attributes (`brightness_pct`, `color_temp` and so on) gradually fr
 
 ```ron
 action: FadeDevice(
-    device_id: "light_living_room",
+    device_id: "hue.light_living_room",
     target: { "brightness_pct": 0, "color_temp": 2700 },
     duration_secs: 30,
     steps: Some(10),   // optional
@@ -178,7 +178,7 @@ Starting values come from the device's current state. A numeric attribute the de
 // Before the movie scene
 action: CaptureDeviceState(
     key: "pre_movie_scene",
-    device_ids: ["light_living_room", "light_kitchen", "light_hallway"],
+    device_ids: ["hue.light_living_room", "hue.light_kitchen", "hue.light_hallway"],
 ),
 ```
 
@@ -200,8 +200,8 @@ Activates a different homeCore scene depending on which mode is on. The first en
 ```ron
 action: ActivateScenePerMode(
     modes: [
-        (mode: "mode_night", scene_id: "11111111-0000-0000-0000-000000000001"),
-        (mode: "mode_away", scene_id: "22222222-0000-0000-0000-000000000002"),
+        (mode: "core.mode_night", scene_id: "11111111-0000-0000-0000-000000000001"),
+        (mode: "core.mode_away", scene_id: "22222222-0000-0000-0000-000000000002"),
     ],
     default_scene_id: Some("33333333-0000-0000-0000-000000000003"),
 ),
@@ -268,14 +268,14 @@ Turns a mode on or off, or toggles it.
 
 ```ron
 action: SetMode(
-    mode_id: "mode_away",
+    mode_id: "core.mode_away",
     command: On,   // On | Off | Toggle
 ),
 ```
 
 | Field | Required | Description |
 |---|---|---|
-| `mode_id` | yes | The mode's device ID, such as `"mode_away"`. |
+| `mode_id` | yes | The mode's device ID, such as `"core.mode_away"`. |
 | `command` | yes | `On`, `Off` or `Toggle`. |
 
 The step sends `{"action": "on"}` (or `off`, `toggle`) to the mode device, and other rules can react through a `ModeChanged` trigger.
@@ -307,7 +307,7 @@ action: Notify(
 action: Notify(
     channel: "all",
     message: "Someone at the front door",
-    picture_from: Some("reolink_front_door"),
+    picture_from: Some("reolink.front_door"),
 ),
 ```
 
@@ -392,7 +392,7 @@ Retries wait 500 ms, then 1 s, 2 s, and 4 s for every later attempt. A request t
 
 The response from `response_event` goes out over MQTT only, so a `CustomEvent` trigger won't see it. React to it with an `MqttMessage` trigger on `homecore/events/weather_update`.
 
-Keep `CallService` for services outside homeCore. If the target is already a homeCore device, such as a Sonos speaker registered as `sonos_living_room`, command it with `SetDeviceState` instead of calling the plugin's HTTP endpoint.
+Keep `CallService` for services outside homeCore. If the target is already a homeCore device, such as a Sonos speaker registered as `sonos.living_room`, command it with `SetDeviceState` instead of calling the plugin's HTTP endpoint.
 
 ---
 
@@ -441,9 +441,9 @@ Runs a Rhai script.
 ```ron
 action: RunScript(
     script: r#"
-        let temp = device_state("thermostat_main")["temperature"];
+        let temp = device_state("thermostat.main")["temperature"];
         if temp > 27 {
-            set_device_state("fan_living_room", #{ "on": true });
+            set_device_state("zwave.fan_living_room", #{ "on": true });
         }
     "#,
 ),
@@ -506,8 +506,8 @@ Waits for a duration that depends on which mode is on. The first entry whose mod
 ```ron
 action: DelayPerMode(
     modes: [
-        (mode: "mode_night", duration_secs: 300),   // 5 minutes at night
-        (mode: "mode_away", duration_secs: 0),      // no wait when away
+        (mode: "core.mode_night", duration_secs: 300),   // 5 minutes at night
+        (mode: "core.mode_away", duration_secs: 0),      // no wait when away
     ],
     default_secs: Some(60),
 ),
@@ -526,7 +526,7 @@ action: Parallel(
     actions: [
         Notify(channel: "telegram", message: "Alert!"),
         Notify(channel: "pushover", message: "Alert!"),
-        SetDeviceState(device_id: "light_alarm", state: { "on": true, "color": "red" }),
+        SetDeviceState(device_id: "hue.light_alarm", state: { "on": true, "color": "red" }),
     ],
 ),
 ```
@@ -539,12 +539,12 @@ Runs one of several branches. The app calls it **If / otherwise**. The question 
 
 ```ron
 action: Conditional(
-    condition: ModeIs(mode_id: "mode_night", on: true),
+    condition: ModeIs(mode_id: "core.mode_night", on: true),
     then_actions: [
-        SetDeviceState(device_id: "light_porch", state: { "on": true, "brightness_pct": 8 }),
+        SetDeviceState(device_id: "hue.light_porch", state: { "on": true, "brightness_pct": 8 }),
     ],
     else_actions: [
-        SetDeviceState(device_id: "light_porch", state: { "on": true, "brightness_pct": 70 }),
+        SetDeviceState(device_id: "hue.light_porch", state: { "on": true, "brightness_pct": 70 }),
     ],
 ),
 ```
@@ -552,20 +552,20 @@ action: Conditional(
 ```ron
 // A Rhai expression, with an else-if branch
 action: Conditional(
-    condition: r#"device_state("sensor_lux")["illuminance"] < 10"#,
+    condition: r#"device_state("zwave.sensor_lux")["illuminance"] < 10"#,
     then_actions: [
-        SetDeviceState(device_id: "light_porch", state: { "on": true, "brightness_pct": 100 }),
+        SetDeviceState(device_id: "hue.light_porch", state: { "on": true, "brightness_pct": 100 }),
     ],
     else_if: [
         (
-            condition: r#"device_state("sensor_lux")["illuminance"] < 50"#,
+            condition: r#"device_state("zwave.sensor_lux")["illuminance"] < 50"#,
             actions: [
-                SetDeviceState(device_id: "light_porch", state: { "on": true, "brightness_pct": 40 }),
+                SetDeviceState(device_id: "hue.light_porch", state: { "on": true, "brightness_pct": 40 }),
             ],
         ),
     ],
     else_actions: [
-        SetDeviceState(device_id: "light_porch", state: { "on": false }),
+        SetDeviceState(device_id: "hue.light_porch", state: { "on": false }),
     ],
 ),
 ```
@@ -646,7 +646,7 @@ Pauses the sequence until a matching event arrives, or until the timeout runs ou
 ```ron
 // Wait up to 30 s for the front door sensor to report "open"
 action: WaitForEvent(
-    device_id: Some("door_sensor_front"),
+    device_id: Some("zwave.door_sensor_front"),
     attribute: Some("open"),
     timeout_ms: Some(30000),
 ),
@@ -677,7 +677,7 @@ Pauses the sequence until a Rhai expression becomes `true`.
 
 ```ron
 action: WaitForExpression(
-    expression: r#"device_state("door_sensor_front")["open"] == false"#,
+    expression: r#"device_state("zwave.door_sensor_front")["open"] == false"#,
     poll_interval_ms: Some(1000),
     timeout_ms: Some(60000),
     hold_duration_ms: Some(5000),

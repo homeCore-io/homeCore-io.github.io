@@ -96,7 +96,7 @@ The same trigger works with any rule action. You could fire a custom event for o
 `device_id: None` matches any battery-powered device, which is the usual case. Set it when you want a rule for one device, for example one rule per important lock, each with its own actions.
 
 ```ron
-trigger: DeviceBatteryLow(device_id: Some("yolink_front_door_lock")),
+trigger: DeviceBatteryLow(device_id: Some("yolink.front_door_lock")),
 ```
 
 ## Events

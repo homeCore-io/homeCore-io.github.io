@@ -28,8 +28,8 @@ A native scene has an `id`, a `name`, and `states`: a map from device ID to the 
   "name": "Movie night",
   "states": {
     "light_living_room_main": {"on": true, "brightness_pct": 12, "color_temp": 2700},
-    "light_kitchen": {"on": false},
-    "light_hallway": {"on": true, "brightness_pct": 4}
+    "hue.light_kitchen": {"on": false},
+    "hue.light_hallway": {"on": true, "brightness_pct": 4}
   }
 }
 ```
@@ -53,8 +53,8 @@ SCENE_ID=$(curl -s -X POST http://localhost:8080/api/v1/scenes \
     "name": "Movie night",
     "states": {
       "light_living_room_main": {"on": true, "brightness_pct": 12, "color_temp": 2700},
-      "light_kitchen": {"on": false},
-      "light_hallway": {"on": true, "brightness_pct": 4}
+      "hue.light_kitchen": {"on": false},
+      "hue.light_hallway": {"on": true, "brightness_pct": 4}
     }
   }' | jq -r .id)
 ```
@@ -95,8 +95,8 @@ The `ActivateScenePerMode` action activates a native scene chosen by which mode 
 ```ron
 RuleAction(action: ActivateScenePerMode(
     modes: [
-        (mode: "mode_night", scene_id: "11111111-0000-0000-0000-000000000001"),
-        (mode: "mode_away",  scene_id: "22222222-0000-0000-0000-000000000002"),
+        (mode: "core.mode_night", scene_id: "11111111-0000-0000-0000-000000000001"),
+        (mode: "core.mode_away",  scene_id: "22222222-0000-0000-0000-000000000002"),
     ],
     default_scene_id: Some("33333333-0000-0000-0000-000000000003"),
 )),

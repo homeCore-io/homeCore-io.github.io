@@ -63,9 +63,9 @@ password file yourself. See [MQTT Broker](../administration/broker.md#device-log
 The ecosystems homeCore has are listed, off, under **Ecosystems**. **Turn on**
 says what's ready and lists the devices it would take in from what the broker
 carries now. Turned on, those devices appear at once; the rest appear the
-first time they report, each with an ID made from the ecosystem's prefix and
-the device's own name: `tasmota_kitchen_plug`,
-`shelly_shellyplus1-a8032ab12345_switch_0`, `zigbee_living_room_light`.
+first time they report, each with an ID made from the ecosystem's instance and
+the device's own name: `tasmota.kitchen_plug`,
+`shelly-gen2.shellyplus1-a8032ab12345_switch_0`, `zigbee.living_room_light`.
 
 Turning one on copies its profile into the profiles folder, `config/profiles/`
 beside `homecore.toml` (`homecore-data/config/profiles/` in the Docker setup),
@@ -102,10 +102,11 @@ each one with what it reports and what it is.
   app ("On and off, brightness and warmth"), and name it. **Nothing** takes
   the type off again.
 
-These are kept in the ecosystem's profile, by device ID:
+These are kept in the ecosystem's profile, by the part of the device ID after
+the instance (here `zigbee.living_room_light`):
 
 ```toml
-[ecosystem.devices.zigbee_living_room_light]
+[ecosystem.devices.living_room_light]
 device_type = "light"
 name        = "Living room light"
 ```
@@ -159,4 +160,4 @@ reporting at all, turn off MQTT on the device or remove it from its hub.
 | The device shows readings but no controls | homeCore doesn't know what it is | Say what it is (step 3); the page also says when the type catalog is missing. |
 | A device can't connect | The broker asks for a login it doesn't have, or the password changed | Give it a login (step 1), or a **New password**, and type it into the device. |
 | A Tasmota dimmer's commands do nothing | The transform isn't loaded | Turn Tasmota off and on again, which adds it, or copy `custom-transforms.rhai` from `config/profiles/examples` into the profiles folder. |
-| A dual-relay Tasmota has relays with no commands | A profile copied before v0.1.126 named relay devices without the `tasmota_` prefix | On its Profile tab, **Take homeCore's, keeping your devices**, then delete the old `<name>_relay1` devices. |
+| An ecosystem's profile doesn't load: "`prefix = …` is gone" | The profile was written before device IDs carried the ecosystem's instance | On its Profile tab, **Take homeCore's, keeping your devices**, or edit it: remove `prefix`. Either way, key `[ecosystem.devices]` by the part of the ID after the instance (`kitchen_plug`, not `tasmota_kitchen_plug`). Its devices then report under their new IDs (`tasmota.kitchen_plug`); delete the old ones (`tasmota_kitchen_plug`). |

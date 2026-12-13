@@ -33,9 +33,9 @@ See [Battery monitoring](../devices/battery-monitoring.md) for the battery thres
 
 ```json
 {
-  "id": "rule:3b0d9f3e-6a52-4f1e-9b8c-2f7a1c0d4e55:yolink_garage_door",
+  "id": "rule:3b0d9f3e-6a52-4f1e-9b8c-2f7a1c0d4e55:yolink.garage_door",
   "kind": "rule",
-  "device_id": "yolink_garage_door",
+  "device_id": "yolink.garage_door",
   "rule_id": "3b0d9f3e-6a52-4f1e-9b8c-2f7a1c0d4e55",
   "message": "Garage Door open after 22:00",
   "reason": "Open after 22:00",
@@ -68,7 +68,7 @@ curl -s http://localhost:8080/api/v1/alerts \
   -H "Authorization: Bearer $TOKEN" | jq
 
 # Mark one as seen
-curl -s -X POST http://localhost:8080/api/v1/alerts/wet:yolink_d88b4c0400064300/acknowledge \
+curl -s -X POST http://localhost:8080/api/v1/alerts/wet:yolink.d88b4c0400064300/acknowledge \
   -H "Authorization: Bearer $TOKEN" | jq
 
 # Press a plugin alert's button (202)
@@ -90,7 +90,7 @@ curl -s -X POST http://localhost:8080/api/v1/alert-rules \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Garage open at night",
-    "device_ids": ["yolink_garage_door"],
+    "device_ids": ["yolink.garage_door"],
     "attribute": "open",
     "value": true,
     "state_label": "Open",
@@ -126,7 +126,7 @@ An ignore hides matching alerts, for good or until a time. It can name a kind, a
 curl -s -X POST http://localhost:8080/api/v1/alert-ignores \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"kind": "low_battery", "device_id": "zwave_23", "until": "2026-04-04T00:00:00Z", "note": "Replacing it Saturday"}' | jq
+  -d '{"kind": "low_battery", "device_id": "zwave.23", "until": "2026-04-04T00:00:00Z", "note": "Replacing it Saturday"}' | jq
 ```
 
 An ignore must name at least one of `kind`, `device_id`, `rule_id` or `plugin_id`. An ignored alert clears, and the battery notification shortcut skips ignored low batteries. `GET /api/v1/alert-ignores` lists ignores, including expired ones until you remove them, and `DELETE /api/v1/alert-ignores/{id}` shows what it hid again right away. Ignores need `automations:write` to create or remove. An automation can also ignore alerts with the `IgnoreAlerts` action.

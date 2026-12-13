@@ -58,15 +58,9 @@ example `wled.20500d54366c`), so it stays the same if the address changes.
 The plugin restarts to pick up a new controller, a changed address or a
 removed one.
 
-<!-- TRANSITION(plugin-identity) -->
-Earlier versions used `wled_` plus the last six characters of the MAC
-(`wled_54366c`). On its first start this version asks each controller for its
-full MAC, rewrites its entry in the settings (keeping the old ID as
-`previous_id`), moves its backups, and restarts once; homeCore then moves the
-device to its new ID with its automations and history (see
-[Device IDs](./overview.md#device-ids)). A controller that doesn't answer is
-left out, and a `controllers_held` warning names it, until it does. Actions
-still accept the old ID.
+A `previous_id` in a controller's entry, written by 0.3 versions, no longer
+does anything: the plugin names it in its log as an obsolete setting. Remove
+it.
 
 Until at least one controller is added, the plugin shows a
 `no_devices_configured` notice on its page.
