@@ -30,6 +30,108 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.3.5, plugins 0.2.0, App v0.1.106, Matter v0.2.0 and hc-mcp v0.2.1, 2026-12-12
+
+The move to device IDs with an instance (`hue.…`, `lutron.…`), begun in
+v0.3.0, is finished: the code that kept the old IDs working is gone from
+core, every plugin, all four SDKs, the app and Matter. homeCore's own devices
+now follow the same rule, and then a third bug hunt went through everything
+the change touched.
+
+- **homeCore's own devices are `core.…` now.** Modes, timers, switches and
+  other helpers move to `core.mode_night`, `core.timer_bathroom` and so on.
+  The first start of v0.3.5 does it once: it makes a backup, moves each
+  device with its history, scenes, rotations, room lights and alert rules,
+  and rewrites every automation that names one, the IDs inside scripts
+  (`device_state("core.mode_night")`) included, plus `modes.toml` and
+  `glue.toml`. The app and Matter follow the new IDs by themselves, so your
+  cards, favourites and bridged devices stay as they are. Later starts do
+  nothing.
+- **homeCore's own devices are on MQTT like a plugin's.** Their state,
+  availability and schema are kept on `homecore/devices/core/…`, and every
+  command to one is answered. A plugin such as the thermostat can now use a
+  helper switch or sensor, and an automation's trace shows whether a mode or
+  timer command really took.
+- **One shape for everything.** Device topics are only
+  `homecore/devices/<instance>/<id>/…`, each command is sent once, and an ID
+  without an instance is refused wherever homeCore needs a device. A plugin
+  that still registers old IDs gets the **"plugin refused"** alert naming
+  them.
+- **Problems in config files are alerts.** A mode in `modes.toml` or a helper
+  in `glue.toml` that homeCore has to leave out (an old ID, an unknown type, a
+  file that doesn't parse) raises a **config** alert saying what to change.
+  It clears once the file is fixed.
+- **Deleting a mode** turns off the automations that use it, with the same
+  alert a removed device gives, instead of leaving them on and never firing.
+- **Backups no longer load everything into memory.** A backup is written
+  straight to its file, so making one (every scheduled backup too) no longer
+  holds the whole history in memory: the peak in our tests went from about
+  300 MB to 80 MB. `glue.toml` is now in backups, and a backup can be
+  restored by upload up to 8 GiB.
+- **Devices over MQTT:** a profile names its own instance (`instance`,
+  default its `name`) instead of `prefix`; its devices are
+  `<instance>.<device>`. Commands to a device whose topic has capital letters
+  (Shelly) go to the right topic straight after a restart.
+- **Matter:** pairing and managing Matter devices is on the Matter plugin's
+  own page. Core's old Matter endpoints, which no longer did anything, are
+  gone, and so is the app panel that used them.
+- **Fixes:**
+  - The Assistant's security switch could be bypassed by naming a lock
+    instead of giving its ID; names are now checked the way core resolves
+    them.
+  - .NET plugins stopped hearing the devices they follow after a reconnect.
+  - Uninstalling a plugin left its devices on an external broker, which
+    brought them back as ghosts at the next start.
+  - Mode commands sent in the first seconds after a start were lost.
+  - Changing a solar mode's offset deleted modes from `modes.toml` that
+    homeCore had left out.
+  - A text helper could crash every helper when a long text ended on an
+    accented character.
+  - A repeating timer that was removed while running never stopped.
+  - A removed device stayed in what automations read until a restart.
+  - Weather and Ecowitt refuse commands at once instead of leaving them to
+    time out. WLED accepts a hand-typed MAC address in any form.
+
+### Upgrade notes
+
+Update core to v0.3.5 first, then every plugin from the Catalog (Matter and
+the Assistant included), then the app to v0.1.106. The plugins need core
+0.3.5 and won't install on an older one.
+
+- **The first start moves homeCore's own devices** (see above) and logs one
+  line per device and per file it rewrites. Afterwards, look at Home for any
+  alert. homeCore can't rewrite what it doesn't own: an ID in
+  `homecore.toml`, in an outside script or in another program (Node-RED,
+  say) has to be changed by hand to `core.…`; homeCore warns about the ones
+  in `homecore.toml`. A script that builds an ID from pieces is warned
+  about, not rewritten.
+- **Devices over MQTT:** a profile that still has `prefix` no longer loads.
+  Replace the line with `instance = "<name>"`, or take homeCore's copy
+  again; its devices then get new IDs, so point automations at them.
+- **Plugin developers:** the SDKs (Python 0.5.13, JavaScript 0.4.14,
+  .NET 0.4.12, Rust 0.6.14) drop the old-ID support. `previous_id` /
+  `previousId` / `previously` are gone; an ID that isn't
+  `<instance>.<id>` is refused when registering or subscribing, and a topic
+  in the old shape is ignored with a warning. Plugins built on these SDKs
+  need core 0.3.5.
+- **API:** `/plugins/matter/*` is gone (use the plugin's own actions), and
+  every device route answers 400 for an ID without an instance (404 stays
+  for an unknown one). `GET /devices/renamed` lists this release's move and
+  goes in a later release.
+
+### Release matrix
+
+**Tagged:** `v0.3.5` (core, with Rust SDK 0.6.14), `hc-caseta-v0.2.0`,
+`hc-ecowitt-v0.2.0`, `hc-hue-v0.3.0`, `hc-isy-v0.2.0`, `hc-lutron-v0.2.0`,
+`hc-mysa-v0.2.0`, `hc-nuheat-v0.2.0`, `hc-reolink-v0.2.0`, `hc-roku-v0.2.0`,
+`hc-sonos-v0.2.0`, `hc-thermostat-v0.2.0`, `hc-weather-v0.2.0`,
+`hc-wled-v0.2.0`, `hc-yolink-v0.2.0`, `hc-zwave-v0.2.0`, `v0.1.106` (app;
+image `ghcr.io/homecore-io/hc-web-svelte`), `v0.2.0` (Matter), `v0.2.1`
+(hc-mcp), `v0.1.11` (hc-tui), SDKs `v0.5.13` (Python), `v0.4.14`
+(JavaScript), `v0.4.12` (.NET).
+
+---
+
 ## v0.3.4, App v0.1.105, Matter v0.1.6 and hc-mcp v0.1.16, 2026-12-11
 
 A bug hunt through every plugin, in two rounds: about 240 fixes, most with a
