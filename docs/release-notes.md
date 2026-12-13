@@ -30,6 +30,91 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.3.6, App v0.1.107, Matter v0.2.1 and hc-mcp v0.2.2, 2026-12-13
+
+The Assistant can now see and change most of the house, not only devices and
+automations. Its check on locks and doors now reaches everything a change
+can affect. And the code that carried v0.3.5's one-time move of homeCore's
+own devices to `core.…` IDs is gone, now that every install has made it.
+
+- **The Assistant sees much more.** It can read your modes (and whether
+  each is on), your helpers (switches, timers, counters and the rest) and
+  what each scene sets. It can also read events coming up in your calendars,
+  your alert rules and the alerts you've hidden, your automation groups, and
+  the devices you removed.
+- **Rotations, in order.** The Assistant sees each rotation's choices by
+  name, in order, and what plays after the current one. For a shuffled
+  rotation that's the rest of the current shuffle. So it can now answer
+  "do the deck and front holiday lights play the same presets in the same
+  order?"
+- **The Assistant does more for you:**
+  - turn a mode on or off;
+  - start, pause, cancel or extend a timer;
+  - run an automation now;
+  - turn a whole automation group on or off.
+- **A new switch: "Change the house setup"** (Settings > Plugins >
+  Assistant). With it on, the Assistant can:
+  - rename a device or move it to another room;
+  - bring back a removed device;
+  - create, change or delete scenes, rotations, helpers, alert rules and
+    hidden alerts.
+
+  It's on by default. As with every change the Assistant makes, it shows
+  you a card first and waits for your yes. Turn the switch off to keep the
+  setup as it is.
+- **The locks-and-doors check reaches further.** With "Locks, doors and
+  security" off, the Assistant is also refused when a change would reach a
+  lock or door another way:
+  - through an automation that another automation runs;
+  - through a lock named inside a script, a web address or an MQTT topic;
+  - through an automation that an alert starts (hiding smoke alerts would
+    stop "on smoke, unlock the front door");
+  - through a scene or rotation that sets or plays on a lock;
+  - by renaming a device to a name a lock answers to.
+- **Rotations in the API.** `GET /rotations` now gives each choice's name as
+  its device lists it (`now.names`), and what plays after now, in order
+  (`now.upcoming`, `now.upcoming_names`). A choice you skipped to by hand
+  is shown as next.
+- **Fixes:**
+  - A timer created with a length and repeat kept neither, so a start
+    without its own length had none.
+  - The Assistant's upcoming calendar events missed today's all-day events,
+    such as bin day.
+  - Deleting an alert rule that starts automations always failed from the
+    Assistant. It now asks whether to turn those automations off or delete
+    them.
+- **Old IDs are no longer followed.** `GET /devices/renamed` and the
+  `device_renamed` event are gone. The app and Matter no longer follow
+  renamed devices. They already followed v0.3.5's move, and Matter keeps
+  your bridged devices as they are in Apple Home and the like. A link saved
+  before v0.3.5, such as `/settings/devices/mode_night`, no longer
+  redirects, and an old ID pasted into search no longer finds the device.
+
+### Upgrade notes
+
+Update core to v0.3.6, then the Assistant, Matter and the app from the
+Catalog. No plugin changed.
+
+- **An install older than v0.3.5 must update to v0.3.5 first** and start it
+  once, so that it moves homeCore's own devices to `core.…`. Then update to
+  v0.3.6. Skipping v0.3.5 leaves those devices under their old IDs, which
+  homeCore no longer accepts: each mode and helper left out raises a
+  **config** alert naming the ID to use.
+- **The Assistant gets its new permissions (changing devices and scenes) on
+  its first start.** Nothing to do.
+- **Using hc-mcp as an MCP server** (Claude Desktop and the like)? A key made
+  by an older `hc-mcp setup` lacks `devices:write` and `scenes:write`, which
+  the house-setup tools need. Make a new key with `hc-mcp setup`. Allow
+  those tools with `house_setup` in `HC_MCP_ALLOW_WRITE`.
+
+### Release matrix
+
+**Tagged:** `v0.3.6` (core), `v0.1.107` (app; image
+`ghcr.io/homecore-io/hc-web-svelte`), `v0.2.1` (Matter), `v0.2.2` (hc-mcp).
+Plugins, SDKs and hc-tui are unchanged.
+
+---
+
 ## v0.3.5, plugins 0.2.0, App v0.1.106, Matter v0.2.0 and hc-mcp v0.2.1, 2026-12-12
 
 The move to device IDs with an instance (`hue.…`, `lutron.…`), begun in
