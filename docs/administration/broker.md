@@ -56,7 +56,7 @@ homeCore and its plugins use this layout:
 ```
 # Device state (plugin to homeCore)
 homecore/devices/{instance}/{local_id}/state            retained, full state JSON
-homecore/devices/{instance}/{local_id}/state/partial    JSON merge patch (frequent updates)
+homecore/devices/{instance}/{local_id}/state/partial    only the keys given (frequent updates)
 
 # Commands (homeCore to plugin), and how each went
 homecore/devices/{instance}/{local_id}/cmd              {"brightness_pct":50} or {"action":"toggle"}

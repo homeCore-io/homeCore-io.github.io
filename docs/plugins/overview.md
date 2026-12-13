@@ -419,7 +419,7 @@ describes its actions.
 | Direction | Topic | Purpose |
 |---|---|---|
 | Plugin → homeCore | `homecore/devices/{instance}/{local_id}/state` | Full state (retained) |
-| Plugin → homeCore | `homecore/devices/{instance}/{local_id}/state/partial` | Partial state (JSON merge patch) |
+| Plugin → homeCore | `homecore/devices/{instance}/{local_id}/state/partial` | Partial state: only the keys given; a null stays a null, `_hc.remove` removes keys |
 | Plugin → homeCore | `homecore/devices/{instance}/{local_id}/availability` | `online` or `offline` (retained) |
 | Plugin → homeCore | `homecore/devices/{instance}/{local_id}/schema` | Device schema (retained) |
 | Plugin → homeCore | `homecore/devices/{instance}/{local_id}/alerts` | The device's current alerts (retained) |

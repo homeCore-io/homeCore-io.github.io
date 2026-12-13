@@ -30,6 +30,58 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.3.7, plugins 0.2.1 (Hue 0.3.1) and SDKs, 2026-12-13
+
+Signal strength now has one name across plugins. A plugin can also report a
+value it can't read right now without that value vanishing from homeCore.
+
+- **One name for signal strength.** `rssi` is a device's radio signal
+  strength in dBm, and `signal` says how good its link is in words (`good`,
+  `fair`, `poor`, `unknown`). Both are shared names, like `battery_pct`, so
+  automations, cards and alerts can use them the same way on any device.
+  `wifi_rssi` and `signal_dbm` count as old spellings: the vocabulary check
+  (`GET /system/vocabulary-check`, or ask the Assistant) lists any automation,
+  scene or device still using them.
+- **WLED reports `rssi`** instead of `wifi_rssi`, and removes `wifi_rssi`
+  from each controller's state when it starts. YoLink's own page shows the
+  same reading, now under the same name.
+- **"Can't read it right now" stays visible.** When a plugin sends an update
+  saying a value is unknown (`null`), homeCore now keeps the value as
+  unknown. Before, it removed the value altogether, as though the device
+  had never had it, so the value dropped off cards and automations until
+  the next reading.
+- **Removing a value is now explicit.** A plugin that retires a name lists
+  it in its update (`{"_hc": {"remove": ["old_name"]}}`). Hue, Caseta,
+  Lutron and WLED retire their old names this way. Each SDK has a helper
+  that builds it: `removal_patch` (Rust, Python), `removalPatch` (JavaScript)
+  and `PluginClient.RemovalPatch` (.NET).
+- Room lighting treats a light whose on/off state is unknown the same as
+  one that doesn't report it: it goes by the light's brightness.
+
+### Upgrade notes
+
+Update core to v0.3.7 first, then WLED, Caseta, Lutron, YoLink and Hue from
+the Catalog. These five need core 0.3.7. No other plugin changed.
+
+- **WLED:** an automation, card or alert that uses `wifi_rssi` should use
+  `rssi` instead. The reading is the same, in dBm.
+- **Plugin developers:** in a partial state update, a `null` is now kept as
+  a null; it no longer removes the key. To remove a key, send it in
+  `_hc.remove`, which is what the new SDK helpers build. A plugin that
+  sent `null` to make homeCore forget a name keeps that name, as unknown,
+  until it switches to the helper. Full state updates are unchanged.
+- **SDKs:** Python 0.5.14, JavaScript 0.4.15, .NET 0.4.13 and Rust 0.6.15
+  add the removal helper. Nothing else in them changed.
+
+### Release matrix
+
+**Tagged:** `v0.3.7` (core, with Rust SDK 0.6.15), `hc-caseta-v0.2.1`,
+`hc-hue-v0.3.1`, `hc-lutron-v0.2.1`, `hc-wled-v0.2.1`, `hc-yolink-v0.2.1`,
+SDKs `v0.5.14` (Python), `v0.4.15` (JavaScript), `v0.4.13` (.NET). The app,
+Matter, the Assistant, hc-tui and the other plugins are unchanged.
+
+---
+
 ## v0.3.6, App v0.1.107, Matter v0.2.1 and hc-mcp v0.2.2, 2026-12-13
 
 The Assistant can now see and change most of the house, not only devices and
