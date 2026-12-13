@@ -495,30 +495,20 @@ API all name night mode `core.mode_night`. An ID without an instance
 (`mode_night`) is not a device ID, and homeCore refuses it wherever one is
 needed.
 
-### The move to `core.` IDs
+### The move to `core.` IDs (0.3.5)
 
-Before this release homeCore's own devices had bare IDs (`mode_night`,
-`timer_bathroom`, `switch_away_mode`). The first time the new version starts,
-it moves each one to `core.<old id>` once, before rules, modes and helpers
-load:
+Before 0.3.5 homeCore's own devices had bare IDs (`mode_night`,
+`timer_bathroom`, `switch_away_mode`). The first start of 0.3.5 moved each one
+to `core.<old id>`, with its history, scenes, rotations, saved room lights and
+alert rules, and rewrote the rule files, `modes.toml`,
+`mode_definitions.json` and `glue.toml` that named it. It made a backup
+first.
 
-- It makes a backup first, in the kept-backups folder, and copies `glue.toml` to
-  `glue.toml.pre-core-ids` beside it. If the backup can't be
-  made, nothing changes and it tries again at the next start.
-- Each device moves with everything homeCore keeps about it: history, scenes,
-  rotations, saved room lights and alert rules.
-- Rule files (scripts and `mode:` fields included), `modes.toml`,
-  `mode_definitions.json` and `glue.toml` are rewritten wherever they name a
-  moved ID as a whole quoted string, such as `device_state("mode_night")`.
-- Each device moved and each file rewritten is logged. A mention it can't
-  rewrite, such as an ID a script builds from pieces or one in
-  `homecore.toml`, is a warning naming the file: change those by hand.
-- The old IDs' retained MQTT topics are cleared.
-
-A second start finds nothing to do. The web app follows the move on its own.
-Your own scripts, `hc-cli` commands and outside tools that name these devices
-need the new IDs; `GET /api/v1/devices/renamed` lists each old ID with its new
-one.
+From 0.3.6 homeCore no longer does this. **An install older than 0.3.5 must
+update to 0.3.5 first**, start it once, and then update further. Skipping it
+leaves those devices under their old IDs, which homeCore no longer accepts:
+modes and helpers in `modes.toml` and `glue.toml` are then left out, each with
+a **config** alert naming the new ID to use.
 
 ## Media players
 
