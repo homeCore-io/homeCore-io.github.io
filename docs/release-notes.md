@@ -30,6 +30,45 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-esphome v0.1.3, 2026-12-14
+
+- **A warning about a Device Builder with no password.** The ESPHome
+  plugin now checks whether the Device Builder it uses asks for one. If it
+  doesn't, the plugin's page shows **No password** beside its address and a
+  notice says what's at stake: anyone on your network can open it, read every
+  board's API key and your Wi-Fi password, and install firmware on your
+  boards.
+- **Clearer messages when the Device Builder can't be reached.** They say
+  what went wrong as seen from the machine the plugin runs on (nothing
+  answering, no answer in time, a name it can't look up, an HTTPS certificate
+  it doesn't trust) and which address to give instead. The plugin needs the
+  Device Builder's plain address, not its HTTPS one.
+- **The address fills itself in.** When no Device Builder is set and one
+  answers on the plugin's own machine, the page offers
+  `http://127.0.0.1:6052`.
+- **Keep the Device Builder off the network.** In the docker repository's
+  `compose.esphome.yml`, `ESPHOME_LISTEN=127.0.0.1` keeps the Device Builder,
+  and its remote-build link on port 6055, to that one machine. With the
+  `https` profile, your browser uses HTTPS only and the plugin
+  `http://127.0.0.1:6052`, so the password never crosses the network
+  unencrypted. See [ESPHome's Device Builder](plugins/esphome.md#esphomes-device-builder).
+
+### Upgrade notes
+
+Update the ESPHome plugin from the Catalog. A Device Builder without a
+password now shows a warning: give its container `ESPHOME_USERNAME` and
+`ESPHOME_PASSWORD`, restart it, then give the same on the plugin's page with
+**Sign in**. Boards already added are unaffected.
+
+### Release matrix
+
+**Tagged:** `hc-esphome-v0.1.3` (in hc-plugins-py), in the plugin registry as
+`plugin.esphome`, for x86_64 and aarch64, built with Python SDK v0.5.15. Needs
+core 0.3.7. The docker repository's `compose.esphome.yml` is updated (on
+`main`, not tagged). Core, the app and the other plugins are unchanged.
+
+---
+
 ## hc-esphome v0.1.2 and SDKs, 2026-12-14
 
 - **A board's own actions in homeCore.** Each action in a board's
