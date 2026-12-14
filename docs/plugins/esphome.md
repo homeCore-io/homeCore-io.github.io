@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Es"
   kind="sensors"
   summary="Brings ESPHome boards into homeCore over ESPHome's native API: the lights, switches, covers, fans, locks and thermostats on them, and their sensors and buttons."
-  version="0.1.0"
+  version="0.1.1"
   runs="In a Python plugin runtime"
   talks="Your network"
   account="None"

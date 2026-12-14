@@ -30,6 +30,35 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-esphome v0.1.1, 2026-12-13
+
+- **Sign in to a Device Builder that has a password.** The ESPHome plugin's
+  page now takes the Device Builder's username and password with its
+  address, checks it can sign in before saving, and shows who it's signed in
+  as. **Change sign-in** replaces them. The password is kept with the boards'
+  keys and never shown again. A Device Builder without a password still
+  works, but give it one: unprotected, anyone on your network can read every
+  board's keys and Wi-Fi password and install firmware on your boards.
+- **Running the Device Builder beside homeCore.** The docker repository has
+  `compose.esphome.yml`, which runs it with a password. Its `https` profile
+  puts it on `https://<machine>:6443`, which Chrome needs before it lets you
+  install on a new board over USB from the browser. The same HTTPS front can
+  be one service in a compose stack you already have. See [ESPHome's Device
+  Builder](plugins/esphome.md#esphomes-device-builder).
+
+### Upgrade notes
+
+Update the ESPHome plugin from the Catalog. To use a Device Builder with a
+password, give its username and password on the plugin's page (**Sign in**).
+Boards already added are unaffected.
+
+### Release matrix
+
+**Tagged:** `hc-esphome-v0.1.1` (in hc-plugins-py), in the plugin registry
+as `plugin.esphome`, for x86_64 and aarch64. Needs core 0.3.7, as 0.1.0 did.
+
+---
+
 ## hc-esphome v0.1.0, 2026-12-13
 
 - **ESPHome boards in homeCore.** The new ESPHome plugin connects straight to
