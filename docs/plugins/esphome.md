@@ -104,25 +104,88 @@ Device Builder is stopped.
 The first install on a board is over USB: plug it into the computer you're
 using and choose **Install › Plug into this computer**. Chrome and Edge allow
 that only on an `https://` page or `localhost`, so on
-`http://<machine>:6052` the option is missing. Ways round it:
+`http://<machine>:6052` the option is missing. homeCore's plugin keeps using
+`http://<machine>:6052` either way: it only reads boards and keys.
 
-- **The `https` profile** puts the Device Builder on
-  `https://<machine>:6443`, with a certificate it makes itself. In `.env`,
-  set `ESPHOME_HTTPS_HOST` to the machine's address or name, then:
+#### HTTPS in front of the Device Builder
 
-  ```sh
-  mkdir esphome-https
-  docker compose -f compose.esphome.yml --profile https up -d
-  ```
+[Caddy](https://caddyserver.com) can serve the Device Builder over HTTPS on
+port 6443, with certificates from an authority it makes for itself. No domain
+or public certificate is needed. There are two ways to run it.
 
-  Chrome warns about the certificate the first time; choose **Advanced ›
-  Proceed**, and installing over USB works. To stop the warning, trust the
-  certificate on the computer you flash from: the root is
-  `esphome-https/caddy/pki/authorities/local/root.crt`. On a Mac, open it,
-  then in Keychain Access set it to **Always Trust**.
+**With `compose.esphome.yml`**, use its `https` profile. In `.env`, set
+`ESPHOME_HTTPS_HOST` to the machine's address or name, then:
+
+```sh
+mkdir esphome-https
+docker compose -f compose.esphome.yml --profile https up -d
+```
+
+**In a compose stack you already have** (homeCore's, say), add one service
+beside `esphome`. Give the machine's address or name in place of
+`192.168.1.20`, and `mkdir esphome-https` beside the compose file first.
+
+If `esphome` has `network_mode: host`:
+
+```yaml
+  esphome-https:
+    image: caddy:2
+    restart: unless-stopped
+    network_mode: host
+    command: caddy reverse-proxy --from https://192.168.1.20:6443 --to localhost:6052 --internal-certs --disable-redirects
+    volumes:
+      - ./esphome-https:/data
+```
+
+If `esphome` is on the stack's own network (no `network_mode`):
+
+```yaml
+  esphome-https:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["6443:6443"]
+    command: caddy reverse-proxy --from https://192.168.1.20:6443 --to esphome:6052 --internal-certs --disable-redirects
+    volumes:
+      - ./esphome-https:/data
+```
+
+Then open `https://192.168.1.20:6443`, with the same address or name as in
+`--from`: the certificate is made for that one.
+
+#### The certificate
+
+The first time, Chrome says the connection isn't private, because your
+computer doesn't know Caddy's authority. **Advanced › Proceed** is enough:
+installing over USB works on the page all the same.
+
+To stop the warning, trust Caddy's root certificate on the computer you flash
+from. It is `esphome-https/caddy/pki/authorities/local/root.crt`, beside the
+compose file.
+
+- **Mac:** copy the file over and open it; Keychain Access adds it to the
+  login keychain. Open it there (**Caddy Local Authority**), expand
+  **Trust**, set **When using this certificate** to **Always Trust**, and
+  close the window, giving your Mac password. Reload the page.
+- **Windows:** open the file, choose **Install Certificate**, **Current
+  User**, and place it in **Trusted Root Certification Authorities**.
+- **Linux:** Chrome keeps its own list: **Settings › Privacy and security ›
+  Security › Manage certificates**, then import it under **Authorities**.
+
+The root lasts about ten years, and Caddy renews the certificates under it by
+itself, so this is done once. Keep the `esphome-https` folder: deleting it
+makes a new authority, which has to be trusted again. Trust it only on your
+own computers; anyone holding its key (in that folder) could make
+certificates your computer believes.
+
+#### Other ways
+
 - **Your own HTTPS proxy**, if you already have one with a real certificate.
   Pass WebSocket connections through, and keep the browser's host name (most
   proxies do).
+- **A Chrome setting, no certificate:** in
+  `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, add
+  `http://<machine>:6052`, enable it and relaunch. That browser alone then
+  treats the address as secure, with a banner while the flag is on.
 - **Download and flash elsewhere.** Choose **Install › Manual download**, then
   flash the file at [web.esphome.io](https://web.esphome.io), ESPHome's own
   flasher, which runs in the browser.
