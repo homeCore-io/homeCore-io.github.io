@@ -30,6 +30,29 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.3.8, 2026-12-14
+
+- **Tools on homeCore's admin socket can follow what they start.** Following
+  a plugin action's progress, the event and log streams, metrics, sign-in and
+  a runtime's check-in all failed with an error on the admin socket
+  (`auth.admin_uds`), so `hc-cli` and scripts using it couldn't watch an
+  action they had just run, or the logs. They work there now. On the socket
+  you are an admin, as for every other request there; a user the socket
+  doesn't allow (`allowed_uids`) is refused. Sign-ins over it are still
+  limited against guessing, on their own count. Nothing changes over the
+  network.
+
+### Upgrade notes
+
+Nothing to change. Update core as usual.
+
+### Release matrix
+
+**Tagged:** `v0.3.8` (core). The Rust SDK, plugins, the SDKs, the app,
+Matter, the Assistant and hc-tui are unchanged.
+
+---
+
 ## hc-esphome v0.1.3, 2026-12-14
 
 - **A warning about a Device Builder with no password.** The ESPHome
