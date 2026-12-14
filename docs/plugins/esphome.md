@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Es"
   kind="sensors"
   summary="Brings ESPHome boards into homeCore over ESPHome's native API: the lights, switches, covers, fans, locks and thermostats on them, and their sensors and buttons."
-  version="0.1.0"
+  version="0.1.1"
   runs="In a Python plugin runtime"
   talks="Your network"
   account="None"
@@ -50,20 +50,147 @@ through the cloud.
 Give the board a fixed address in your router (a DHCP reservation), so it
 stays where homeCore looks for it.
 
-## With ESPHome's Device Builder
+## ESPHome's Device Builder
 
 ESPHome's [Device Builder](https://esphome.io/guides/getting_started_hassio/) (its dashboard) keeps your
 boards' YAML, compiles it, and installs it on the board: over USB from your
-browser the first time, over Wi-Fi after that. Run it beside homeCore
-(Docker image `esphome/esphome`).
+browser the first time, over Wi-Fi after that. It is ESPHome's own app, not
+part of homeCore, and you don't need it: a board can be [added by its address
+and key](#add-a-board).
 
-On the plugin's page, give the Device Builder's address under **Use ESPHome's
-Device Builder** (`http://<machine>:6052`). Its boards are then listed with an
-**Add** button: homeCore reads each board's key and port from its YAML, so
-there is nothing to copy; only the board's IP address is asked for when the
-Device Builder knows it only by its `.local` name. From the board's whole
-configuration, the plugin keeps the API key and port and nothing else. A
-Device Builder with a password can't be read yet.
+### Run it
+
+The [docker repository](https://github.com/homeCore-io/docker) has
+`compose.esphome.yml`. Beside it, in a `.env` file:
+
+```sh
+ESPHOME_USERNAME=admin
+ESPHOME_PASSWORD=<a long random password>
+```
+
+then:
+
+```sh
+mkdir esphome-config
+docker compose -f compose.esphome.yml up -d
+```
+
+and open `http://<machine>:6052`. Give it a password: without one, anyone on
+your network can open it, read every board's YAML (its API key and your Wi-Fi
+password included) and install firmware on your boards.
+
+### Use it from homeCore
+
+On the plugin's page, give the Device Builder's address
+(`http://<machine>:6052`) and its username and password, then choose **Use
+ESPHome's Device Builder**. homeCore checks it can sign in before saving.
+The address must be one the Python plugin runtime can reach, not only your
+browser.
+
+Its boards are then listed with an **Add** button: homeCore reads each board's
+key and port from its YAML, so there is nothing to copy; only the board's IP
+address is asked for when the Device Builder knows it only by its `.local`
+name. From the board's whole configuration, the plugin keeps the API key and
+port and nothing else.
+
+The username and password are kept with the boards' keys, in the plugin's own
+data folder, and never shown again. **Change sign-in** replaces them; leave
+the password empty to keep the saved one. The plugin only uses the Device
+Builder while you add boards, so a board already added keeps working if the
+Device Builder is stopped.
+
+### Install on a new board from the browser
+
+The first install on a board is over USB: plug it into the computer you're
+using and choose **Install › Plug into this computer**. Chrome and Edge allow
+that only on an `https://` page or `localhost`, so on
+`http://<machine>:6052` the option is missing. homeCore's plugin keeps using
+`http://<machine>:6052` either way: it only reads boards and keys.
+
+#### HTTPS in front of the Device Builder
+
+[Caddy](https://caddyserver.com) can serve the Device Builder over HTTPS on
+port 6443, with certificates from an authority it makes for itself. No domain
+or public certificate is needed. There are two ways to run it.
+
+**With `compose.esphome.yml`**, use its `https` profile. In `.env`, set
+`ESPHOME_HTTPS_HOST` to the machine's address or name, then:
+
+```sh
+mkdir esphome-https
+docker compose -f compose.esphome.yml --profile https up -d
+```
+
+**In a compose stack you already have** (homeCore's, say), add one service
+beside `esphome`. Give the machine's address or name in place of
+`192.168.1.20`, and `mkdir esphome-https` beside the compose file first.
+
+If `esphome` has `network_mode: host`:
+
+```yaml
+  esphome-https:
+    image: caddy:2
+    restart: unless-stopped
+    network_mode: host
+    command: caddy reverse-proxy --from https://192.168.1.20:6443 --to localhost:6052 --internal-certs --disable-redirects
+    volumes:
+      - ./esphome-https:/data
+```
+
+If `esphome` is on the stack's own network (no `network_mode`):
+
+```yaml
+  esphome-https:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["6443:6443"]
+    command: caddy reverse-proxy --from https://192.168.1.20:6443 --to esphome:6052 --internal-certs --disable-redirects
+    volumes:
+      - ./esphome-https:/data
+```
+
+Then open `https://192.168.1.20:6443`, with the same address or name as in
+`--from`: the certificate is made for that one.
+
+#### The certificate
+
+The first time, Chrome says the connection isn't private, because your
+computer doesn't know Caddy's authority. **Advanced › Proceed** is enough:
+installing over USB works on the page all the same.
+
+To stop the warning, trust Caddy's root certificate on the computer you flash
+from. It is `esphome-https/caddy/pki/authorities/local/root.crt`, beside the
+compose file.
+
+- **Mac:** copy the file over and open it; Keychain Access adds it to the
+  login keychain. Open it there (**Caddy Local Authority**), expand
+  **Trust**, set **When using this certificate** to **Always Trust**, and
+  close the window, giving your Mac password. Reload the page.
+- **Windows:** open the file, choose **Install Certificate**, **Current
+  User**, and place it in **Trusted Root Certification Authorities**.
+- **Linux:** Chrome keeps its own list: **Settings › Privacy and security ›
+  Security › Manage certificates**, then import it under **Authorities**.
+
+The root lasts about ten years, and Caddy renews the certificates under it by
+itself, so this is done once. Keep the `esphome-https` folder: deleting it
+makes a new authority, which has to be trusted again. Trust it only on your
+own computers; anyone holding its key (in that folder) could make
+certificates your computer believes.
+
+#### Other ways
+
+- **Your own HTTPS proxy**, if you already have one with a real certificate.
+  Pass WebSocket connections through, and keep the browser's host name (most
+  proxies do).
+- **A Chrome setting, no certificate:** in
+  `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, add
+  `http://<machine>:6052`, enable it and relaunch. That browser alone then
+  treats the address as secure, with a banner while the flag is on.
+- **Download and flash elsewhere.** Choose **Install › Manual download**, then
+  flash the file at [web.esphome.io](https://web.esphome.io), ESPHome's own
+  flasher, which runs in the browser.
+
+After the first install, updates go over Wi-Fi from either address.
 
 ## Add a board
 
