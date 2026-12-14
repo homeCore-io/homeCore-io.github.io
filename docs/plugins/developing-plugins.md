@@ -515,6 +515,11 @@ setting) retained on `homecore/system/location`, and its time zone on
 `run_managed` has started. hc-weather uses it to report the weather "at home"
 without asking for the address again.
 
+The Rust and Python SDKs apply the time zone to the plugin's process, so log
+lines and local times are in the house's zone. A Python plugin also reads it as
+`time_zone`, and hears it, and any later change, on `on_time_zone(name)`;
+hc-esphome passes it on to the boards that keep their own clock.
+
 ### Reading other plugins' devices
 
 Most plugins listen only to their own devices. A plugin like hc-thermostat
@@ -549,6 +554,14 @@ publisher.unsubscribe_state("ecowitt.temp_1").await?;
 change the list while the plugin runs. Python (`subscribe_state` and
 `on_state`), Node.js (`subscribeState` and `onState`) and .NET
 (`SubscribeStateAsync` and `OnState`) can do this as well.
+
+The callback hears whole states and the partial updates between them (most
+plugins send partial updates). In Rust both come to the one callback. Python,
+Node.js and .NET hand partial updates to a callback of their own
+(`on_state_partial`, `onStatePartial`, `OnStatePartial`; Python 0.5.15,
+Node.js 0.4.16, .NET 0.4.14), to apply to the last whole state. Only the whole
+state is retained, so a consumer that needs the current value at once reads it
+from homeCore's API (`devices:read`).
 
 The Rust SDK can also follow other devices' availability
 (`subscribe_availability` with `with_availability_handler`, called with
@@ -776,6 +789,7 @@ plugins can't yet.
 | Other devices' availability and schemas | yes | no | no | no |
 | Learned state kept by homeCore (`persist_state`) | yes | no | no | no |
 | The house's location (`house_location`) | yes | no | no | no |
+| The house's time zone | yes | yes (0.5.15) | no | no |
 | Typed config descriptor builders, conformance checks | yes | no | no | no |
 | Released to the Catalog | yes | yes | yes | no |
 
