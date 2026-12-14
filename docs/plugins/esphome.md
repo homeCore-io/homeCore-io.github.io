@@ -221,8 +221,10 @@ Readings use homeCore's shared names where ESPHome says what they are: a
 temperature sensor is `temperature` in °C (converted from °F if the board
 reports that), a door sensor is `open`, motion is `motion`, power is
 `power_w`, and so on. Wi-Fi signal strength is `rssi` (dBm) and battery is
-`battery_pct`, as on any other device. Anything else keeps the entity's own
-id. Other readings ESPHome marks as diagnostic (uptime, say) keep their own
+`battery_pct`, as on any other device. Wind speed is converted to m/s and
+pressure to hPa from the usual units; a reading in a unit homeCore can't
+convert (wind in Beaufort, say) keeps the entity's own id and unit. Anything
+else keeps the entity's own id. Other readings ESPHome marks as diagnostic (uptime, say) keep their own
 names, so they don't take a name meant for what the board measures.
 
 A reading the board can't give right now (a sensor that's unplugged, a text
