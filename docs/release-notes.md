@@ -30,6 +30,59 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-esphome v0.1.2 and SDKs, 2026-12-14
+
+- **A board's own actions in homeCore.** Each action in a board's
+  `api: actions:` is now an action on its device, with its arguments as
+  fields, for automations and the app. One that reports how it went shows a
+  failure in homeCore.
+- **Events from a board.** `homeassistant.event` in a board's YAML sends an
+  `esphome_board_event` with the board, the event and its data.
+- **Boards can control homeCore devices, when you allow it.** A board's
+  `homeassistant.action` can turn devices on or off, toggle them, or send any
+  command (`homecore.command`). It's off for every board until you press
+  **Let it control devices** under the board on the plugin's page. A board
+  that asks without it is refused, with a notice saying which action it
+  wanted.
+- **homeCore values on a board.** A `homeassistant` sensor in a board's YAML
+  follows a homeCore device: `entity_id` is the device's id, `attribute` one
+  of its attributes. The board gets the value when it connects and every
+  change after. The page lists what each board reads.
+- **The house's time zone on boards that keep time.** A board using
+  `time: platform: homeassistant` now gets homeCore's time zone, not the zone
+  of the machine the plugin runs on.
+- **Readings in units homeCore can't convert keep their own names.** Wind in
+  km/h used to show as the same number in m/s, and pressure in psi as hPa.
+  Wind and pressure now convert from their usual units, and a reading in any
+  other unit keeps its own name and unit.
+- **Fixes:** `on: false` sent with a brightness now leaves a light off; a
+  command sent while a board reconnects after an address change says the
+  board isn't connected; a board can't be moved onto another board's address;
+  a damaged board list is kept aside instead of stopping the plugin.
+- **SDKs:** a plugin following another plugin's device now hears its partial
+  updates too, in Python (`on_state_partial`), JavaScript (`onStatePartial`)
+  and .NET (`OnStatePartial`), as Rust plugins already did. The Python SDK
+  also takes the house's time zone (`time_zone`, `on_time_zone`).
+
+### Upgrade notes
+
+Update the ESPHome plugin from the Catalog. Nothing changes for boards
+already added until their YAML uses the new features. A board whose
+`homeassistant.action` should run needs **Let it control devices** on the
+plugin's page; allow it only for boards whose YAML you wrote. A wind or
+pressure reading in an unconvertible unit moves from the shared name to its
+own when the board reconnects. See [The board and
+homeCore](plugins/esphome.md#the-board-and-homecore).
+
+### Release matrix
+
+**Tagged:** `hc-esphome-v0.1.2` (in hc-plugins-py), in the plugin registry as
+`plugin.esphome`, for x86_64 and aarch64, built with Python SDK v0.5.15. Needs
+core 0.3.7. SDKs `v0.5.15` (Python), `v0.4.16` (JavaScript), `v0.4.14`
+(.NET). Core, the app and the other plugins are unchanged.
+
+---
+
 ## hc-esphome v0.1.1, 2026-12-13
 
 - **Sign in to a Device Builder that has a password.** The ESPHome plugin's

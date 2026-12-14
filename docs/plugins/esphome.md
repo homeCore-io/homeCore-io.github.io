@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Es"
   kind="sensors"
   summary="Brings ESPHome boards into homeCore over ESPHome's native API: the lights, switches, covers, fans, locks and thermostats on them, and their sensors and buttons."
-  version="0.1.1"
+  version="0.1.2"
   runs="In a Python plugin runtime"
   talks="Your network"
   account="None"
@@ -221,8 +221,10 @@ Readings use homeCore's shared names where ESPHome says what they are: a
 temperature sensor is `temperature` in °C (converted from °F if the board
 reports that), a door sensor is `open`, motion is `motion`, power is
 `power_w`, and so on. Wi-Fi signal strength is `rssi` (dBm) and battery is
-`battery_pct`, as on any other device. Anything else keeps the entity's own
-id. Other readings ESPHome marks as diagnostic (uptime, say) keep their own
+`battery_pct`, as on any other device. Wind speed is converted to m/s and
+pressure to hPa from the usual units; a reading in a unit homeCore can't
+convert (wind in Beaufort, say) keeps the entity's own id and unit. Anything
+else keeps the entity's own id. Other readings ESPHome marks as diagnostic (uptime, say) keep their own
 names, so they don't take a name meant for what the board measures.
 
 A reading the board can't give right now (a sensor that's unplugged, a text
@@ -250,8 +252,86 @@ reading you rename or remove leaves the device instead of keeping its last
 value.
 
 Not shown in homeCore yet: media players, alarm panels, sirens, dates and
-times, cameras, updates, Bluetooth and voice features, and a board's
-user-defined actions. The plugin's page lists any a board has.
+times, cameras, updates, and Bluetooth and voice features. The plugin's page
+lists any a board has.
+
+## The board and homeCore
+
+A board's YAML can work with its home system as it would with Home Assistant:
+run actions you define, send events, have homeCore control devices, and read
+homeCore's values. Each `entity_id` is a homeCore device id, such as
+`hue.kitchen`; the device's page shows it.
+
+**Actions you define.** Each action under `api: actions:` becomes an action on
+the board's device, with its arguments as fields, so an automation or the app
+can run it. One that reports how it went (`supports_response`) shows a failure
+in homeCore.
+
+```yaml
+api:
+  actions:
+    - action: play_tune
+      variables:
+        song: string
+      then:
+        - rtttl.play: !lambda 'return song;'
+```
+
+**Events.** `homeassistant.event` sends an `esphome_board_event` with the
+board, the event's name and its data. An automation starts on it with the
+`homecore/events/esphome_board_event` message.
+
+```yaml
+on_press:
+  - homeassistant.event:
+      event: esphome.doorbell
+      data:
+        presses: "1"
+```
+
+**Controlling homeCore devices.** `homeassistant.action` works only for a board
+you allow: **Let it control devices** under the board on the plugin's page.
+Until then the plugin refuses, and says so on the page. Once allowed, the
+board can send any command to any device, so allow only boards whose YAML you
+wrote. The actions homeCore knows:
+
+- `light.turn_on`, `light.turn_off`, `light.toggle`, and the same for
+  `switch`, `fan` or any other name before the dot: `entity_id` is one
+  device, or several separated by commas. `turn_on` takes the device's other
+  fields too, such as `brightness_pct`. Home Assistant's 0–255 `brightness`
+  is converted.
+- `homecore.command`: `device_id` and the command's fields, such as
+  `action: lock`.
+
+```yaml
+on_press:
+  - homeassistant.action:
+      action: light.toggle
+      data:
+        entity_id: hue.kitchen
+```
+
+In `data_template`, a whole `{{ name }}` takes the value of `variables`'s
+`name`. Other templates are passed on as written: homeCore has no Jinja.
+
+**Reading homeCore values.** A `homeassistant` sensor, text sensor or binary
+sensor follows a homeCore device: `entity_id` names it, and `attribute` names
+one of its attributes; with no `attribute`, it reads the device's `on`. The
+value is sent when the board connects and again whenever it changes: on/off
+for true/false, and `unavailable` for no value or a device homeCore doesn't
+have. The plugin's page lists what each board reads.
+
+```yaml
+sensor:
+  - platform: homeassistant
+    entity_id: ecowitt.outdoor
+    attribute: temperature
+    name: Outside
+```
+
+`time: platform: homeassistant` works too: the board takes its time and
+homeCore's time zone from the plugin when it connects. Change the time zone in
+homeCore and the boards connect again to take it.
 
 ## Settings
 
@@ -277,5 +357,4 @@ key. Boards added by address never use mDNS.
 ## Not in this version
 
 Compiling and flashing firmware, and updating boards over the air: use
-ESPHome's own tools for those. Boards acting on homeCore (ESPHome's
-`homeassistant.action`) are not supported.
+ESPHome's own tools for those.
