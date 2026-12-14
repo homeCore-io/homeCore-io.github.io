@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Es"
   kind="sensors"
   summary="Brings ESPHome boards into homeCore over ESPHome's native API: the lights, switches, covers, fans, locks and thermostats on them, and their sensors and buttons."
-  version="0.1.2"
+  version="0.1.3"
   runs="In a Python plugin runtime"
   talks="Your network"
   account="None"
@@ -77,15 +77,31 @@ docker compose -f compose.esphome.yml up -d
 
 and open `http://<machine>:6052`. Give it a password: without one, anyone on
 your network can open it, read every board's YAML (its API key and your Wi-Fi
-password included) and install firmware on your boards.
+password included) and install firmware on your boards. `compose.esphome.yml`
+won't start without one, and the plugin warns (**No password**, and a notice)
+about a Device Builder that has none.
 
 ### Use it from homeCore
 
-On the plugin's page, give the Device Builder's address
-(`http://<machine>:6052`) and its username and password, then choose **Use
-ESPHome's Device Builder**. homeCore checks it can sign in before saving.
-The address must be one the Python plugin runtime can reach, not only your
-browser.
+On the plugin's page, give the Device Builder's address and its username and
+password, then choose **Use ESPHome's Device Builder**. homeCore checks it can
+sign in before saving.
+
+The address is the one the plugin reaches it at, which isn't always the one
+your browser uses. The plugin runs in homeCore's Python plugin runtime:
+
+- **On the same machine as the Device Builder** (both with host networking,
+  as the docker repository runs them), it's `http://127.0.0.1:6052`. The page
+  fills that in when a Device Builder answers there.
+- **On another machine,** it's `http://<machine>:6052`, the Device Builder's
+  machine as the runtime's machine reaches it.
+- **Not the HTTPS address** (`https://<machine>:6443`). Its certificate is
+  Caddy's own, which the plugin doesn't trust, and the plugin doesn't need
+  HTTPS: it only reads boards and keys.
+
+When the plugin can't reach it, it says so from where the plugin runs:
+nothing answering, no answer in time, a name it can't look up, or an HTTPS
+certificate it doesn't trust, with the address to try instead.
 
 Its boards are then listed with an **Add** button: homeCore reads each board's
 key and port from its YAML, so there is nothing to copy; only the board's IP
@@ -151,6 +167,26 @@ If `esphome` is on the stack's own network (no `network_mode`):
 
 Then open `https://192.168.1.20:6443`, with the same address or name as in
 `--from`: the certificate is made for that one.
+
+On the stack's own network, the plugin runtime (host networking) reaches the
+Device Builder only through a published port: give `esphome`
+`ports: ["127.0.0.1:6052:6052"]`, and the plugin `http://127.0.0.1:6052`.
+
+#### Keep the plain address off the network
+
+With HTTPS in front, the browser no longer needs `http://<machine>:6052`,
+where the password goes unencrypted. When the plugin runtime is on the same
+machine, keep the Device Builder to it: in `.env`, set
+`ESPHOME_LISTEN=127.0.0.1`, and run `compose.esphome.yml` again. In a stack
+of your own, give `esphome`:
+
+```yaml
+    command: [dashboard, --host, 127.0.0.1, --remote-build-host, 127.0.0.1, /config]
+```
+
+The browser then uses `https://<machine>:6443` only, and the plugin
+`http://127.0.0.1:6052`. `--remote-build-host` does the same for ESPHome's
+remote-build link (port 6055), which otherwise listens on every address.
 
 #### The certificate
 
