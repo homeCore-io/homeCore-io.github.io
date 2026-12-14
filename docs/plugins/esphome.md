@@ -329,9 +329,9 @@ sensor:
     name: Outside
 ```
 
-`time: platform: homeassistant` works too: the board takes its time from the
-plugin. Give it `timezone:` in the YAML, or it uses the time zone of the
-machine the plugin runs on, which in a container is often UTC.
+`time: platform: homeassistant` works too: the board takes its time and
+homeCore's time zone from the plugin when it connects. Change the time zone in
+homeCore and the boards connect again to take it.
 
 ## Settings
 
