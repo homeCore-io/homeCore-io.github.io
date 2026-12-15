@@ -138,7 +138,7 @@ use it from a checkout of that repository.
 | `host.respond(requestId, response)` | answers a streaming run's `awaiting_user` question, in the shape its `response_schema` asks for. Absent before app 0.1.74. |
 | `host.upload(action, file, params, name)` | a file sent to one of its actions (up to 32 MiB; see [Files sent to an action](./capabilities#files-sent-to-an-action)) |
 | `host.fileUrl(path)` | the address of a picture the plugin keeps, for an `<img src>` (see above) |
-| `host.config` | its settings file (admins): `get()`, `patch(section, values)`, `restartPlugin()` |
+| `host.config` | its settings file (admins): `get()`, `patch(section, values)`, `replaceTables(section, items)`, `restartPlugin()`. `replaceTables` replaces a whole array of tables such as `[[bridges]]`: give every row as `get()` returned it, with masked secrets left as they are (homeCore restores each from its own row); a key missing from a row is removed. `replaceTables` is absent before app 0.1.109. |
 | `host.store` | JSON documents the web app keeps for its screens, up to 2 MiB each, shared by everyone in the house who can see devices: `get(key)`, `put(key, value)`, `remove(key)` |
 | `host.fetch(path)` | homeCore's API (`path` under `/api/v1`) as the person using it, for anything else |
 | `host.units` | the units the person reads in: `show(value, unit)`, `toCore(value, unit)`, `subscribe(f)`. Absent before app 0.1.21. |
