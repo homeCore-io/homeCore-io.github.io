@@ -30,6 +30,87 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.108, 2026-12-14
+
+- **A firmware install asks in the plugin's own words.** Installing firmware
+  from the System page's firmware list showed the same question for every
+  device, including a line about backups that only fits WLED. It now asks
+  what the device's plugin says about its own install: for an ESPHome board,
+  that the build may take several minutes and the board is offline for a
+  minute or so.
+
+### Upgrade notes
+
+Nothing to change. Update the app as usual.
+
+### Release matrix
+
+**Tagged:** `v0.1.108` (app). Core, the plugins, the SDKs, Matter, the
+Assistant and hc-tui are unchanged by this release.
+
+---
+
+## hc-esphome v0.1.4, 2026-12-14
+
+- **Install firmware from homeCore.** When the plugin uses ESPHome's Device
+  Builder, each board the Device Builder has shows its firmware: up to date,
+  a newer ESPHome available, or its configuration changed since it was last
+  installed. **Install firmware**, on the plugin's page, on the System page's
+  firmware list or from the alert, builds the board's firmware in the Device
+  Builder and installs it over the network. You watch the build as it goes,
+  and the board comes back on its own a minute or so later. If the build
+  fails, the message names the line that went wrong. Only an admin can
+  install firmware.
+- **Update entities.** A board that declares an ESPHome `update` component
+  shows its installed and newest versions, and gets **Install update** and
+  **Check for update** actions.
+- **Boards and their parts go together.** Each board now says its maker,
+  model and ESPHome version, and the lights, switches and sensors on it are
+  listed under it.
+- **Plainer names.** Labels taken from a board's entity names write
+  acronyms the usual way: "Flash LED", "Wi-Fi Signal".
+
+### Upgrade notes
+
+Update the ESPHome plugin from the Catalog. Firmware installs need the
+Device Builder set up on the plugin's page; nothing changes without it.
+Update core to 0.3.9 as well: on older cores, anyone who may use devices can
+start an install from the device itself.
+
+### Release matrix
+
+**Tagged:** `hc-esphome-v0.1.4` (in hc-plugins-py), in the plugin registry as
+`plugin.esphome`, for x86_64 and aarch64, built with Python SDK v0.5.15. Needs
+core 0.3.7; core 0.3.9 keeps installs for admins. Core, the app and the other
+plugins are unchanged.
+
+---
+
+## v0.3.9, 2026-12-14
+
+- **Installing firmware is for admins.** A plugin can mark a device action
+  as admin only, as ESPHome does for installing firmware. Until now any
+  member of the household could still run one, because homeCore never
+  checked the mark. It does now. Someone who isn't an admin can't run such
+  an action from a device, a scene or an alert's button, and can't save an
+  automation or scene that runs it. An admin can do all of these as before.
+  Every other device action works as it did for everyone who may use
+  devices.
+
+### Upgrade notes
+
+Nothing to change. Update core as usual. An automation or scene already
+saved that runs an admin-only action keeps running. Only an admin may
+change, copy or import one now, and only an admin may activate a scene
+like it by hand.
+
+### Release matrix
+
+**Tagged:** `v0.3.9` (core). The Rust SDK, plugins, the SDKs, the app,
+Matter, the Assistant and hc-tui are unchanged.
+
+---
+
 ## v0.3.8, 2026-12-14
 
 - **Tools on homeCore's admin socket can follow what they start.** Following
