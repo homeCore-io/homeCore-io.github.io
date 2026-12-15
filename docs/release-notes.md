@@ -30,6 +30,59 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-yolink v0.2.2, 2026-12-15
+
+Fixes from a bug hunt, and commands that no longer wait on each other.
+
+### Fixed
+
+- **A lock's "How" after a restart.** An unlock or lock that came with no
+  method used to keep the method from before the restart, so a lock could
+  say "button" for a change nobody made at the lock. It is now cleared.
+- **No limit is shown as no limit.** A temperature sensor with no alarm
+  limit set showed −1000° or 1000°. Those are YoLink's way of saying "none",
+  and are now shown and published as no limit.
+- **Changes made in the YoLink app show at once.** A plug switched or a
+  setting changed in the YoLink app used to reach homeCore only at the
+  hourly check. It now arrives straight away, marked as a change from
+  outside homeCore, so automations waiting for one start.
+- **Every failed command is shown.** The same error twice now shows twice,
+  with when it happened (`last_command_failed_at`), and the device's card
+  shows it even when small. A lock setting that fails goes back to the
+  lock's real value.
+- **The live feed is checked properly.** It counts as connected only once
+  the hub accepts its subscription. A feed that stays connected with
+  nothing arriving for three hours raises a warning; on a local hub that is
+  usually a wrong Network ID.
+- **A refused sign-in says why**, in YoLink's words.
+- **Devices homeCore can't bridge yet** are listed on the plugin page
+  instead of being skipped silently.
+- **Leftover devices** from an earlier run are removed at the next device
+  list if the first try fails.
+- **The screens say when something couldn't be read** instead of waiting
+  forever, and the leak card never says "Not wet" while a sensor is wet.
+
+### Faster
+
+- **Commands to different devices run side by side.** A plug or valve
+  command no longer waits for a lock to answer, which takes a few seconds,
+  or for a device out of range, which could take about 50 seconds. Each
+  device's own commands still run in order.
+- **Rescan devices and newly paired devices don't wait** for a full check
+  of every device to finish.
+- **A device the hub can't reach is tried once per check**, not three
+  times, until it answers again, so a few flat sensors no longer make the
+  hourly check minutes long.
+- **The plugin page re-reads only the vibration sensor that changed.**
+
+### Upgrade notes
+
+Nothing to change. Update YoLink from the Catalog. If an automation
+compares a sensor's limit with −1000 or 1000, compare it with "no value"
+instead.
+
+---
+
 ## hc-hue v0.3.4, 2026-12-15
 
 A performance round for Hue: less work for homeCore and the bridge, and
