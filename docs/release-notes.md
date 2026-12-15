@@ -30,6 +30,120 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-hue v0.3.3, 2026-12-15
+
+A large round of fixes for Hue, from several passes over the whole plugin:
+devices whose online or offline is right in more cases, commands that
+always get an answer, steadier pairing and removal, and many fixes on the
+plugin's screens.
+
+- **Online and offline you can trust.** A lamp or sensor the bridge cannot
+  reach stays offline. Before, commanding its room, or its battery or
+  temperature reading arriving, could show it online again until the next
+  check. A single failed read while the bridge is clearly still there no
+  longer takes all its devices offline; two in a row do. A sensor with
+  only its motion switched off stays online. A sensor that only sends
+  (one way) is no longer shown as out of reach.
+- **Every command is answered.** Each bridge now sends its commands from
+  its own queue, so a burst on one bridge no longer holds up the others or
+  their updates. A command to a bridge that is not answering fails at once
+  instead of waiting out its time. Commands waiting when a bridge is
+  removed, or when the plugin stops, are answered rather than left
+  hanging, and none is sent after the plugin stops. A command a light
+  cannot do is refused with the bridge's own words, not raw text.
+- **Pairing.** Pairing from the bridge's device answers straight away, and
+  pairing a bridge that has refused homeCore's key works. Pairing on the
+  plugin's page keeps trying through a dropped request, says when the key
+  could not be saved instead of showing "paired", and no longer freezes on
+  "Waiting for the button" when Cancel and the button meet. A bridge
+  re-paired at a new address moves there at once.
+- **Removing a bridge.** Remove takes the bridge out of the plugin's
+  settings too (with app v0.1.109 and core 0.3.10), stops any pairing of
+  it, and a pairing that finishes just as it is removed no longer brings
+  it back.
+- **Addresses.** An address changed in the plugin's settings file now wins
+  over one homeCore learned earlier, including for a bridge listed by
+  address alone. Setting a wrong address says so within the page's wait.
+- **Effects.** The effect speed slider works on newer lamps, and their
+  speed shows correctly; it read 0 while an effect ran.
+- **Names and rooms.** Bridges show their own name, with their address
+  added when the name is the generic "Hue Bridge". A room named with
+  symbols ("Mom & Dad") is found by its plain form, and rooms and zones
+  with the same name are kept apart.
+- **Less writing.** No second read after a burst, no repeated writes of
+  the bridge's live status, and a failed catch-up read no longer marks a
+  successful command as failed.
+- **Finding bridges** is quicker: the Philips lookup is only asked when
+  the network search finds nothing, and with searching turned off the page
+  says so.
+- **The plugin's screens:**
+  - The colour wheel works by keyboard and sends once per change.
+  - Automation steps offer only what the device can do, keep their tab,
+    and read correctly in the automation's sentence.
+  - The light and sensor panels start fresh on another device, and a
+    change still waiting goes to the light it was made on.
+  - Room switches on the plugin's page hold a quick second flip.
+  - A scene tap is not sent twice, and its error clears on the next tap.
+  - A failed bridge search can be retried, and old errors clear.
+  - Selected choices are announced to screen readers.
+
+### Upgrade notes
+
+Nothing to change. Update Hue from the Catalog; your bridges, settings,
+devices and automations carry over. It still needs core 0.3.7 or newer.
+Taking a removed bridge out of the settings needs core 0.3.10 and app
+v0.1.109; with older ones, Remove says where to take it out by hand.
+
+### Release matrix
+
+**Tagged:** `hc-hue-v0.3.3`, in the plugin registry as `plugin.hue`, built
+with Rust SDK 0.6.15. Needs core 0.3.7; Remove's settings change needs
+core 0.3.10 and app v0.1.109. The other plugins and the SDKs are unchanged.
+
+---
+
+## App v0.1.109, 2026-12-15
+
+- **A plugin's page can take an entry out of its settings.** The Hue page's
+  Remove now takes the bridge out of the plugin's settings too, so it does
+  not come back when the plugin restarts. Before, the page could only say
+  where to take it out by hand.
+
+### Upgrade notes
+
+Nothing to change. Update the app as usual. Use it with core 0.3.10, which
+keeps each entry's own key when such a list is saved.
+
+### Release matrix
+
+**Tagged:** `v0.1.109` (app). Core, the plugins, the SDKs, Matter, the
+Assistant and hc-tui are unchanged by this tag.
+
+---
+
+## v0.3.10, 2026-12-15
+
+- **Each device keeps its own key when a plugin's settings list is saved.**
+  When a list in a plugin's settings is saved (several Hue bridges, for
+  example), homeCore puts back each entry's hidden key or password itself.
+  Two entries with the same name, such as two bridges both called "Hue
+  Bridge", could end up with the first one's key, and two bridges that had
+  swapped addresses could swap keys. Each entry now gets its own back.
+- **Plugin screens can rewrite a settings list.** A plugin's own page can
+  now replace a whole list in its settings, which the Hue page uses to take
+  a removed bridge out of its settings. This needs app v0.1.109.
+
+### Upgrade notes
+
+Nothing to change. Update core as usual.
+
+### Release matrix
+
+**Tagged:** `v0.3.10` (core). The Rust SDK, plugins, the SDKs, the app,
+Matter, the Assistant and hc-tui are unchanged by this tag.
+
+---
+
 ## hc-hue v0.3.2, 2026-12-15
 
 A round of fixes for Hue: devices that tell the truth when a bridge goes
