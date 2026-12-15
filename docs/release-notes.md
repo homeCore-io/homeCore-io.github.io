@@ -30,6 +30,31 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.3.9, 2026-12-14
+
+- **Installing firmware is for admins.** A plugin can mark a device action
+  as admin only, as ESPHome does for installing firmware. Until now any
+  member of the household could still run one, because homeCore never
+  checked the mark. It does now. Someone who isn't an admin can't run such
+  an action from a device, a scene or an alert's button, and can't save an
+  automation or scene that runs it. An admin can do all of these as before.
+  Every other device action works as it did for everyone who may use
+  devices.
+
+### Upgrade notes
+
+Nothing to change. Update core as usual. An automation or scene already
+saved that runs an admin-only action keeps running. Only an admin may
+change, copy or import one now, and only an admin may activate a scene
+like it by hand.
+
+### Release matrix
+
+**Tagged:** `v0.3.9` (core). The Rust SDK, plugins, the SDKs, the app,
+Matter, the Assistant and hc-tui are unchanged.
+
+---
+
 ## v0.3.8, 2026-12-14
 
 - **Tools on homeCore's admin socket can follow what they start.** Following
