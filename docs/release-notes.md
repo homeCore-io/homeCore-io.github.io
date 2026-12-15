@@ -30,6 +30,43 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-hue v0.3.4, 2026-12-15
+
+A performance round for Hue: less work for homeCore and the bridge, and
+commands that no longer wait behind reads or room changes.
+
+- **Commands answer sooner.** Reads of the bridge now run in the
+  background, so a command sent while a slow read is out goes to the
+  bridge straight away. Events that arrive during a read are held and
+  applied after it, so older read data cannot overwrite them.
+- **Lights don't wait behind rooms.** Each bridge has one queue for
+  lights and one for rooms and scenes. Each device's own commands still
+  run in order. Scene recalls are now paced like room commands.
+- **Less history written.** A device's state is sent again only when it
+  changes, with a full resend on every tenth read in case a message was
+  lost. How long a command took is no longer part of the device's state,
+  so repeating a command no longer writes history.
+- **Fewer reads.** Battery reports, firmware update progress and lamps
+  repeating that they are still connected no longer start a read of the
+  whole bridge.
+- **One message per device** for each batch of events from the bridge,
+  instead of one per event.
+- **Timers don't catch up in a burst** after the plugin was busy.
+
+### Upgrade notes
+
+Nothing to change. Update Hue from the Catalog. If a message to homeCore
+is ever lost, a device can now take up to ten reads (ten minutes with the
+default read interval) to be corrected.
+
+### Release matrix
+
+**Tagged:** `hc-hue-v0.3.4`, in the plugin registry as `plugin.hue`, built
+with Rust SDK 0.6.15. Needs core 0.3.7. The other plugins, the app and the
+SDKs are unchanged.
+
+---
+
 ## hc-hue v0.3.3, 2026-12-15
 
 A large round of fixes for Hue, from several passes over the whole plugin:
