@@ -97,7 +97,7 @@ your browser uses. The plugin runs in homeCore's Python plugin runtime:
   machine as the runtime's machine reaches it.
 - **Not the HTTPS address** (`https://<machine>:6443`). Its certificate is
   Caddy's own, which the plugin doesn't trust, and the plugin doesn't need
-  HTTPS: it only reads boards and keys.
+  HTTPS: the browser features HTTPS is for aren't ones it uses.
 
 When the plugin can't reach it, it says so from where the plugin runs:
 nothing answering, no answer in time, a name it can't look up, or an HTTPS
@@ -111,9 +111,38 @@ port and nothing else.
 
 The username and password are kept with the boards' keys, in the plugin's own
 data folder, and never shown again. **Change sign-in** replaces them; leave
-the password empty to keep the saved one. The plugin only uses the Device
-Builder while you add boards, so a board already added keeps working if the
-Device Builder is stopped.
+the password empty to keep the saved one. A board already added talks to
+homeCore directly, so it keeps working if the Device Builder is stopped; only
+its firmware status and installs wait for it.
+
+### Install firmware from homeCore
+
+For each board in the Device Builder, the plugin's page shows whether its
+firmware is current, from what the Device Builder sees (it asks every ten
+minutes, and when the page is opened):
+
+- **YAML changed since install**: its YAML, or a file it includes, was changed
+  after the firmware on the board was built.
+- **ESPHome _version_ is out**: the Device Builder runs a newer ESPHome than
+  the board was built with.
+- **Firmware up to date.**
+
+**Install firmware** has the Device Builder build the board's firmware from
+its YAML and send it to the board over the air, as its own **Install ›
+Wirelessly** does, to the address homeCore has for the board. The page shows
+the build as it goes. The board restarts, and the install counts as done once
+the board is back on the new firmware. A first build fetches ESPHome's whole
+toolchain and can take ten minutes or more; later ones take a minute or two.
+The build also shows in the Device Builder's own **Firmware tasks**.
+
+The board's device in homeCore carries the same facts, as other plugins'
+devices do: `firmware_status` (`up_to_date`, `available`, `changed`,
+`installing` or `failed`), `firmware_latest`, `firmware_update_available` and
+`firmware_changed`, and an **Install firmware** action an automation can run.
+A board with a newer ESPHome is listed under **Device firmware** on the
+System page. Three alerts can be turned on or off in the alert settings:
+**Firmware update available** (off to begin with), **Firmware update in
+progress** and **Firmware update failed**.
 
 ### Install on a new board from the browser
 
@@ -121,7 +150,8 @@ The first install on a board is over USB: plug it into the computer you're
 using and choose **Install › Plug into this computer**. Chrome and Edge allow
 that only on an `https://` page or `localhost`, so on
 `http://<machine>:6052` the option is missing. homeCore's plugin keeps using
-`http://<machine>:6052` either way: it only reads boards and keys.
+`http://<machine>:6052` either way: after that first install, its installs go
+over the air.
 
 #### HTTPS in front of the Device Builder
 
@@ -287,9 +317,15 @@ devices follow: new entities appear, removed ones leave homeCore, and a
 reading you rename or remove leaves the device instead of keeping its last
 value.
 
+**Update entities.** An `update:` in the board's YAML (such as
+`platform: http_request`, which installs firmware from a URL) shows on the
+board's device as what it runs, the newest it knows of and whether an update
+is out (`firmware_installed`, `firmware_newest`, `firmware_available` for one
+named Firmware), with **Install** and **Check for an update** actions.
+
 Not shown in homeCore yet: media players, alarm panels, sirens, dates and
-times, cameras, updates, and Bluetooth and voice features. The plugin's page
-lists any a board has.
+times, cameras, and Bluetooth and voice features. The plugin's page lists any
+a board has.
 
 ## The board and homeCore
 
@@ -392,5 +428,6 @@ key. Boards added by address never use mDNS.
 
 ## Not in this version
 
-Compiling and flashing firmware, and updating boards over the air: use
-ESPHome's own tools for those.
+A board's first install, over USB, is done in the Device Builder itself (see
+[Install on a new board from the browser](#install-on-a-new-board-from-the-browser)).
+homeCore builds firmware only through the Device Builder, never by itself.
