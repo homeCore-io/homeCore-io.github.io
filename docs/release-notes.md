@@ -30,6 +30,26 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.108, 2026-12-14
+
+- **A firmware install asks in the plugin's own words.** Installing firmware
+  from the System page's firmware list showed the same question for every
+  device, including a line about backups that only fits WLED. It now asks
+  what the device's plugin says about its own install: for an ESPHome board,
+  that the build may take several minutes and the board is offline for a
+  minute or so.
+
+### Upgrade notes
+
+Nothing to change. Update the app as usual.
+
+### Release matrix
+
+**Tagged:** `v0.1.108` (app). Core, the plugins, the SDKs, Matter, the
+Assistant and hc-tui are unchanged by this release.
+
+---
+
 ## hc-esphome v0.1.4, 2026-12-14
 
 - **Install firmware from homeCore.** When the plugin uses ESPHome's Device
