@@ -30,6 +30,75 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-hue v0.3.2, 2026-12-15
+
+A round of fixes for Hue: devices that tell the truth when a bridge goes
+away, far less needless writing to history, commands that keep up with a
+busy house, and a set of fixes on the plugin's own screens.
+
+- **A bridge that stops answering takes its devices offline with it.** Its
+  lights, rooms, scenes and sensors now show offline once, and come back
+  online with every reading when the bridge returns. Before, they kept
+  showing online. A lamp switched off at the wall, or a sensor that is
+  disabled or out of range, now shows offline and stays that way, instead
+  of flipping between online and offline on every check.
+- **Quieter history.** Sensors, remotes and the bridge no longer rewrite
+  their state on every routine check, so history and activity no longer
+  fill with repeated rows that changed nothing.
+- **Gentler on the bridge.** homeCore reads the bridge once at startup
+  instead of three times. A live event connection that has died is
+  noticed within about a minute, and one that is simply quiet is no longer
+  reopened (with a full read of the bridge) every 2 minutes, only after 30.
+  Changes in Hue automations, geofencing, HomeKit or Matter no longer make
+  homeCore read the whole bridge again.
+- **Commands keep up with bursts.** When many rules or screens send
+  commands at once, homeCore spaces them to what the bridge accepts, so
+  none are dropped. If the bridge says it is busy, the command is sent once
+  more a moment later.
+- **Signals, effects and gradients.** A colour signal (blinking between
+  colours) now sends its colours, and a light is offered only the signals
+  it can do. Effects work for the newest Hue effects too, and a scene's
+  effect keeps its own colour and speed. Setting a gradient light to one
+  colour or a white ends its gradient. A command a light cannot do is
+  refused with a message saying why, rather than failing at the bridge.
+- **More controls.** Lights and rooms offer a brightness step (brighter or
+  dimmer by an amount). A motion sensor can be turned on or off, and its
+  sensitivity set, from homeCore.
+- **Pairing.** Pairing a bridge talks to it over HTTPS only, so its key
+  never crosses the network in the clear. The pairing countdown now matches
+  the real time left to press the bridge's button, and Cancel works even if
+  pressed at the last moment.
+- **Sensors and remotes.** A remote shows its latest button press, not an
+  older one. A contact sensor's tamper alarm shows as soon as it changes,
+  and a motion sensor's reading is marked valid or not correctly.
+- **Automations.** A light's scene step offers only scenes that include that
+  light, and applies the scene to that light alone. Devices of a bridge
+  that has no key yet are no longer removed at startup.
+- **The plugin's screens:**
+  - "All off" on the Scenes card turns off a zone's lights, not just a
+    room's.
+  - The light panel's White, Colour and Gradient tab follows the light.
+  - The battery card no longer shows "NaN %".
+  - The motion panel's count and "last seen" keep up while it is open.
+  - The Scenes card can be set to show no scenes.
+  - A bridge's Refresh button says when it fails.
+  - A light's large card shows the light's own scene, not its room's.
+  - A room or zone with no scenes can save its first one.
+
+### Upgrade notes
+
+Nothing to change. Update Hue from the Catalog; your bridges, settings,
+devices and automations carry over as they are. It still needs core 0.3.7
+or newer.
+
+### Release matrix
+
+**Tagged:** `hc-hue-v0.3.2`, in the plugin registry as `plugin.hue`, built
+with Rust SDK 0.6.15. Needs core 0.3.7. Core, the app, the SDKs and the other
+plugins are unchanged.
+
+---
+
 ## App v0.1.108, 2026-12-14
 
 - **A firmware install asks in the plugin's own words.** Installing firmware
