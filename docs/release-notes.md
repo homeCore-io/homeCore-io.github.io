@@ -30,6 +30,110 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.110, 2026-12-16
+
+Scenes can set a light's colour and run a plugin's own scenes, and a
+plugin's restart no longer looks like two copies running.
+
+- **Colour in scenes.** A colour light in a scene now has its colour as a
+  setting, picked from the same swatches as the light's own panel, or left
+  as it is. A light taken into a scene keeps the colour it shows, or its
+  white when it's in white, not both.
+- **A plugin's scenes in your scenes.** A scene a plugin brings, such as a
+  Hue scene, can be added to a homeCore scene, which then runs it as the
+  plugin has it set.
+- **No false "copies running" warning.** Right after a plugin restarts, the
+  plugin's checks no longer warn that two copies of it are running. This
+  needs core v0.3.11; with an older core the check works as before.
+
+### Upgrade notes
+
+Nothing to change.
+
+### Release matrix
+
+**Tagged:** `v0.1.110` (app). Core, plugins, the SDKs, Matter, the
+Assistant and hc-tui are unchanged by this tag.
+
+---
+
+## hc-espresense v0.1.0, 2026-12-16
+
+A new plugin: room presence from [ESPresense](https://espresense.com/)
+nodes, small ESP32 boards placed one per room that listen for phones,
+watches and Bluetooth tags. Needs core v0.3.11.
+
+- **Who is in which room.** Each tracked phone or watch becomes a person
+  in homeCore, placed in the room whose node hears it nearest, with home
+  or away. Moving between rooms takes a few seconds; how near another
+  room's node must be, and for how long, are settings.
+- **Nodes made and set up from the plugin's page.** Make each node's login
+  on the page, then enter it on the node with homeCore's address. Each
+  node shows whether it is up, how many devices it hears, and its
+  firmware; Restart and Update are followed in its row until it is back.
+  A node that loses power is shown offline within about 30 seconds.
+- **Every node setting from homeCore.** A node's Settings opens everything
+  on its own Settings page: reach, how often it reports, signal smoothing,
+  filtering, counting and calibration. Reach, absorption, receiver offset
+  and the node's beacon level take effect at once; the rest are saved on
+  the node, which restarts to take them. Wi-Fi, the broker login and the
+  room's name stay on the node's own page, which the plugin links to.
+- **Phones and watches enrolled from the page.** An iPhone or Apple Watch
+  hides its address; enrolling from the page lets the nodes know it.
+  Android phones are tracked by the companion app's beacon.
+- **Calibration against a node you choose.** Every node's signal to a
+  phone is listed, and you say which node it's beside.
+- **Rooms follow their people.** Rank who has each room, let someone take
+  it from anyone ranked lower, and choose a scene for each person and for
+  when the room empties. The room runs the scene of whoever holds it.
+- **Distances in metres** on the plugin's page, whatever the home's units.
+
+### Setting up
+
+Turn off Home Assistant discovery on each node: homeCore doesn't read it.
+There is no MQTT topic to set; ESPresense always uses `espresense/`. For
+the quickest room changes, report each device at most every 2000 ms and
+smooth the signal over 4000 ms (the nodes' defaults are 5000 and 15000);
+both are in a node's Settings.
+
+### Release matrix
+
+**Tagged:** `hc-espresense-v0.1.0`.
+
+---
+
+## v0.3.11, 2026-12-16
+
+Plugins that speak their devices' own MQTT topics, such as ESPresense, can
+now own them, and a plugin's restart no longer counts as two copies.
+
+- **A plugin can own an MQTT topic branch.** A plugin whose package declares
+  a branch (ESPresense's `espresense/`) gets that branch on homeCore's
+  broker, and only it does; its devices sign in with device logins, which
+  may use anything outside `homecore/`. Installing a second plugin that
+  wants a branch already taken, by an installed plugin or one listed in
+  `homecore.toml`, is refused with the name of the one that has it. A
+  plugin installed a moment ago is no longer refused its own topics while
+  the broker catches up.
+- **Copies running together.** A plugin's details now say which of its
+  copies are running at the same time, so a plugin restarting is no longer
+  reported as two copies. The app uses it from v0.1.110.
+- **Rust plugin SDK 0.6.16.** A plugin can subscribe and publish in the
+  topic branch it owns, and hears each message with whether it was a
+  retained one.
+
+### Upgrade notes
+
+Nothing to change. Update core as usual.
+
+### Release matrix
+
+**Tagged:** `v0.3.11` (core, with Rust SDK 0.6.16 in the same repo). The
+other plugins, the other SDKs, Matter, the Assistant and hc-tui are
+unchanged by this tag.
+
+---
+
 ## hc-yolink v0.2.2, 2026-12-15
 
 Fixes from a bug hunt, and commands that no longer wait on each other.
