@@ -30,6 +30,19 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-espresense v0.1.3, 2026-12-16
+
+A small change to the plugin page. Needs core v0.3.11, as before.
+
+- **Set up a node is easier to find.** The section where you make a
+  node's login now comes right after the list of nodes, above **Seen
+  nearby**. Before, it sat at the very bottom of the page, below the
+  long list of Bluetooth devices.
+
+Nothing else changed.
+
+---
+
 ## hc-espresense v0.1.2, 2026-12-16
 
 Fixes from setting up nodes on a real house. Needs core v0.3.11, as
