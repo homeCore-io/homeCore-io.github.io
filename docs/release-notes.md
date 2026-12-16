@@ -30,6 +30,21 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-espresense v0.1.2, 2026-12-16
+
+Fixes from setting up nodes on a real house. Needs core v0.3.11, as
+before.
+
+- **A node's login is easy to copy.** After **Make a login**, the page
+  shows Server, Port, Username and Password, each in its own box with its
+  own Copy button. Copy now works when homeCore is reached over plain http
+  on the home network; before, it did nothing there. The port shown is the
+  one the plugin uses to reach homeCore's broker, not always 1883.
+- **A newly enrolled phone is known to every node.** The node a phone
+  pairs with didn't always recognise it until that node restarted. The
+  plugin now sends the phone's details to all nodes again 10 seconds
+  after it is enrolled.
+
 ## hc-espresense v0.1.1, 2026-12-16
 
 Rooms can run different scenes by time of day. Needs core v0.3.11, as
