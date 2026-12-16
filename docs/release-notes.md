@@ -30,6 +30,29 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-espresense v0.1.1, 2026-12-16
+
+Rooms can run different scenes by time of day. Needs core v0.3.11, as
+before.
+
+- **Times of day.** The plugin's page sets the house's periods (Morning,
+  Evening, Night, or your own). Each starts at a clock time, or at sunrise
+  or sunset with an offset, and the starts can differ by day of the week:
+  a later morning at weekends, say. A period can instead follow one of
+  homeCore's modes, and is current while the mode is on.
+- **Scenes by period.** A room's people and "Empty" each get a scene for
+  any time and, where wanted, one per period. A period can also leave the
+  room as it is. Rooms already set up keep their scenes as the any-time
+  ones.
+- **When the period changes with someone in the room.** By default the
+  room changes to the new period's scene unless someone changed its lights
+  by hand since its last scene; then it is left alone until someone comes
+  or goes. A room can instead always change, or wait for the next person
+  to come in.
+- **New permissions.** The plugin now asks homeCore to read scenes and
+  devices as well as run scenes, to tell whether a room was changed by
+  hand. homeCore grants them when the plugin starts.
+
 ## App v0.1.110, 2026-12-16
 
 Scenes can set a light's colour and run a plugin's own scenes, and a
