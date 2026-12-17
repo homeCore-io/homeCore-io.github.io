@@ -30,6 +30,26 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-esphome v0.1.5, 2026-12-17
+
+- **Asks for the Device Builder's sign-in when it needs one.** If the Device
+  Builder wants a sign-in the plugin doesn't have, its card on the plugin's
+  page now opens the username and password fields and says why. That covers
+  a password added since it was set up, a wrong one, or too many wrong
+  tries. Before, the card showed an error and the fields stayed behind its
+  **Sign in** button.
+
+### Upgrade notes
+
+Update the ESPHome plugin from the Catalog.
+
+### Release matrix
+
+**Tagged:** `hc-esphome-v0.1.5` in hc-plugins-py. Core, the app and the other
+plugins are unchanged by this tag.
+
+---
+
 ## App v0.1.112, 2026-12-17
 
 homeCore opens over https from the start.
