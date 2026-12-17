@@ -95,9 +95,8 @@ your browser uses. The plugin runs in homeCore's Python plugin runtime:
   fills that in when a Device Builder answers there.
 - **On another machine,** it's `http://<machine>:6052`, the Device Builder's
   machine as the runtime's machine reaches it.
-- **Not the HTTPS address** (`https://<machine>:6443`). Its certificate is
-  Caddy's own, which the plugin doesn't trust, and the plugin doesn't need
-  HTTPS: the browser features HTTPS is for aren't ones it uses.
+- **Not the HTTPS address** (`https://<machine>:6443`). The plugin doesn't
+  need HTTPS: the browser features HTTPS is for aren't ones it uses.
 
 When the plugin can't reach it, it says so from where the plugin runs:
 nothing answering, no answer in time, a name it can't look up, or an HTTPS
@@ -155,52 +154,22 @@ over the air.
 
 #### HTTPS in front of the Device Builder
 
-[Caddy](https://caddyserver.com) can serve the Device Builder over HTTPS on
-port 6443, with certificates from an authority it makes for itself. No domain
-or public certificate is needed. There are two ways to run it.
+homeCore's https proxy serves the Device Builder too, on port 6443, with the
+same certificate as the app (see [HTTPS](../getting-started/https.md)). In the
+`.env` beside homeCore's `compose.yml`:
 
-**With `compose.esphome.yml`**, use its `https` profile. In `.env`, set
-`ESPHOME_HTTPS_HOST` to the machine's address or name, then:
-
-```sh
-mkdir esphome-https
-docker compose -f compose.esphome.yml --profile https up -d
+```bash
+HC_PROXY_ROUTES=6443=127.0.0.1:6052
 ```
 
-**In a compose stack you already have** (homeCore's, say), add one service
-beside `esphome`. Give the machine's address or name in place of
-`192.168.1.20`, and `mkdir esphome-https` beside the compose file first.
+then `docker compose up -d` there, and open `https://<machine>:6443`. A device
+that already trusts homeCore's certificate trusts this page too. If the
+Device Builder runs on another machine, give its address instead of
+`127.0.0.1`, and open the page at homeCore's machine.
 
-If `esphome` has `network_mode: host`:
-
-```yaml
-  esphome-https:
-    image: caddy:2
-    restart: unless-stopped
-    network_mode: host
-    command: caddy reverse-proxy --from https://192.168.1.20:6443 --to localhost:6052 --internal-certs --disable-redirects
-    volumes:
-      - ./esphome-https:/data
-```
-
-If `esphome` is on the stack's own network (no `network_mode`):
-
-```yaml
-  esphome-https:
-    image: caddy:2
-    restart: unless-stopped
-    ports: ["6443:6443"]
-    command: caddy reverse-proxy --from https://192.168.1.20:6443 --to esphome:6052 --internal-certs --disable-redirects
-    volumes:
-      - ./esphome-https:/data
-```
-
-Then open `https://192.168.1.20:6443`, with the same address or name as in
-`--from`: the certificate is made for that one.
-
-On the stack's own network, the plugin runtime (host networking) reaches the
-Device Builder only through a published port: give `esphome`
-`ports: ["127.0.0.1:6052:6052"]`, and the plugin `http://127.0.0.1:6052`.
+Earlier, `compose.esphome.yml` had its own Caddy (the `https` profile). If you
+ran it, remove it before adding the route, since it holds port 6443:
+`docker rm -f esphome-https`. Its `esphome-https` folder can go.
 
 #### Keep the plain address off the network
 
@@ -220,28 +189,13 @@ remote-build link (port 6055), which otherwise listens on every address.
 
 #### The certificate
 
-The first time, Chrome says the connection isn't private, because your
-computer doesn't know Caddy's authority. **Advanced › Proceed** is enough:
-installing over USB works on the page all the same.
-
-To stop the warning, trust Caddy's root certificate on the computer you flash
-from. It is `esphome-https/caddy/pki/authorities/local/root.crt`, beside the
-compose file.
-
-- **Mac:** copy the file over and open it; Keychain Access adds it to the
-  login keychain. Open it there (**Caddy Local Authority**), expand
-  **Trust**, set **When using this certificate** to **Always Trust**, and
-  close the window, giving your Mac password. Reload the page.
-- **Windows:** open the file, choose **Install Certificate**, **Current
-  User**, and place it in **Trusted Root Certification Authorities**.
-- **Linux:** Chrome keeps its own list: **Settings › Privacy and security ›
-  Security › Manage certificates**, then import it under **Authorities**.
-
-The root lasts about ten years, and Caddy renews the certificates under it by
-itself, so this is done once. Keep the `esphome-https` folder: deleting it
-makes a new authority, which has to be trusted again. Trust it only on your
-own computers; anyone holding its key (in that folder) could make
-certificates your computer believes.
+With homeCore's own (self-signed) certificate, Chrome says the connection
+isn't private the first time. **Advanced › Proceed** is enough: installing
+over USB works on the page all the same. To stop the warning, trust homeCore's
+certificate on the computer you flash from, as
+[HTTPS](../getting-started/https.md#trusting-it-on-a-device) describes. With a
+Let's Encrypt certificate (`HC_TLS_MODE=dns`), open the page at your domain,
+`https://<domain>:6443`, and there's no warning.
 
 #### Other ways
 

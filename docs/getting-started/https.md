@@ -152,6 +152,18 @@ HC_KEY_FILE=/certs/home.key
 Replace the files before they run out: the proxy picks up new ones within
 five minutes, and warns from 14 days before the end.
 
+## More pages behind the same certificate
+
+`HC_PROXY_ROUTES` serves more ports, each passed to its own address, comma
+separated. For ESPHome's Device Builder on this machine:
+
+```bash
+HC_PROXY_ROUTES=6443=127.0.0.1:6052
+```
+
+Then `https://<this machine>:6443` opens it, with the same certificate as the
+app. See [ESPHome](../plugins/esphome.md#https-in-front-of-the-device-builder).
+
 ## From away from home: Tailscale
 
 [Tailscale](https://tailscale.com) gives the machine a name on your own
@@ -173,6 +185,7 @@ Tailscale. Turn on HTTPS for your tailnet first, in Tailscale's admin console
 | `HC_HTTPS_PORT` | `8443` | The https port |
 | `HC_TLS_MODE` | `self-signed` | `self-signed`, `dns`, `http` or `files` |
 | `HC_ADDRESSES` | | More names and addresses for the self-signed certificate |
+| `HC_PROXY_ROUTES` | | More ports: `<port>=<address>:<port>`, comma separated |
 | `HC_DOMAIN` | | The name for Let's Encrypt |
 | `HC_DNS_PROVIDER`, `HC_DNS_TOKEN`, `HC_DNS_SECRET` | | For `dns` |
 | `HC_ACME_EMAIL` | | Let's Encrypt's renewal warnings |
