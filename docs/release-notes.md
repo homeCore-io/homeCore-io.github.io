@@ -30,6 +30,89 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.113, hc-espresense v0.1.7, hc-wled v0.2.3, 2026-12-17
+
+Time and date pickers that match the app, and a choice of 12- or 24-hour
+clock.
+
+- **The app's own time and date pickers.** Times and dates are typed
+  (`6`, `630`, `6:30pm`, `noon`, `today`, `12/25`) or picked from a
+  popover in the app's colours: hours, minutes and AM/PM, or a month.
+  Arrow keys step them. They replace the browser's grey boxes in Alerts,
+  Audit, automations, displays, rotations and the rule editor, and in
+  ESPresense's times of day and WLED's timers.
+- **6:00 PM or 18:00.** Choose under Units, on your own page or in the
+  You menu. It starts from your browser's language, and every time the app
+  shows follows it, ESPresense's times of day included.
+- **Plugin screens match the app.** Their dropdowns and text fields take
+  the app's style, and plugins can use the app's pickers.
+- **ESPresense: the room's scenes fit the page.** The people-and-scenes
+  grid has a row per time of day and a column per person, so adding times
+  of day no longer pushes the page off the right edge. On a phone each
+  time of day is stacked. A start now reads "Start time" or "By the sun".
+
+### Upgrade notes
+
+Update the app, then ESPresense and WLED from the Catalog. Plugins
+updated before the app still work, with the browser's own time inputs.
+Nothing to change in settings.
+
+### Release matrix
+
+**Tagged:** app `v0.1.113`; in the plugin registry `hc-espresense-v0.1.7`
+and `hc-wled-v0.2.3`. Core is unchanged (v0.3.13).
+
+---
+
+## v0.3.13 and plugin updates, 2026-12-17
+
+The log says what happened, to what, and why. Core, every plugin and the
+SDKs, released together.
+
+- **Every line names what it is about.** A device, bridge, camera,
+  plugin, rule, file or address is named in the message itself, not only
+  in its details.
+- **Every warning and error says why, and what happens next.** For
+  example, "Failed to load config" now reads "Could not load the settings
+  file … : (the reason). The plugin stops; fix the file and start it
+  again". Lines say whether something is tried again, and when, or what to
+  do about it.
+- **Plugin restarts say why.** The log says which plugin stopped, with its
+  exit code or signal in words (for example "killed: out of memory, or by
+  someone"), how long it ran, and when it starts again. A plugin restarted
+  on purpose, or after its settings changed, is no longer a warning.
+- **The broker's lines name the client and its address.** A refused login
+  says whose and why, as a warning. A client that disconnects or drops off
+  is ordinary information, no longer an error. Bookkeeping such as each
+  new connection and subscription is no longer in the normal log.
+- **Levels fit.** A command a device refused, or a broker hiccup while
+  homeCore restarts, is no longer an error. Z-Wave battery devices going
+  to sleep and waking are no longer in the normal log; a node that goes
+  dead is a warning.
+- **No secret links in the log.** A calendar's link, and the address a
+  rule or script calls, are logged by host only, since a private link
+  carries its key.
+
+### Upgrade notes
+
+Update core first, then the plugins from the Catalog. Nothing else
+changes: settings, devices and automations are as before. Scripts or
+alerts that match on the exact text of a log line may need their pattern
+updated.
+
+### Release matrix
+
+**Tagged:** `v0.3.13` (core, with the Rust SDK 0.6.17), and in the plugin
+registry: `hc-caseta-v0.2.2`, `hc-ecowitt-v0.2.1`, `hc-espresense-v0.1.6`,
+`hc-hue-v0.3.6`, `hc-isy-v0.2.1`, `hc-lutron-v0.2.2`, `hc-mysa-v0.2.1`,
+`hc-nuheat-v0.2.1`, `hc-reolink-v0.2.1`, `hc-roku-v0.2.1`,
+`hc-sonos-v0.2.1`, `hc-thermostat-v0.2.1`, `hc-weather-v0.2.1`,
+`hc-wled-v0.2.2`, `hc-yolink-v0.2.3`, `hc-zwave-v0.2.1`, and hc-matter
+`v0.2.2`. The Python SDK `v0.5.16` and .NET SDK `v0.4.15` are tagged
+only. The app, ESPHome and the Assistant are unchanged.
+
+---
+
 ## hc-hue v0.3.5, 2026-12-17
 
 - **Hue starts even when it can't find the bridge on the network.** A
