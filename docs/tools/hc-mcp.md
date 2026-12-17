@@ -218,13 +218,13 @@ The Assistant is hc-mcp running as the homeCore plugin `plugin.mcp`. It needs co
 
 ### Access
 
-homeCore writes the plugin's config file (its `[homecore]` table holds the broker login) and mints the plugin its own REST key on every start, because the manifest lists `api_scopes`. There is nothing to paste besides the Claude API key. homeCore never gives a plugin `users:write` or `api_keys:admin`.
+homeCore writes the plugin's config file (its `[homecore]` table holds the broker login) and mints the plugin its own REST key on every start, because the manifest lists `api_scopes`. There is nothing to paste besides the Claude API key. homeCore never gives a plugin `users:write` or `api_keys:admin`, so the plugin's own key is never an admin's. An admin may paste an admin API key in the settings (from hc-mcp 0.2.3): an admin's chat then uses it, and is offered the admin-only tools (logs, broker connections and deny list, plugin runtimes, backups). Without it those tools are not offered.
 
 homeCore also adds the verified caller to every action. The chat offers a person a tool only when all three hold:
 
 1. The tool's category is switched on in the Assistant's settings. Reading is always on.
 2. The person asking holds the tool's scopes (and the admin role, for an admin-only tool).
-3. The plugin's own key holds them too.
+3. The key the chat uses holds them too: the plugin's own key, or for an admin the admin API key when one is set.
 
 A household member can therefore ask questions and turn things on and off, but can't change automations.
 
@@ -236,6 +236,7 @@ An admin sets these in **Settings › Plugins › Assistant**. The plugin keeps 
 |---|---|---|
 | Claude API key | none | From console.anthropic.com |
 | Model | Claude Sonnet 5.5 | Claude Sonnet 5.5, Claude Opus 5.5, Claude Haiku 4.5 |
+| Admin API key | none | An API key with an admin's scopes; checked against `GET /api/v1/diagnostics` before it is saved |
 | Control devices | on | Category `device_commands` |
 | Make and change automations | on | Category `rule_mutations` |
 | Locks, doors and security | off | A device command, scene, automation or plugin action that touches a device marked Security needs this as well |

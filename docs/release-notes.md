@@ -30,6 +30,34 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-mcp v0.2.3 (the Assistant), 2026-12-17
+
+Admins' chats can read what homeCore keeps to admins.
+
+- **Admin API key.** homeCore never makes the Assistant's own access an
+  admin's, so its chat couldn't read homeCore's logs, who is connected to
+  the broker, the plugin runtimes or the backups. An admin can now paste an
+  admin API key on the Assistant's settings page, under **Admin access**.
+  The Assistant checks it with homeCore before saving it, and keeps it like
+  the Claude API key: in its own data folder, never sent back to a browser.
+  An admin's chat uses it and can then answer questions such as "what's in
+  the log about Z-Wave?". A household member's chat never uses it. See
+  [Admin access](./plugins/assistant.md#admin-access).
+- Without the key, those admin tools are no longer offered in a chat,
+  where they could only fail.
+
+### Upgrade notes
+
+Update the Assistant from the Catalog. The admin key is optional: without
+it, the Assistant works as before.
+
+### Release matrix
+
+**Tagged:** `v0.2.3` in hc-mcp. Core and everything else are unchanged by
+this tag.
+
+---
+
 ## v0.3.12, 2026-12-17
 
 Plugins whose settings file has no broker password are given one, so they

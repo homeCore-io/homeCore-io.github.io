@@ -56,6 +56,7 @@ saved, with a **Replace** button.
 |---|---|---|
 | Claude API key | none | The key the chat uses. Without it the chat can't answer. |
 | Model | Claude Sonnet 5.5 | Also offered: Claude Opus 5.5 and Claude Haiku 4.5. |
+| Admin API key | none | Optional. Lets an admin's chats read what homeCore keeps to admins. See [Admin access](#admin-access). |
 | Answer questions | always on | Devices, rooms, history, what ran and why. |
 | Control devices | on | Lights, scenes, thermostats, rotations and other devices. |
 | Make and change automations | on | Create, edit, turn on or off, and delete automations. |
@@ -92,6 +93,23 @@ A request that touches a device that counts for security is refused while
 Playing a rotation on a lock or door counts too.
 
 Running other plugins' actions is off and has no switch on the page yet.
+
+### Admin access
+
+homeCore never makes the plugin's own access an admin's, so on its own the
+chat can't read homeCore's logs, who is connected to the broker, the plugin
+runtimes or the backups. To let an admin's chats read them:
+
+1. In **Settings › People › API keys**, make a key for yourself, choosing
+   **Everything you can do**.
+2. Paste it into **Admin API key** on the Assistant's settings page and press
+   **Save**. The Assistant checks it with homeCore first, and refuses a key
+   homeCore doesn't know or one that isn't an admin's.
+
+Only chats with an admin use it. A household member's chat keeps the
+plugin's own access, whatever is set here. What the chat reads with it, a log
+included, goes to Anthropic when it is needed to answer. **Remove** takes the
+key away again; revoke it in API keys too if it is no longer needed.
 
 Asked how to install homeCore, add a plugin, a runtime or a person, or write
 a plugin, it reads the matching [homeCore skill](../tools/skills.md) and walks
