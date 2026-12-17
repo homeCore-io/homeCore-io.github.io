@@ -30,6 +30,33 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.3.12, 2026-12-17
+
+Plugins whose settings file has no broker password are given one, so they
+can still sign in once the broker asks for logins.
+
+- **No plugin is locked out of the broker.** A plugin set up before
+  homeCore gave each plugin its own broker password, or set up by hand,
+  could have none in its settings file. While the broker only listened on
+  homeCore's own machine with no logins, that never showed. Once the broker
+  asks for logins, for example after opening it to the network for
+  ESPresense nodes, such a plugin was refused and restarted over and over.
+  homeCore now gives any installed plugin without a password its own, when
+  homeCore starts and when the plugin is reinstalled, and keeps the rest of
+  its settings as they are.
+
+### Upgrade notes
+
+Nothing to change. Update core as usual: a plugin that was being refused
+signs in after the update.
+
+### Release matrix
+
+**Tagged:** `v0.3.12` (core). The plugins, the SDKs, Matter, the Assistant
+and hc-tui are unchanged by this tag.
+
+---
+
 ## hc-espresense v0.1.5, 2026-12-17
 
 Fixes from a review of the whole plugin. Needs core v0.3.11, as before.
