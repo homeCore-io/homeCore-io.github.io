@@ -30,6 +30,30 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-espresense v0.1.4, 2026-12-17
+
+Nodes that miss a pairing are caught, and automations can use rooms,
+people and times of day by name. Needs core v0.3.11, as before.
+
+- **Nodes that don't recognise a phone are fixed for you.** Every few
+  minutes, and after a node starts or a pairing changes, the plugin
+  asks each node which pairings it holds. When one is missing it sends
+  the pairing again. If that doesn't take, it restarts the node, and if
+  the node still doesn't recognise the device, the Nodes list says so
+  and a notice tells you what to do.
+- **Rooms and people are lists in automations.** A person's room, and
+  who is in a room, are now picked from a list of your rooms and
+  people, so a trigger reads "John's phone room becomes Living Room"
+  and a condition "room is Living Room", with no names to type.
+- **A Time of day device.** It shows the current time of day from your
+  plugin settings, so an automation can trigger when it becomes
+  Evening, or check that it is Night.
+- **Rooms take actions.** An automation step can ask a room to run the
+  scene it would pick for who is there now, to stop or start following
+  people, or to hold its lights as they are and release them again.
+
+---
+
 ## hc-espresense v0.1.3, 2026-12-16
 
 A small change to the plugin page. Needs core v0.3.11, as before.
