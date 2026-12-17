@@ -30,6 +30,51 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.111, 2026-12-17
+
+Copy buttons work when homeCore is reached over plain http.
+
+- **Copy works on the home network.** Browsers only let a page copy over
+  https, or on the computer it runs on. On a house reached at its plain
+  http address, the Copy buttons for a new API key, a display's key, an
+  MQTT device login's password and an automation's webhook address copied
+  nothing, and the API key's even said Copied. They now copy there too, and
+  if the browser still won't, they say so and ask you to select the text
+  and copy it by hand.
+- **Updates under the hood.** Vite 8.3.8, which fixes a reported security
+  issue in the build tool, and the app's image is built from Google's
+  mirror of Docker Hub.
+
+### Upgrade notes
+
+Nothing to change. An API key copied with the old button may not have been
+copied at all: if a key doesn't work, give it a new secret in **Settings ›
+People › API keys** and copy that.
+
+### Release matrix
+
+**Tagged:** `v0.1.111` (app). Core, plugins, the SDKs, Matter, the
+Assistant and hc-tui are unchanged by this tag.
+
+---
+
+## hc-mcp v0.2.4 (the Assistant), 2026-12-17
+
+- **Clearer when an admin key is refused.** Pasting something that isn't a
+  homeCore API key is refused at once and says so, and a revoked or expired
+  key is told apart from one homeCore doesn't know.
+
+### Upgrade notes
+
+Update the Assistant from the Catalog.
+
+### Release matrix
+
+**Tagged:** `v0.2.4` in hc-mcp. Core and everything else are unchanged by
+this tag.
+
+---
+
 ## hc-mcp v0.2.3 (the Assistant), 2026-12-17
 
 Admins' chats can read what homeCore keeps to admins.
