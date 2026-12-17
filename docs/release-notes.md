@@ -30,6 +30,32 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-hue v0.3.5, 2026-12-17
+
+- **Hue starts even when it can't find the bridge on the network.** A
+  bridge added on the plugin's page is remembered by homeCore with its
+  address and key. If the plugin's search found nothing at start (the
+  network search came up empty, and Philips' lookup was refusing), it
+  stopped before using that remembered bridge, and restarted every two
+  minutes with Hue down. It now runs the bridges it remembers.
+- **No bridge at all is said on the page.** The plugin keeps running and
+  shows "No Hue bridge yet", so one can be added there.
+- **Hue devices are kept when no bridge is running.** Until a bridge has run
+  since the plugin started, it never removes Hue devices. Removing a bridge
+  on the page still removes its devices.
+
+### Upgrade notes
+
+Update the Hue plugin from the Catalog.
+
+### Release matrix
+
+**Tagged:** `hc-hue-v0.3.5` in the core repository, in the plugin registry
+as `plugin.hue`. Core, the app and the other plugins are unchanged by this
+tag.
+
+---
+
 ## hc-esphome v0.1.5, 2026-12-17
 
 - **Asks for the Device Builder's sign-in when it needs one.** If the Device
