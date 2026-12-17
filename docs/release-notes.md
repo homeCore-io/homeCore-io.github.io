@@ -30,6 +30,52 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.112, 2026-12-17
+
+homeCore opens over https from the start.
+
+- **https on port 8443.** A new container, `hc-proxy`, serves the app at
+  `https://<this machine>:8443` with a certificate homeCore makes for itself.
+  - It holds the machine's name, `.local` names and addresses, and is remade
+    when the machine gets a new address.
+  - It can only vouch for homeCore, not for other sites.
+  - Browsers warn until a device trusts it. The proxy's log gives its
+    fingerprint to check, and the certificate downloads from
+    `https://<this machine>:8443/.well-known/homecore/certificate.crt`.
+  - `http://<this machine>:3001` keeps working.
+- **A certificate every device trusts, renewed on its own.** Set a domain and
+  your DNS provider (Cloudflare, DuckDNS, deSEC, Porkbun or Route 53) in
+  `.env`, and the proxy gets one from Let's Encrypt. Nothing has to reach
+  your house from the internet. Your own certificate files work too.
+- **ESPHome's Device Builder behind the same certificate.**
+  `HC_PROXY_ROUTES=6443=127.0.0.1:6052` serves it over https on port 6443,
+  for installing on a board over USB from the browser. This replaces the
+  separate Caddy and its own certificate authority in `compose.esphome.yml`.
+
+See [HTTPS](getting-started/https.md).
+
+### Upgrade notes
+
+- Download `compose.yml` (or `compose.host.yml`) again: the `proxy` service
+  is new. Then `docker compose up -d`.
+- The proxy uses host networking and port 8443. Set `HC_HTTPS_PORT` in `.env`
+  if 8443 is taken.
+- If you ran `compose.esphome.yml` with `--profile https`, first run
+  `docker rm -f esphome-https`, since it holds port 6443. Then add
+  `HC_PROXY_ROUTES=6443=127.0.0.1:6052` to the `.env` beside `compose.yml`.
+  Devices that trusted the old ESPHome certificate need homeCore's instead.
+- Not yet in the app: a page showing the certificate and any renewal
+  problem. Until then, `docker logs hc-proxy` shows both.
+
+### Release matrix
+
+**Tagged:** `v0.1.112` (app), which publishes `ghcr.io/homecore-io/hc-web-svelte`
+and the new `ghcr.io/homecore-io/hc-proxy`. The compose files in
+homeCore-io/docker add the proxy. Core, plugins, the SDKs, Matter, the
+Assistant and hc-tui are unchanged.
+
+---
+
 ## App v0.1.111, 2026-12-17
 
 Copy buttons work when homeCore is reached over plain http.
