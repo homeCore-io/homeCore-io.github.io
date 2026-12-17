@@ -30,6 +30,38 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.3.14, hc-zwave v0.2.2, hc-yolink v0.2.4, 2026-12-17
+
+Security updates to the libraries homeCore is built from. Nothing changes
+in how homeCore works.
+
+- **Restore uses the current ZIP library.** Restore already skipped any
+  archive entry that would land outside its folder; that is unchanged, and
+  checked again against crafted archives.
+- **A password with accents or other non-ASCII letters can't upset the
+  login check.** Before, such a password could crash the check instead of
+  being refused.
+- **Current TLS libraries throughout.** homeCore's connections out (weather,
+  calendars, email) and the built-in broker's TLS code are on current
+  versions, all on one crypto library. Sign-in tokens use the same one,
+  which removes an RSA library with an open advisory. homeCore never signed
+  with RSA.
+- **No MQTT-over-TLS code in core or plugins.** Nothing in homeCore used
+  it, and it carried an old certificate library.
+
+### Upgrade notes
+
+Update core, then Z-Wave and YoLink from the Catalog. Sign-ins, settings,
+devices and automations are as before.
+
+### Release matrix
+
+**Tagged:** `v0.3.14` (core, with the Rust SDK 0.6.18), and in the plugin
+registry `hc-zwave-v0.2.2` and `hc-yolink-v0.2.4`. The app and other
+plugins are unchanged.
+
+---
+
 ## App v0.1.113, hc-espresense v0.1.7, hc-wled v0.2.3, 2026-12-17
 
 Time and date pickers that match the app, and a choice of 12- or 24-hour
