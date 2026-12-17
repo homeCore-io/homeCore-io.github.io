@@ -30,6 +30,45 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-espresense v0.1.5, 2026-12-17
+
+Fixes from a review of the whole plugin. Needs core v0.3.11, as before.
+
+- **Settings survive a power cut.** The plugin's setup (people, rooms,
+  times of day) is written to disk safely, so a power cut while saving
+  can't leave it empty. Only homeCore's own user can read the file, since
+  it holds the phones' pairing keys.
+- **Late times of day start on the right day.** A time of day set to start
+  after midnight, such as sunset plus 4 hours on Fridays only, began a day
+  early.
+- **Holding a room works everywhere.** An automation's **Hold as is** now
+  also holds rooms set to follow the time of day, and the hold ends when
+  someone comes or goes, as described.
+- **No stale scenes.** When the plugin checked whether a room was changed by
+  hand, it could then run a scene that no longer applied, for someone who
+  had already left. It now checks again first.
+- **Stopping tracking someone tidies up.** They leave every room's time of
+  day scenes too, so the room can still be saved.
+- **Node settings.**
+  - A setting stored on a node outside the range the page takes no longer
+    blocks saving the others.
+  - Two quick saves to the same node can't undo each other.
+- **Pairing check.**
+  - A node that misses a newly paired phone gets help again.
+  - A node with no known address says so on the page.
+  - Forgetting a node clears its warning.
+- **Time of day changes are never missed** when the plugin is busy.
+- **The plugin page.**
+  - **Stop** ends pairing on the node it started on.
+  - Errors reading homeCore's modes, or checking a node's pairings, are
+    shown.
+  - The answer to an action stays in view at the top of the page.
+  - The calibration list keeps its order while open.
+  - A node whose state isn't known can be forgotten.
+  - On a phone, wide tables scroll on their own.
+
+---
+
 ## hc-espresense v0.1.4, 2026-12-17
 
 Nodes that miss a pairing are caught, and automations can use rooms,
