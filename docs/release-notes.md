@@ -30,6 +30,49 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.114, 2026-12-18
+
+A faster app on a busy house, and less sent over the network.
+
+- **Busy houses stay smooth.** One device changing used to make the app
+  work out the whole page again. Now only what that device shows is
+  redrawn. With 300 devices changing ten times a second, Home went from
+  keeping the browser busy almost all the time to about a sixth of it.
+- **The house is sent once at start.** The device, room, scene and alert
+  lists come with the live connection, no longer downloaded a second time
+  beside it. A homeCore too old to send them that way still gets them as
+  before.
+- **Tabs left in the background let go.** A tab hidden for five minutes
+  stops listening to the house and catches up at once when shown again.
+  Settings pages that check for changes every few seconds wait while
+  hidden. A plugin's log fetches only its new lines.
+- **Reconnecting is spread out.** When homeCore restarts, screens no longer
+  all reconnect at the same moment.
+- **https is compressed.** Through hc-proxy, the app's pages, homeCore's
+  answers and plugins' screens are compressed: a house's device list is
+  about eight times smaller. Live events, video and pictures are passed
+  through as they were.
+- **Camera thumbnails are fetched at their own size.** The console's
+  camera thumbnails ask go2rtc for a picture as wide as they are, no longer
+  the camera's full picture every eight seconds. A go2rtc too old to resize
+  sends the full picture, as before. The big view does the same at its size
+  when live video isn't playing.
+- **Smaller fixes.** A running timer counts down every second in its
+  details. UI extension files are fetched again only when they change.
+
+### Upgrade notes
+
+Update the app. If you use https, update hc-proxy too
+(`ghcr.io/homecore-io/hc-proxy`) to get compression; the previous one
+still works with this app. Nothing to change in settings.
+
+### Release matrix
+
+**Tagged:** app `v0.1.114` (with hc-proxy `v0.1.114`). Core is unchanged
+(v0.3.14), and so are the plugins.
+
+---
+
 ## v0.3.14, hc-zwave v0.2.2, hc-yolink v0.2.4, 2026-12-17
 
 Security updates to the libraries homeCore is built from. Nothing changes
