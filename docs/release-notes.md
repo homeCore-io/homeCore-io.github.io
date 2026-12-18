@@ -30,6 +30,40 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.116, hc-wled v0.2.4, hc-yolink v0.2.5, hc-ecowitt v0.2.2, 2026-12-18
+
+Nothing scrolls sideways on a phone any more, on homeCore's own pages or a
+plugin's.
+
+- **Tables turn into cards on a phone.** On plugin pages (Hue bridges,
+  WLED controllers, YoLink and Ecowitt sensors, ESPresense) and the MQTT
+  page, each row of a table becomes a card on a phone: its name on top, and
+  each value under its column's heading. Before, the table scrolled
+  sideways inside the page.
+- **Filter chips wrap.** On Devices, Scenes, Automations and Add a card the
+  chips go onto a second line instead of scrolling sideways.
+- **Settings files wrap.** homeCore's and each plugin's settings file wrap
+  long lines on a phone.
+- **Rows that scroll on purpose still do:** the Console's favorites, room
+  tabs, camera filters, and a plugin page's tabs.
+- **For plugin authors:** a table with `class="hc-table"` becomes cards on
+  a phone by itself; `hc-table keep` stays a grid. The plugin screen README
+  has a new Phones section, and core's CI now fails a plugin screen with a
+  fixed width wider than a phone or a table that stays wide.
+
+### Upgrade notes
+
+Update the app. Hue and ESPresense tables become cards with the app alone;
+update WLED, YoLink and Ecowitt from the Catalog for theirs.
+
+### Release matrix
+
+**Tagged:** `v0.1.116` (app and hc-proxy images); in the plugin registry
+`hc-wled-v0.2.4`, `hc-yolink-v0.2.5`, `hc-ecowitt-v0.2.2`. Core is
+unchanged (v0.3.14).
+
+---
+
 ## hc-espresense v0.1.8, 2026-12-18
 
 People stay in their room while their phone is quiet, and a calibration
