@@ -9,8 +9,15 @@ const config: Config = {
   tagline: 'Home automation that runs on your own hardware',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
+  // The two v4 flags that "v4: true" meant in 3.9. In 3.10 that shortcut
+  // also turns on fasterByDefault (needs @docusaurus/faster, which this
+  // site does not use), MDX for .md files (the blog's <!-- truncate -->
+  // would break) and per-site storage keys (resets saved theme choices).
   future: {
-    v4: true, // Improve compatibility with the upcoming Docusaurus v4
+    v4: {
+      removeLegacyPostBuildHeadAttribute: true,
+      useCssCascadeLayers: true,
+    },
   },
 
   // The production url. This is the custom domain configured in the repo's
