@@ -30,6 +30,36 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.117, hc-espresense v0.1.9, 2026-12-18
+
+No more sideways scrolling on an iPhone after tapping a field, and a node's
+ESPresense settings show what it is really running.
+
+- **iPhone: pages stay at their size.** Safari zooms in when a text field
+  smaller than 16 px is tapped, and doesn't zoom back out, so every page
+  after that scrolled sideways. On a touch screen every text field, search
+  box and dropdown is now at least 16 px, on plugin screens too.
+- **ESPresense: a node's settings show what it runs.** A setting changed
+  from the plugin (reach, receiver offset) is used by the node at once but
+  not saved on it, and the node's settings form showed the old saved value.
+  The form now shows the value in use; where the node has something else
+  saved, it says so, since a restart brings that back. Use now applies a
+  change at once; Save and restart keeps it on the node, together with any
+  other value in use it hadn't saved.
+
+### Upgrade notes
+
+Update the app, and ESPresense from the Catalog. If you changed a node's
+reach or receiver offset from the plugin before, open its settings: where
+it says the saved value differs, press Save and restart to keep it.
+
+### Release matrix
+
+**Tagged:** `v0.1.117` (app and hc-proxy images); in the plugin registry
+`hc-espresense-v0.1.9`. Core is unchanged (v0.3.14).
+
+---
+
 ## App v0.1.116, hc-wled v0.2.4, hc-yolink v0.2.5, hc-ecowitt v0.2.2, 2026-12-18
 
 Nothing scrolls sideways on a phone any more, on homeCore's own pages or a
