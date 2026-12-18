@@ -30,6 +30,46 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.115, 2026-12-18
+
+Editing automations and scenes: parts stay open, saving closes the form,
+scenes can be copied, and a round of fixes in both editors.
+
+- **Parts of a rule stay open while you fill them in.** Choosing a device
+  in a trigger, check or step no longer closes it, and adding or moving a
+  step no longer closes the others. A part opens when added or pressed and
+  closes only when you close it.
+- **Saving closes the form.** Saving a scene or a rotation goes back to its
+  list. On a phone, saving a helper or a notification channel does too.
+- **Copy a scene.** Copy… in a scene's editor starts a new scene from it,
+  named after it ("Movie night copy"), with any changes not yet saved. The original stays
+  as it was saved.
+- **Scene fixes.** A device removed from homeCore can be taken out of a
+  scene, and Try it carries on past a device that fails, saying which. An
+  off light is captured as off, without its colour (which turns many bulbs
+  on). "Set to how they are now" keeps settings beyond the first few. A
+  setting such as mute can be left as it is. A device with nothing to set
+  can't be saved. Sorting by last run keeps scenes never run last, and
+  acting on several scenes acts only on those still shown.
+- **Automation fixes.** Saving a rule someone deleted while you edited it
+  makes it again. JSON typed in the JSON tab can be saved, and Discard asks
+  before throwing it away. A sunrise or sunset trigger can be set to before
+  at 0 minutes. An empty "Otherwise, if", a scene not chosen and a by-mode
+  step not set yet are each named before saving. A draft left on an older
+  version of a rule is offered rather than dropped. A step's on/off stays
+  with it when it moves.
+
+### Upgrade notes
+
+Update the app. Nothing to change in settings.
+
+### Release matrix
+
+**Tagged:** app `v0.1.115` (with hc-proxy `v0.1.115`). Core is unchanged
+(v0.3.14), and so are the plugins.
+
+---
+
 ## App v0.1.114, 2026-12-18
 
 A faster app on a busy house, and less sent over the network.
