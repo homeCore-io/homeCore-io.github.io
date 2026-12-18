@@ -30,6 +30,37 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-espresense v0.1.8, 2026-12-18
+
+People stay in their room while their phone is quiet, and a calibration
+that would lose them is pointed out.
+
+- **Kept in their room while no node hears them.** A phone lying still can
+  go quiet for a minute or more, and its owner dropped out of the room.
+  Now someone heard by no node stays in the room they were last in for two
+  minutes more, unless another room's node hears them. Change it under
+  Rooms, "When no node hears them, kept in their room for"; 0 is the old
+  way. It never lasts past "Away after".
+- **A calibration far from a phone's is pointed out.** A phone held right
+  against a node while calibrating reads about -46 dBm instead of about
+  -60 at 1 m. Its distances then read about three times too long, and
+  nodes stop reporting it past their reach. The calibrate panel now says
+  to hold it 1 m from the node, warns when the value is louder than -50 or
+  quieter than -80 dBm, and a person saved like that shows "check its
+  calibration". If someone often drops out of rooms, calibrate their phone
+  again at 1 m.
+
+### Upgrade notes
+
+Update ESPresense from the Catalog. The new setting starts at 120 seconds.
+
+### Release matrix
+
+**Tagged:** in the plugin registry `hc-espresense-v0.1.8`. Core is
+unchanged (v0.3.14), and so are the app and the other plugins.
+
+---
+
 ## App v0.1.115, 2026-12-18
 
 Editing automations and scenes: parts stay open, saving closes the form,
