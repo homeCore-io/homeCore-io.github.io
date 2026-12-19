@@ -30,6 +30,33 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-espresense v0.1.12, 2026-12-18
+
+A room can play a rotation as well as set a scene.
+
+- **Scene and rotation together.** Every choice a room makes (each
+  person's, the empty room's, and those by time of day) can now hold a
+  rotation beside its scene, or either one alone: set the lights and put on
+  the TV's next playlist when someone arrives. The scene goes first, then
+  the rotation plays its pick for now. Pick it under the scene, in "Also
+  play". A rotation with nothing for this time of day is noted, not an
+  error. Room setups from before load unchanged.
+- **Automations on arriving.** A room's setup points to triggering an
+  automation on the person's room, with a New automation link.
+
+### Upgrade notes
+
+Update ESPresense from the Catalog. It now asks to command devices, which
+playing a rotation needs: approve it when homeCore asks, or rotations fail
+with a note saying so.
+
+### Release matrix
+
+**Tagged:** in the plugin registry `hc-espresense-v0.1.12`. Core, the app
+and the other plugins are unchanged.
+
+---
+
 ## hc-espresense v0.1.11, 2026-12-18
 
 Arriving in a room shows sooner after leaving one whose node has a short
