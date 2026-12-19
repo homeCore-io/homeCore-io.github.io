@@ -30,6 +30,48 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-espresense v0.1.14, 2026-12-19
+
+A bug hunt: presence holds steadier, nodes are kept through restarts, and
+the plugin page catches mistakes before they are sent.
+
+- **Nodes kept through a restart.** A node unplugged while homeCore
+  restarts is kept and shown offline until it comes back, instead of having
+  its node and room devices removed (with their names and rooms).
+- **Steadier near a node's reach.** A node that reports someone less often
+  than every 5 s no longer drops them between two readings and moves them
+  next door.
+- **Rooms emptied cleanly.** Two people leaving a room together empty it,
+  without handing it to the second for a moment and running their scene. A
+  rotation queued behind a scene no longer plays after the room has moved
+  on.
+- **Last seen kept.** A person's last seen stays once they are away.
+- **Fewer false alarms.** Sending a node a value it already runs no longer
+  warns that it may have hung; a node missing a phone's pairing is
+  restarted at most three times, not every hour.
+- **Clocks going back.** The repeated hour no longer changes the time of
+  day back and forth.
+- **Rotations on the room.** A room device shows its last rotation and any
+  problem playing it, as the plugin page does.
+- **Safer page.** An empty calibration can't be saved (it sent 0 dBm),
+  node settings are checked against their range first, a node that hasn't
+  confirmed a setting says so, and saving a room only runs its scene when
+  its choices changed. A slow plugin shows its error instead of freezing
+  the page, and the day buttons fit on a phone.
+- **Clearer logs.** Moves name the person and say why: first heard, their
+  room's node stopped hearing them, or another node read nearer.
+
+### Upgrade notes
+
+Update ESPresense from the Catalog. Nothing to change.
+
+### Release matrix
+
+**Tagged:** in the plugin registry `hc-espresense-v0.1.14`. Core, the app
+and the other plugins are unchanged.
+
+---
+
 ## hc-mcp v0.2.6, 2026-12-19
 
 The Assistant knows ESPresense's smoothing.
