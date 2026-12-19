@@ -30,6 +30,38 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-espresense v0.1.10, hc-mcp v0.2.5, 2026-12-18
+
+homeCore's Assistant can troubleshoot and tune ESPresense room presence with
+you, the way it is done by hand.
+
+- **The Assistant knows how.** It ships a new guide, ESPresense tuning, and
+  reads it when someone asks why they show in the wrong room, keep flipping
+  between rooms, or an automation on presence didn't run. It works with you
+  one step at a time: you move the phones, it reads the nodes. It checks each
+  phone's calibration 1 m from a node, evens out the nodes' receivers with
+  offsets, looks at placement and reach, checks people where they really sit,
+  and saves the settings on the nodes once they work. It asks before
+  changing anything.
+- **ESPresense: readings for tuning.** A new read-only action averages each
+  phone's signal at each node over the last 30 s (a single reading swings by
+  a few dBm), and counts each person's room changes in the last hour.
+- **ESPresense: a node that has hung is spotted.** A setting sent to a node
+  that it doesn't confirm within 20 s is listed under the node and logged,
+  saying to power cycle it.
+
+### Upgrade notes
+
+Update ESPresense and the Assistant from the Catalog.
+
+### Release matrix
+
+**Tagged:** in the plugin registry `hc-espresense-v0.1.10`; hc-mcp `v0.2.5`
+(the Assistant). The skills repo has the new `espresense-tuning` skill.
+Core and the app are unchanged (v0.3.14, v0.1.117).
+
+---
+
 ## App v0.1.117, hc-espresense v0.1.9, 2026-12-18
 
 No more sideways scrolling on an iPhone after tapping a field, and a node's
