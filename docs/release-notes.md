@@ -30,6 +30,36 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-espresense v0.1.11, 2026-12-18
+
+Arriving in a room shows sooner after leaving one whose node has a short
+reach.
+
+- **A reading at the edge of a node's reach expires in 5 s.** A node stops
+  reporting someone who walks out of its reach, and its last reading used to
+  count for 30 s. Leaving a small room (a bathroom node with a 1 m reach,
+  last heard at 0.9 m), that stale reading kept beating the next room's
+  fresh one, and arriving there showed up to 30 s late. Now a last reading
+  at 80 % or more of the node's reach counts for 5 s once the node goes
+  quiet. Someone no other node hears still stays in their room as before,
+  and readings well inside a node's reach keep the full 30 s. The log says
+  when someone moved because they left a node's reach. Change it with
+  `edge_timeout_secs` under ESPresense's Settings; 0 turns it off.
+
+### Upgrade notes
+
+Update ESPresense from the Catalog. For quicker arrivals in every room,
+`switch_hold_secs` (how long another room must stay nearer before someone
+moves, default 5 s) can also go down to 2 or 3 s once the nodes are evened
+out.
+
+### Release matrix
+
+**Tagged:** in the plugin registry `hc-espresense-v0.1.11`. Core, the app
+and the other plugins are unchanged.
+
+---
+
 ## hc-espresense v0.1.10, hc-mcp v0.2.5, 2026-12-18
 
 homeCore's Assistant can troubleshoot and tune ESPresense room presence with
