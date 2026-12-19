@@ -30,6 +30,33 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-espresense v0.1.13, 2026-12-19
+
+Someone sitting where two nodes hear them stays in their room.
+
+- **Smoothed distances.** Rooms are now compared by each node's middle
+  reading over the last few seconds, not its latest one alone. A phone's
+  signal jumps a metre or so while it lies still, and one such reading used
+  to move someone sitting between two rooms to the other one and back a few
+  seconds later, dozens of times an hour.
+- **Walking in stays quick.** Walking into a room whose neighbour's node
+  still hears you moves you at most one reading (about 2 s) later; walking
+  out of a node's reach moves you as soon as before.
+- **New setting.** Settings › Smooth distances over, 6 s by default; 0
+  compares the latest reading alone.
+
+### Upgrade notes
+
+Update ESPresense from the Catalog. Nothing to change: smoothing is on with
+the new default.
+
+### Release matrix
+
+**Tagged:** in the plugin registry `hc-espresense-v0.1.13`. Core, the app
+and the other plugins are unchanged.
+
+---
+
 ## hc-roku v0.2.2, 2026-12-18
 
 Start a YouTube video from an automation.
