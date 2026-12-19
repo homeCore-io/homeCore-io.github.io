@@ -30,6 +30,32 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-espresense v0.1.15, 2026-12-19
+
+Leaving a room is seen in seconds.
+
+- **Walking out of a room.** A phone's distance jumps, so the last reading
+  a node sends as someone walks out can be well inside its reach, and the
+  plugin kept them in the room they had left for the whole timeout (30 s,
+  close to a minute in all). Now a node that usually reports someone every
+  couple of seconds and goes quiet for four of those gaps (6 s at least),
+  while another node still hears them, has stopped hearing them: the room
+  they walked into takes them at once. A missed reading or two doesn't
+  move anyone.
+- **Says why.** The move is logged with how long their room's node had
+  been quiet.
+
+### Upgrade notes
+
+Update ESPresense from the Catalog. Nothing to change.
+
+### Release matrix
+
+**Tagged:** in the plugin registry `hc-espresense-v0.1.15`. Core, the app
+and the other plugins are unchanged.
+
+---
+
 ## hc-espresense v0.1.14, 2026-12-19
 
 A bug hunt: presence holds steadier, nodes are kept through restarts, and
