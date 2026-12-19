@@ -30,6 +30,28 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-mcp v0.2.6, 2026-12-19
+
+The Assistant knows ESPresense's smoothing.
+
+- **Someone flipping between two rooms.** The ESPresense tuning skill now
+  spots a person flipping between rooms while sitting still from their room
+  history, and fixes it in order: update ESPresense to 0.1.13, even out the
+  nodes, smooth over longer, and only then raise the switching margin.
+- **All the timing settings.** It knows Smooth distances over and the
+  edge-of-reach timeout, with their defaults.
+
+### Upgrade notes
+
+Update the Assistant (hc-mcp) from the Catalog.
+
+### Release matrix
+
+**Tagged:** hc-mcp `v0.2.6`. Core, the app and the other plugins are
+unchanged.
+
+---
+
 ## hc-espresense v0.1.13, 2026-12-19
 
 Someone sitting where two nodes hear them stays in their room.
