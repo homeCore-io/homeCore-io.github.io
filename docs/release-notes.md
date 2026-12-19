@@ -30,6 +30,33 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-roku v0.2.2, 2026-12-18
+
+Start a YouTube video from an automation.
+
+- **Play a YouTube video.** A new automation step takes a YouTube link
+  (watch, youtu.be, Shorts, live or embed) or a video id, turns the Roku on
+  if it's off, and opens that video in the YouTube channel (never YouTube TV
+  or YouTube Kids). Anything that isn't a YouTube video is refused with a
+  note saying what it takes.
+- **Deep links for other channels.** Open a channel has two optional
+  fields, Content id and Media type, for a channel's own deep links.
+- **A launch right after turning on goes through.** A Roku TV says it is
+  on a moment before it takes requests again, and a channel opened then was
+  lost. A launch that gets no answer is now tried again after 2, 3 and 5 s.
+
+### Upgrade notes
+
+Update Roku from the Catalog. YouTube can take a while to open on a cold
+start; the video plays once it has.
+
+### Release matrix
+
+**Tagged:** in the plugin registry `hc-roku-v0.2.2`. Core, the app and the
+other plugins are unchanged.
+
+---
+
 ## hc-espresense v0.1.12, 2026-12-18
 
 A room can play a rotation as well as set a scene.
