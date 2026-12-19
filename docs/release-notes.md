@@ -30,6 +30,37 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-espresense v0.1.16, 2026-12-19
+
+A new look for the plugin page.
+
+- **At a glance.** Tiles at the top say who is home, which rooms are in
+  use, how many nodes are online and the time of day.
+- **Times of day as a timeline.** Today's times of day are a coloured band
+  with a marker for now, and each one lists its starts (weekdays, weekends,
+  by the sun). The editor shows the same band as you change it; days are
+  toggles in a row, a start is at a time or by the sun, and before or
+  after the sun is its own choice.
+- **Rooms, people and nodes as cards.** A room shows who is in it and
+  whether its scenes are on. A person shows their room, how near they are
+  to its node, and Rename, Calibrate and Stop tracking. A node shows how
+  long it has been up, what it hears and its reach. People and scenes,
+  Calibrate and a node's Settings open under their card.
+- **Setting up.** Enrolling a phone and setting up a node are numbered
+  steps. Seen nearby lists the nearest twelve, with Show all for the rest.
+
+### Upgrade notes
+
+Update ESPresense from the Catalog. Nothing to change; how presence works
+is unchanged.
+
+### Release matrix
+
+**Tagged:** in the plugin registry `hc-espresense-v0.1.16`. Core, the app
+and the other plugins are unchanged.
+
+---
+
 ## hc-espresense v0.1.15, 2026-12-19
 
 Leaving a room is seen in seconds.
