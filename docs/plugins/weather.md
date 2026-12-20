@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="We"
   kind="weather"
   summary="Turns the weather for a place into a homeCore device, with forecasts, air quality and warnings."
-  version="0.1.4"
+  version="0.2.1"
   runs="Under core (Rust)"
   talks="Open-Meteo, online"
   account="None"

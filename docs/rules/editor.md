@@ -51,6 +51,8 @@ The editor offers these kinds by name. Everything else is under "Something else"
 
 The alert, room and rotation choices appear only when your homeCore supports them.
 
+A part opens when you add or press it and stays open until you close it, so choosing a device or adding a step closes nothing. Times and dates are typed (`6`, `630`, `6:30pm`, `noon`, `today`, `12/25`) or picked from a popover, and arrow keys step them. They show in your 12- or 24-hour clock, set under Units on your own page.
+
 An if/otherwise step reads **If**, **Then**, **Otherwise, if** and **Otherwise**. Its question can be checks or a Rhai script ("Asks (a script)").
 
 The **JSON** tab shows the rule as homeCore stores it, and anything the visual editor can't draw is kept as written. The editor doesn't edit RON. A rule's page shows its RON, read-only, under **As text**.

@@ -44,7 +44,11 @@ directly, use its name, for example `/homecore:plugin-development`.
 - Two tools, `list_skills` and `read_skill`, list them and read one.
 
 The Assistant, hc-mcp's chat inside homeCore, knows the skills by name and
-reads the one that fits when someone asks how to do something.
+reads the one that fits when someone asks how to do something. For example,
+`espresense-tuning` (hc-mcp 0.2.5 and later) is how it helps when someone
+shows in the wrong room or flips between rooms: it reads the
+[ESPresense](../plugins/espresense.md) nodes while you move the phones, one
+step at a time, and asks before changing anything.
 
 ## Other assistants
 

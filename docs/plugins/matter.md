@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="MT"
   kind="hub"
   summary="Makes homeCore a Matter controller: lights, plugs, locks, blinds, thermostats, fans and sensors from any maker, over Wi-Fi, Ethernet or Thread."
-  version="0.1.3"
+  version="0.2.2"
   runs="In a Node.js plugin runtime"
   talks="Your network (Matter)"
   account="None"

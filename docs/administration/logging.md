@@ -11,6 +11,14 @@ homeCore logs with `tracing`. It can write to stderr, a rolling file, a
 separate rules file and remote syslog at the same time, each in its own
 format, and it keeps recent lines in memory for the live log.
 
+Since v0.3.13 every line names what it is about (a device, plugin, rule,
+file or address) in the message itself. Warnings and errors say why, and
+what happens next: whether it is tried again and when, or what to do. A
+plugin that stops is logged with its exit code or signal in words, how long
+it ran and when it starts again. Private links, such as a calendar's, are
+logged by host only. Scripts or alerts that match the exact text of an
+older line may need their pattern updated.
+
 ## Outputs at a glance
 
 | Output | Default | Best for |
