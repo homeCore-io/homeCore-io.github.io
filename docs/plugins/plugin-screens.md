@@ -141,7 +141,7 @@ use it from a checkout of that repository.
 | `host.config` | its settings file (admins): `get()`, `patch(section, values)`, `replaceTables(section, items)`, `restartPlugin()`. `replaceTables` replaces a whole array of tables such as `[[bridges]]`: give every row as `get()` returned it, with masked secrets left as they are (homeCore restores each from its own row); a key missing from a row is removed. `replaceTables` is absent before app 0.1.109. |
 | `host.store` | JSON documents the web app keeps for its screens, up to 2 MiB each, shared by everyone in the house who can see devices: `get(key)`, `put(key, value)`, `remove(key)` |
 | `host.fetch(path)` | homeCore's API (`path` under `/api/v1`) as the person using it, for anything else |
-| `host.units` | the units the person reads in: `show(value, unit)`, `toCore(value, unit)`, `subscribe(f)`. Absent before app 0.1.21. |
+| `host.units` | the units the person reads in: `show(value, unit)`, `toCore(value, unit)`, `subscribe(f)`. Since app 0.1.113 also `clock` (`'12h'` or `'24h'`) and `time('18:30')`, which gives `6:30 PM` or `18:30`. Absent before app 0.1.21. |
 | `host.ui` | the app's `confirm(...)`, `openDevice(id)`, `navigate(href)` |
 | `host.me` | who is using it: `name`, `role`, `isAdmin`, `can(scope)` |
 | `host.user` | the same person as homeCore names them: `username` and `role`. Absent before app 0.1.74. |
@@ -188,6 +188,48 @@ set host(h) {
   ...
 }
 ```
+
+With the sheet, a screen's dropdowns and text fields look like the app's.
+On a touch screen they are at least 16 px, so an iPhone doesn't zoom in
+when one is tapped.
+
+### Time and date pickers
+
+Since app 0.1.113, a screen can use the app's own pickers instead of the
+browser's:
+
+```html
+<hc-time-input value="18:30" label="Starts" step="5"></hc-time-input>
+<hc-date-input value="2026-12-17" min="2026-01-01"></hc-date-input>
+<hc-datetime-input value="2026-12-17T18:30"></hc-datetime-input>
+```
+
+Each keeps its `value` as the browser's inputs do (`HH:MM`, `YYYY-MM-DD`,
+`YYYY-MM-DDTHH:MM`), fires `input` and `change`, and follows the theme and
+the person's 12- or 24-hour clock. They also take `optional`, `disabled`,
+`min` and `max`. In an older app, check
+`customElements.get('hc-time-input')` and fall back to
+`<input type="time">`.
+
+## Phones
+
+Screens are used on phones 360 to 430 px wide, and nothing on them may make
+the page scroll sideways.
+
+- Give tables `class="hc-table"`. On a phone each row becomes a card: the
+  first cell is its title and every other value sits under its column's
+  heading. A table that must stay a grid, such as a schedule, takes
+  `hc-table keep` and scrolls inside its own box.
+- No fixed width of 400 px or more outside a `@media (min-width: …)` rule.
+  Use `max-width`, `minmax(0, 1fr)`, `flex-wrap: wrap`, `.hc-row` and
+  `.hc-grid`.
+- Break long ids and addresses with `overflow-wrap: anywhere`, and let rows
+  of chips or buttons wrap.
+
+`node sdk/ui/phone-guard.js plugins/<yours>/ui/src` checks this, and core's
+CI runs it on every plugin's screens. Something that gives way on a phone
+some other way says so with `/* phone-ok: why */` after the declaration, or
+`data-phone-ok` on the table.
 
 ## Each slot's contract
 

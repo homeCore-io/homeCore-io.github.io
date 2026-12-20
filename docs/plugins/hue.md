@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Hu"
   kind="lights"
   summary="Connects Philips Hue bridges to homeCore, with their lights, rooms, zones, scenes, sensors and switches as devices."
-  version="0.2.9"
+  version="0.3.6"
   runs="Under core (Rust)"
   talks="The bridge on your network"
   account="None"
@@ -331,6 +331,11 @@ If a bridge doesn't answer, its devices show offline, the Bridge not answering
 alert is raised, and the plugin keeps trying on each read. It recovers by
 itself when the bridge comes back. If the bridge moved to a new address,
 change it on the plugin's page.
+
+A bridge added on the plugin's page is remembered, so the plugin runs it
+even when the network search finds nothing at start. With no bridge at all,
+the plugin keeps running and its page says "No Hue bridge yet". Until a
+bridge has run, the plugin removes no Hue devices.
 
 If no bridge is found, homeCore and the bridge are probably on different
 networks, or multicast is blocked between them. Add the bridge by its address,

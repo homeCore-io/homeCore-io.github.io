@@ -152,6 +152,12 @@ HC_KEY_FILE=/certs/home.key
 Replace the files before they run out: the proxy picks up new ones within
 five minutes, and warns from 14 days before the end.
 
+## Compression
+
+Since hc-proxy v0.1.114, the app's pages, homeCore's answers and plugin
+screens are compressed; a house's device list is about eight times smaller.
+Live events, video and pictures pass through as they are.
+
 ## More pages behind the same certificate
 
 `HC_PROXY_ROUTES` serves more ports, each passed to its own address, comma

@@ -69,6 +69,7 @@ the plugin's page in the web app, and MCP clients can call them. See
 | [hc-nuheat](./nuheat) | Rust | NuHeat Signature floor-heating thermostats |
 | [hc-mysa](./mysa) | Rust | Mysa smart thermostats |
 | [hc-reolink](./reolink) | Rust | Reolink cameras, NVRs and Home Hubs |
+| [hc-espresense](./espresense) | Rust | Who is in which room, from ESPresense Bluetooth nodes |
 | [hc-matter](./matter) | TypeScript | Matter lights, plugs, locks, blinds, thermostats and sensors, in a Node.js [plugin runtime](./runtimes) |
 | [Assistant (hc-mcp)](./assistant) | Python | A chat about the house, in a Python [plugin runtime](./runtimes) |
 | [hc-esphome](./esphome) | Python | ESPHome boards: lights, switches, covers, fans, locks, climate, sensors and buttons, in a Python [plugin runtime](./runtimes) |

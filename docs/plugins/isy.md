@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="IS"
   kind="hub"
   summary="Connects a Universal Devices ISY or IoX controller to homeCore, so the Insteon and Z-Wave devices it runs show up on their own."
-  version="0.1.15"
+  version="0.2.1"
   runs="Under core (Rust)"
   talks="The controller on your network"
   account="The controller's login"

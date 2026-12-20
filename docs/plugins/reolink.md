@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Re"
   kind="cameras"
   summary="Connects Reolink cameras, NVRs and Home Hubs on your network, with detections, snapshots, spotlights, sirens, PTZ and live video."
-  version="0.1.7"
+  version="0.2.1"
   runs="Under core (Rust)"
   talks="Your network"
   account="Each device's login"

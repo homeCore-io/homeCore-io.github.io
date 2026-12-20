@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Lu"
   kind="lights"
   summary="Connects a Lutron RadioRA 2 main repeater to homeCore, so its dimmers, switches, shades, keypads and scenes become devices."
-  version="0.1.27"
+  version="0.2.2"
   runs="Under core (Rust)"
   talks="The main repeater on your network"
   account="The repeater's integration login"

@@ -69,6 +69,7 @@ const sidebars = {
           items: [
             'plugins/caseta',
             'plugins/ecowitt',
+            'plugins/espresense',
             'plugins/hue',
             'plugins/isy',
             'plugins/lutron',

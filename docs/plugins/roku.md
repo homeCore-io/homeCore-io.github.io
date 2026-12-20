@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Ro"
   kind="media"
   summary="Brings Roku players, TVs and soundbars into homeCore over Roku's External Control Protocol, each one as a media player."
-  version="0.1.16"
+  version="0.2.2"
   runs="Under core (Rust)"
   talks="Your network"
   account="None"
@@ -147,7 +147,7 @@ in `last_command_error`.
 | Navigation | `home`, `back`, `select`, `up`, `down`, `left`, `right`, `info`, `enter`, `backspace`, `find_remote` (where the Roku has one) |
 | Volume | `volume_up`, `volume_down` (both take `count`), `set_mute` (`muted`), `mute` (toggles) |
 | Live TV (TVs) | `channel_up`, `channel_down`, `tune` (`channel: "14.3"`) |
-| Channels and inputs | `launch_app` (`app`, `content_id`, `media_type`, `params`), `select_source` (`source`), `install_app` (`app_id`) |
+| Channels and inputs | `launch_app` (`app`, `content_id`, `media_type`, `params`), `play_youtube` (`video`, `media_type`), `select_source` (`source`), `install_app` (`app_id`) |
 | Raw input | `key` (`key`, `count`), `key_hold` (`key`, `hold_ms` from 100 to 10000), `key_down`, `key_up`, `text` (`text` up to 200 characters, `submit`) |
 
 Each Roku is offered only what it has. A soundbar gets no tuner, channel or
@@ -159,12 +159,27 @@ When one fails, the event's `error_code` is `control_disabled`,
 `unreachable`, `not_found`, `unsupported`, `invalid_params`, `stale` or
 `rejected`.
 
-Opening a channel on a Roku that is off turns it on first. Roku's Play key
+Opening a channel on a Roku that is off turns it on first. A Roku TV says it
+is on a moment before it takes requests again, so a launch that gets no
+answer is tried again after 2, 3 and 5 s. Roku's Play key
 toggles, so `play` and `pause` check what the Roku is doing before they press
 it, and `play_pause` simply toggles. `rewind` and `fast_forward` scan, getting
 faster with each press, and a Roku has no "next". `stop` presses Back to leave
 playback, and does nothing on an input or live TV, where Back would leave the
 input.
+
+`play_youtube` opens YouTube on one video. Give `video` as its link
+(`youtube.com/watch?v=…`, `youtu.be/…`, or a Shorts, live or embed link, on
+`www.`, `m.` or `music.`) or its 11-character id. Other parts of the link,
+such as a playlist or a start time, are ignored, and anything that isn't a
+YouTube video is refused with a note saying what it takes. It uses the
+channel named exactly YouTube, never YouTube TV or YouTube Kids, or YouTube's
+store id 837 when the Roku's channel list hasn't been read yet. YouTube can
+take a while to open from a cold start; the video plays once it has.
+
+`launch_app` takes a channel's own deep link as `content_id` and
+`media_type`, sent to the Roku as `contentID` and `MediaType`. Which ids a
+channel accepts is up to the channel.
 
 ```bash
 # Turn on and open Netflix (power goes first, whatever the order)
@@ -174,6 +189,9 @@ curl -X PATCH http://localhost:8080/api/v1/devices/roku.yk00xf435811/state \
 
 # Switch a TV to HDMI 1
   -d '{"action": "select_source", "source": "HDMI 1"}'
+
+# Play a YouTube video (turns the TV on first)
+  -d '{"action": "play_youtube", "video": "https://youtu.be/dQw4w9WgXcQ"}'
 
 # Type into a search box and submit
   -d '{"action": "text", "text": "the expanse", "submit": true}'
@@ -231,7 +249,8 @@ compact, standard and large sizes; the large one adds four one-tap channels.
 A Roku that isn't answering gets the app's offline look.
 
 In automations, a Roku step can open a channel (picked by its icon from that
-Roku's own channels), switch input, turn the Roku on or off, or press a
+Roku's own channels, with an optional content id and media type for a deep
+link), play a YouTube video from its link, switch input, turn the Roku on or off, or press a
 button a number of times. A [rotation](../rules/rotations.md) can also
 choose among a Roku's channels and inputs. Rotations need homeCore v0.1.130
 and app v0.1.93.
