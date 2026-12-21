@@ -30,6 +30,28 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.3.15, 2026-12-21
+
+A fix for automations that check a new helper.
+
+- **A new helper works in automations straight away.** A helper made
+  while homeCore was running (a switch, counter, number and so on) was
+  invisible to automation conditions until its value first changed or
+  homeCore restarted: a check on it failed with "not found" and the
+  automation didn't run. Conditions now see a helper the moment it is
+  made.
+
+### Upgrade notes
+
+Update the homeCore image. Nothing to change. If you worked around this
+by flipping a new helper once, that does no harm and is no longer needed.
+
+### Release matrix
+
+**Tagged:** core `v0.3.15`. The app and the plugins are unchanged.
+
+---
+
 ## hc-espresense v0.1.16, 2026-12-19
 
 A new look for the plugin page.
