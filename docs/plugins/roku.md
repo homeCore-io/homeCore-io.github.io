@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Ro"
   kind="media"
   summary="Brings Roku players, TVs and soundbars into homeCore over Roku's External Control Protocol, each one as a media player."
-  version="0.2.2"
+  version="0.2.3"
   runs="Under core (Rust)"
   talks="Your network"
   account="None"
