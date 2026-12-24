@@ -30,6 +30,47 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## v0.3.16 and plugin updates, 2026-12-24
+
+A slow device's answer now settles its own command. Core, every Rust
+plugin and the SDKs, released together.
+
+- **Fixed: a late answer marked the wrong command.** When a device was
+  slow, its answer could arrive after homeCore had sent it another
+  command, and homeCore took it as the answer to whichever command was
+  oldest. A Roku, Sonos or YoLink device could then show a command as
+  done that had failed, or failed that had worked. Now each command has
+  its own id and a plugin's answer names it, so it settles exactly that
+  command, or nothing if homeCore has stopped waiting on it.
+- **Automations and the unconfirmed list are right.** An automation's
+  run history and the list of commands a device hasn't confirmed reflect
+  what each device actually did, even when it answers late.
+- **Every plugin names its commands.** Caséta, Ecowitt, ESPresense, Hue,
+  ISY, Lutron, Mysa, NuHeat, Reolink, Roku, Sonos, Thermostat, Weather,
+  WLED, YoLink and Z-Wave, including commands they queue, merge or hold
+  back. WLED now also reports a command that finished after homeCore
+  stopped waiting.
+
+### Upgrade notes
+
+Nothing to change. Core and the plugins can be updated in either order:
+a plugin that doesn't name its commands yet is answered as before, and a
+new plugin on an older core works as it did.
+
+### Release matrix
+
+**Tagged:** `v0.3.16` (core, with the Rust SDK 0.6.19), and in the plugin
+registry: `hc-caseta-v0.2.3`, `hc-ecowitt-v0.2.3`, `hc-espresense-v0.1.17`,
+`hc-hue-v0.3.7`, `hc-isy-v0.2.2`, `hc-lutron-v0.2.3`, `hc-mysa-v0.2.2`,
+`hc-nuheat-v0.2.2`, `hc-reolink-v0.2.2`, `hc-roku-v0.2.3`,
+`hc-sonos-v0.2.2`, `hc-thermostat-v0.2.2`, `hc-weather-v0.2.2`,
+`hc-wled-v0.2.6`, `hc-yolink-v0.2.6`, `hc-zwave-v0.2.3`. The Python SDK
+`v0.5.17`, Node.js SDK `v0.4.17` and .NET SDK `v0.4.16` carry command ids for
+plugins written in those languages; they are tagged only. The app,
+Matter, ESPHome and the Assistant are unchanged.
+
+---
+
 ## hc-wled v0.2.5, 2026-12-24
 
 Commands a controller drops are sent again.

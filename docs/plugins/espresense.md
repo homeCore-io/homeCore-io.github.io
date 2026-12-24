@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="EP"
   kind="sensors"
   summary="Knows who is in which room from ESPresense nodes, and runs each room's scene for whoever has it."
-  version="0.1.16"
+  version="0.1.17"
   runs="Under core (Rust)"
   talks="Your network (nodes sign in to homeCore's broker)"
   account="None"
