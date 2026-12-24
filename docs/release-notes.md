@@ -30,6 +30,46 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-wled v0.2.5, 2026-12-24
+
+Commands a controller drops are sent again.
+
+- **Fixed: a WLED light that didn't turn on.** On 2026-12-23 the front
+  WLED didn't turn on at sunset. The controller took the command's
+  connection and closed it without answering, and the plugin tried only
+  once. Now a command the controller drops, refuses the connection for,
+  times out on or answers busy for is sent again, and each retry is
+  logged.
+- **Retries are a setting.** A new Commands section in the WLED plugin
+  settings has Retries (`wled.command_retries`, default 3, 0 to 10) and
+  the first wait (`wled.command_retry_delay_ms`, default 500 ms). The
+  wait doubles each time, up to 10 seconds.
+- **No double flips.** A toggle, a relative step or a restart is sent
+  again only when it certainly never reached the controller.
+- **Commands keep their order.** Commands to one controller go one at a
+  time, in order, so a retried "on" can't land after a later "off".
+  Different controllers still run in parallel. Identify holds that
+  controller's commands for its 3 second flash.
+- **No late surprises.** A command that waited more than 30 seconds
+  behind others (the controller is down) is dropped unsent instead of
+  played late. A command that takes over 5 seconds shows as "didn't
+  report back in time" in homeCore; its real outcome is in the plugin
+  log.
+- **Busy isn't offline.** A busy controller is no longer marked offline
+  when its live connection drops.
+
+### Upgrade notes
+
+Update WLED from the Catalog. Nothing to change; the defaults apply.
+Raise Retries for a controller on weak Wi-Fi.
+
+### Release matrix
+
+**Tagged:** hc-wled `v0.2.5`. Core, the app and the other plugins are
+unchanged.
+
+---
+
 ## v0.3.15, 2026-12-21
 
 A fix for automations that check a new helper.

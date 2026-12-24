@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="WL"
   kind="lights"
   summary="Connects WLED LED controllers to homeCore, each one a light with nearly everything the controller can do."
-  version="0.2.4"
+  version="0.2.5"
   runs="Under core (Rust)"
   talks="Your network"
   account="None"
@@ -78,6 +78,8 @@ and firmware choices are also on the plugin's page.
 | Effect and palette catalogue | `wled.catalog` | `controller` | For new controllers: read effects and palettes from the controller each time, or keep a copy in the app (`app`) so pickers work while a controller is offline. |
 | Backups folder | `wled.backups_dir` | `backups` | Where controller backups are kept, relative to the plugin's config folder. |
 | Cross-subnet hosts | `wled.discovery_hosts` | empty | Addresses of WLEDs on other subnets. Discovery asks each one for the WLED-Sync peers it sees. |
+| Retries | `wled.command_retries` | 3 | How many more times a command is sent when a controller drops it or is busy. At most 10; 0 sends each command once. |
+| First retry after | `wled.command_retry_delay_ms` | 500 ms | The wait before the first retry. Each later retry waits twice as long, up to 10 seconds. |
 | WLED devices | `devices` | empty | Each controller's name and room. Filled in when you add controllers. |
 
 The Logging section has the usual level, forwarding, rotation and pruning
@@ -247,6 +249,13 @@ When a controller's WebSocket closes, the plugin checks whether the
 controller still answers. If it doesn't, the device shows offline. The plugin
 reads it on the poll interval until the WebSocket connects again, and the
 device's `connection` shows `poll` meanwhile.
+
+A controller on weak Wi-Fi sometimes drops a command: the log says
+"connection closed before message completed". The plugin sends it again, up
+to **Retries** times, and logs each try. If a controller still misses
+commands, raise Retries or the first wait in the Commands section. A toggle
+is sent again only when it never reached the controller, because sending
+one twice would switch the lights back.
 
 If **Look for controllers** finds nothing, homeCore and the controllers are
 probably on different subnets, or homeCore runs in a container on a bridge
