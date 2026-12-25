@@ -58,6 +58,16 @@ appear at the next device list check (hourly by default). Lower **Re-scan for
 new devices every** to about 300 seconds while you are adding hardware, or run
 **Rescan devices** from the plugin's page.
 
+### Names and models with a local hub
+
+A local hub's device list has no model numbers, and it keeps the name a
+device had when you paired it: a rename in the YoLink app never reaches it.
+To get both, fill in **YoLink cloud account** (UAID and secret key) as well
+as the local hub. The devices still run through the hub and keep working
+without the internet; the plugin only asks the cloud for names and models
+at each device list check. If the cloud can't be reached, each device keeps
+the name it has.
+
 ```toml
 [yolink]
 mode = "local"
