@@ -30,6 +30,23 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.121, 2026-12-25
+
+- **A display can show the cameras.** Cameras joins the pages you can
+  give a display, along with the Lights, Climate, Security and Media
+  views across every room. Choose them when you add the display, or
+  under its Set up, and put the one it should open on first.
+
+### Upgrade notes
+
+Nothing to change. Core and the plugins are unchanged.
+
+### Release matrix
+
+**Tagged:** `v0.1.121` (app).
+
+---
+
 ## App v0.1.120, 2026-12-25
 
 Adding a tablet or display no longer means typing a long key on it.
