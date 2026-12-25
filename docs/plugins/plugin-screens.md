@@ -231,6 +231,22 @@ CI runs it on every plugin's screens. Something that gives way on a phone
 some other way says so with `/* phone-ok: why */` after the declaration, or
 `data-phone-ok` on the table.
 
+## Named values
+
+A plugin's screens take their colors, text sizes and corner sizes from the
+app's named values (`var(--ink)`, `var(--text-body)`, `var(--r-m)`, …) and
+its shared classes (`hc-btn`, `hc-panel`, `hc-table`, `hc-state`, …), so
+they follow the theme and the look the house has chosen.
+
+`node sdk/ui/style-guard.js plugins/<yours>/ui/src --baseline plugins/<yours>/ui/style-guard.baseline.json`
+checks this, and core's CI runs it on every plugin's screens. It reports a
+color written as a hex or `rgb()` value, a font that is not a named one, and
+a text or corner size off the scale. A color that is data (a light's color,
+a drawing) says so with `/* style-guard: data */`, and anything else with
+`/* style-guard: ok why */`. Screens written before the guard keep a
+baseline file of what was there; it may only go down. Rewrite it with
+`--update-baseline` after cleaning up.
+
 ## Each slot's contract
 
 ### `plugin.page` and `device.panel`

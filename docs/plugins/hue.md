@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Hu"
   kind="lights"
   summary="Connects Philips Hue bridges to homeCore, with their lights, rooms, zones, scenes, sensors and switches as devices."
-  version="0.3.7"
+  version="0.3.8"
   runs="Under core (Rust)"
   talks="The bridge on your network"
   account="None"
