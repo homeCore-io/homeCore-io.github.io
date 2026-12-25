@@ -30,6 +30,87 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.119, 2026-12-25
+
+Refinements after the first round, and five things the settings pages
+were missing.
+
+- **Try an alert rule before you trust it.** "Try it now" in the rule
+  form and on each rule says whether it would raise an alert right now,
+  and for which devices, without raising anything.
+- **Alert rules only in a mode.** A rule can apply only while a mode is
+  on, or only while it is off.
+- **Quiet alerts.** A plugin's alert kind can be Alert, Quiet or Off.
+  A quiet alert stays in the list, dimmed, but out of the bell, Home and
+  every channel.
+- **Signed in, on System.** Admins see every browser and app holding a
+  sign-in and can sign any of them out.
+- **Runs per day, on Automations.** A 14-day chart, failed runs in red.
+- **A plugin's Devices tab is a table**, with search and a filter per
+  kind. Scenes stay out of the way until you ask for them.
+- **A plugin's About tab reads as words.** What the plugin reports about
+  itself is laid out as rows, not raw text; its Log no longer repeats
+  lines.
+- **The automation editor is tidier.** Add buttons look like buttons,
+  "More options" is laid out as a form, and times follow your 12 or 24
+  hour clock ("at 11:00 PM").
+- **Events show readings as values**, each with an arrow for the way it
+  moved.
+- **The catalog is a grid of cards.** Plugins and extensions open on
+  cards with an Install button.
+- **Smaller things.** Devices draws 100 at a time; a device without a
+  room gets "Set room" on phones too; Scenes has Import or export; older
+  backups fold away; Configuration lists each unsaved change; the
+  Diagnostics button carries a count; the alert list, the device sheet
+  and the editors use the same buttons as the rest of the app.
+
+### Upgrade notes
+
+Try it now, In a mode, Quiet, Signed in and Runs per day need core
+v0.3.18; on an older core the app leaves them out. Update core first,
+then the app, then the plugins.
+
+### Release matrix
+
+**Tagged:** `v0.1.119` (app).
+
+---
+
+## v0.3.18 and plugin screens, 2026-12-25
+
+What the app's new alert and system features stand on, and a second
+pass over every plugin's screens.
+
+- **Alert rules can be tried and limited to a mode.** homeCore answers
+  whether a rule would raise an alert now, and a rule can name a mode it
+  applies in. A rule naming a mode that no longer exists raises nothing.
+- **Quiet alert kinds.** A plugin's alert kind set to Quiet is still
+  recorded but never sent to a notification channel.
+- **All sign-ins, for admins.** An admin can list every sign-in and end
+  one; each sign-out is in the audit log.
+- **Automation runs per day**, counted from the run history. History
+  keeps 500 runs for each automation, so one that runs more than about
+  35 times a day is undercounted.
+- **Plugin screens, second pass.** WLED's device panel and automation
+  step use the app's controls; Sonos and Ecowitt say "Who can reach it"
+  in place of "Bind address"; Ecowitt and Thermostat say "Not reported"
+  or "No reading" where they showed a dash. The Assistant, ESPHome and
+  Matter pages take the shared frame the other plugins got in the last
+  round, and ESPHome's "finding boards" is a switch.
+
+### Upgrade notes
+
+Nothing to change. Existing alert rules and alert kinds behave as
+before until you set a mode or choose Quiet.
+
+### Release matrix
+
+**Tagged:** `v0.3.18` (core), and in the plugin registry: `hc-caseta-v0.2.5`, `hc-ecowitt-v0.2.5`, `hc-espresense-v0.1.19`, `hc-hue-v0.3.9`, `hc-lutron-v0.2.5`, `hc-mysa-v0.2.4`, `hc-nuheat-v0.2.4`, `hc-reolink-v0.2.4`, `hc-roku-v0.2.5`, `hc-sonos-v0.2.4`, `hc-thermostat-v0.2.4`, `hc-weather-v0.2.4`, `hc-wled-v0.2.8`, `hc-yolink-v0.2.8`, `hc-zwave-v0.2.5`,
+the Assistant `v0.2.7` (hc-mcp), `hc-esphome-v0.1.6` and Matter `v0.2.3`.
+ISY and the SDKs are unchanged.
+
+---
+
 ## App v0.1.118, 2026-12-24
 
 One look for every settings page and every plugin's page.

@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Th"
   kind="climate"
   summary="Makes software thermostats that read sensors you already have and switch a plug to hold a room at a target."
-  version="0.2.3"
+  version="0.2.4"
   runs="Under core (Rust)"
   talks="Other plugins' devices"
   account="None"
