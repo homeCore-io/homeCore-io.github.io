@@ -168,7 +168,7 @@ Codes are held by the app's server in memory, so restarting the app ends any tha
 
 Each display has its own settings:
 
-- its pages, in order (Home, Scenes, Alerts, rooms or pages),
+- its pages, in order (Home, Cameras, Scenes, Alerts, the Lights, Climate, Security and Media views, rooms or pages),
 - its look,
 - Keep the screen on, Dark while Night Mode is on, and Reload every day at a set time,
 - what it does at rest after 2 to 30 minutes untouched: a picture frame from an album, a clock, or dark.
