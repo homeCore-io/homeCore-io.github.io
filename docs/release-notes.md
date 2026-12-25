@@ -30,6 +30,31 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-yolink 0.2.9, 2026-12-25
+
+- **Names and models with a local hub.** A local hub's device list has
+  no model numbers and keeps the name a device had when it was paired,
+  so a rename in the YoLink app never reached homeCore. Fill in
+  **YoLink cloud account** (UAID and secret key) beside the local hub
+  and both now come from your YoLink account, at each device list
+  check or **Rescan devices**.
+- **Still local.** Readings and commands keep going through the hub,
+  and the house works without the internet. If the cloud can't be
+  reached, each device keeps the name it has and the plugin says so in
+  a notice.
+
+### Upgrade notes
+
+- Update YoLink. Nothing changes until you add the cloud account in
+  its Settings; a cloud-only setup is unchanged.
+- A name you set in homeCore itself still wins over YoLink's.
+
+### Release matrix
+
+**Tagged:** `hc-yolink-v0.2.9`. Core and the app are unchanged.
+
+---
+
 ## App v0.1.124 and plugin screens, 2026-12-25
 
 A review of every page in Safari and Firefox.
