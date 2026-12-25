@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Yo"
   kind="sensors"
   summary="Brings YoLink sensors, locks, plugs, switches and sirens into homeCore through a local hub or YoLink's cloud."
-  version="0.2.7"
+  version="0.2.8"
   runs="Under core (Rust)"
   talks="Local hub or YoLink's cloud"
   account="YoLink API credentials"

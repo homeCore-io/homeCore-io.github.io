@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="My"
   kind="climate"
   summary="Connects Mysa thermostats to homeCore through Mysa's cloud, with the controls each model has."
-  version="0.2.3"
+  version="0.2.4"
   runs="Under core (Rust)"
   talks="Mysa's cloud"
   account="Mysa account"
