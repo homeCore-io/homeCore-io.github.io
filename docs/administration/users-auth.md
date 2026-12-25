@@ -393,9 +393,15 @@ and drops any caller the client tried to send itself.
 ## Displays and PINs
 
 A display is a screen for the house, such as a kitchen panel or a hall
-tablet. It is its own identity and belongs to no person. An admin makes
-one under **Settings › Displays** (**Make a display**) and sees its key
-once. On the tablet, open the app's `/display` page and enter the key.
+tablet. It is its own identity and belongs to no person. An admin adds
+one under **Settings › Displays**: the tablet opens the app's `/display`
+page and shows a short code, and the admin names it and adds it from
+their own phone or computer. Nothing is typed on the tablet, and its key
+is never shown. See [Displays](../web-ui/overview.md#displays) for the
+steps, **Use this screen** and the key to paste (**Other ways**).
+
+Underneath, every display is still made with one call, which is what a
+script uses:
 
 ```bash
 curl -s -X POST http://localhost:8080/api/v1/displays \
