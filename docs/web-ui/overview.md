@@ -151,7 +151,20 @@ When the [Assistant](../plugins/assistant.md) plugin is installed, an **Ask** bu
 
 ## Displays
 
-A display is a screen of its own, such as a kitchen panel or a hall tablet, that isn't signed in as a person. An admin makes one in **Settings › Displays** and sees its key once (Copy the key). On the tablet, open `/display` and paste the key under Display key. From then on the tablet opens on the pages the admin chose, with no sign-in. It shows tabs along the bottom, a clock, the alert count and a lock.
+A display is a screen of its own, such as a kitchen panel or a hall tablet, that isn't signed in as a person. Nothing is typed on the tablet to add one:
+
+1. On the tablet, open the app's `/display` page (the sign-in page links to it: **Set this screen up as a display**). It shows a six character code such as `K7M 4QX` and a QR code. A code is good for ten minutes; **Get a new code** makes another.
+2. On your phone or computer, signed in as an admin, open **Settings › Displays**, or scan the tablet's QR code to go straight there. The tablet appears under **A screen is waiting** with its code, browser and address.
+3. Check the code matches, give the display a name, choose its pages and press **Add this display**. **Not mine** turns away a screen you don't recognize.
+
+The tablet becomes the display by itself a few seconds later and opens on the pages chosen, with no sign-in. It shows tabs along the bottom, a clock, the alert count and a lock.
+
+**Add a display** on that page explains the same steps and shows the tablet's address as a QR code. It has two more ways:
+
+- **Use this screen**: when you are signed in as an admin on the very screen you are mounting, name it, choose its pages and press **Make this screen a display**. You are signed out there and it becomes the display. The tablet's `/display` page offers the same to a signed-in admin.
+- **Other ways**: make a key (shown once, Copy the key) and paste it on the tablet under **Other ways › Display key**. This is how displays were added before, and it still works.
+
+Codes are held by the app's server in memory, so restarting the app ends any that are waiting. One address can ask for six codes in ten minutes, and twenty screens can wait at once.
 
 Each display has its own settings:
 

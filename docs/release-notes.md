@@ -30,6 +30,36 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.120, 2026-12-25
+
+Adding a tablet or display no longer means typing a long key on it.
+
+- **Pair by a short code.** Open the app on the tablet and choose to
+  set it up as a display. It shows a six-character code and a QR code.
+  On your phone or computer, Settings › Displays shows "A screen is
+  waiting" with that code: name it, choose its pages and add it. The
+  tablet becomes the display by itself, and nothing is typed on it.
+- **Check before you add.** The waiting screen lists the tablet's
+  browser and address beside the code, and "Not mine" turns it away. A
+  code lasts ten minutes and works once.
+- **Use this screen.** An admin signed in on the tablet itself can make
+  it a display in one step, under Add a display.
+- **The address as a QR code.** Add a display shows the app's address
+  to scan, so a tablet with a camera needs nothing typed at all.
+- **The key still works.** Typing or pasting a display's key is under
+  "Other ways", for kiosk browsers set up by script.
+
+### Upgrade notes
+
+Nothing to change. Displays already set up keep working. Core is
+unchanged.
+
+### Release matrix
+
+**Tagged:** `v0.1.120` (app).
+
+---
+
 ## App v0.1.119, 2026-12-25
 
 Refinements after the first round, and five things the settings pages
