@@ -30,6 +30,32 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.123, 2026-12-25
+
+- **A room shows on one page where it fits.** A room with few devices
+  no longer spreads them over tabs: each kind gets a panel on one page,
+  with lights and switches together. A room too big for the screen it
+  is on keeps its tabs, so the same room can be one page on a desktop
+  and tabbed on a tablet.
+- **You choose per room.** Customize has **Show the room as**: Fit the
+  screen (the default), One page, or Tabs, for just you or for
+  everyone. Panels follow the tab order you already arrange there.
+- **Cameras fits a display.** On a tablet in landscape the Cameras
+  page no longer needs scrolling to reach the controls and the tabs,
+  and the live picture is larger.
+
+### Upgrade notes
+
+Nothing to change. Rooms switch to one page on their own where they
+fit; set a room to Tabs in Customize to keep it as it was. Phones are
+unchanged. Core and the plugins are unchanged.
+
+### Release matrix
+
+**Tagged:** `v0.1.123` (app).
+
+---
+
 ## App v0.1.122, 2026-12-25
 
 - **Sign out works again.** Sign out did nothing: the app's server

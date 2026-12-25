@@ -53,6 +53,10 @@ Under the room's name, chips show the temperature, how many lights are on and ho
 
 **Customize** changes how the room is laid out (see [below](#customize-a-room)).
 
+## One page or tabs
+
+A room shows everything on one page where it all fits the screen: a panel for each kind of device, with lights and switches together. A room too big for the screen shows one kind at a time behind tabs instead, so the same room can be one page on a desktop and tabbed on a tablet. Customize has **Show the room as** to keep a room one way: Fit the screen (the default), One page, or Tabs. Phones have their own room layout.
+
 ## The tabs
 
 A room opens on **Lights**, or on **Doors** when the room has a door that opens, like a garage. The household can move any device to another tab, and Customize can reorder or hide tabs.
@@ -86,7 +90,8 @@ When a room has media, a bar runs along the bottom with what's playing and its c
 **Customize** shows the room with outlines on what can change:
 
 - favorites: drag to reorder, unpin, or **Pin a favorite**
-- tabs: reorder or hide them; the ★ picks the tab the room opens on
+- show the room as: Fit the screen, One page or Tabs
+- tabs and panels: reorder or hide them; the ★ picks the tab the room opens on
 - the Lights tab: reorder its columns and hide single lights
 
 A side panel sets the room's audio device, its picture (**Drawn**, **Photo** or **Plain**), which locks and doors show as header pills, and your own controls style.
