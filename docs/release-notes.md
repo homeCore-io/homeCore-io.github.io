@@ -30,6 +30,45 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.124 and plugin screens, 2026-12-25
+
+A review of every page in Safari and Firefox.
+
+- **Menus keep your click in Safari.** On a Mac, Safari closed a menu
+  before the choice landed: moving a device to another tab, the **⋯**
+  menus on alerts and Security, and the You menu. They work now.
+- **A room follows a moved device.** After you move a device to
+  another tab, the room opens that tab.
+- **Downloads save in Safari.** The events and devices CSV files, MQTT
+  files, and WLED backups and presets.
+- **Importing automations works over plain http.** A file whose
+  automations had no ids failed to import, in every browser.
+- **Sign-in tabs open in Safari.** Mysa and NuHeat's "sign in in a new
+  tab" opened nothing.
+- **Smaller fixes.** WLED quick colors go to the color you picked, not
+  always Primary. The Reolink spotlight slider no longer jumps back
+  while dragged. Matter backups download over plain http. In the
+  Assistant, Enter no longer sends mid-word with a Japanese, Chinese
+  or Korean keyboard. Dialogs dim the page behind them in older
+  Safari. Camera full screen works on an iPhone. Tall Sonos and Z-Wave
+  sheets fit an iPhone screen. Timer tiles no longer poke out of their
+  panel in a one-page room.
+
+### Upgrade notes
+
+- Update the app and the plugins below; nothing to change.
+- Checked in Firefox and WebKit on every page. Not yet confirmed on an
+  iPhone or iPad: faders by touch and arranging cards by drag.
+
+### Release matrix
+
+**Tagged:** `v0.1.124` (app), `hc-wled-v0.2.9`, `hc-zwave-v0.2.6`,
+`hc-mysa-v0.2.5`, `hc-nuheat-v0.2.5`, `hc-sonos-v0.2.5`,
+`hc-reolink-v0.2.5`, `hc-espresense-v0.1.20`, `v0.2.4` (hc-matter),
+`v0.2.8` (hc-mcp). Core is unchanged.
+
+---
+
 ## App v0.1.123, 2026-12-25
 
 - **A room shows on one page where it fits.** A room with few devices
