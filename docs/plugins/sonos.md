@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="So"
   kind="media"
   summary="Finds the Sonos speakers on your network and makes each one a homeCore media player."
-  version="0.2.2"
+  version="0.2.3"
   runs="Under core (Rust)"
   talks="Your network"
   account="None"

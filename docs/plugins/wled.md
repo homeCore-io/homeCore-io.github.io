@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="WL"
   kind="lights"
   summary="Connects WLED LED controllers to homeCore, each one a light with nearly everything the controller can do."
-  version="0.2.6"
+  version="0.2.7"
   runs="Under core (Rust)"
   talks="Your network"
   account="None"

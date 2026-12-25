@@ -30,6 +30,95 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.118, 2026-12-24
+
+One look for every settings page and every plugin's page.
+
+- **A new settings sidebar.** Settings are grouped under House and
+  System, with a search field, and the sidebar folds to icons.
+- **Settings pages share one frame.** Each has its title, a state tag,
+  a line of facts and its main action in the same place, with the same
+  buttons, tables, fields and tags throughout.
+- **System shows the house at a glance.** Plugins running, devices,
+  alerts, memory with its trend, and the last backup with its time and
+  size. A house-wide 12 or 24 hour clock sits beside the temperature
+  unit.
+- **Data and backups shows what is kept.** The week of backups with any
+  missed day marked, how much disk they use and how much is free, and a
+  reminder that automatic backups stay on the house.
+- **Configuration is grouped and plainer.** Sections sit under headings
+  such as Reaching homeCore and Keeping things. Who can reach homeCore
+  is three choices (this machine only, the whole network, one address),
+  the port says whether it is free and where homeCore is reached, and
+  the page counts changes not yet saved.
+- **Events are grouped by minute**, with a search field and Export. A
+  row opens its device.
+- **Automations are grouped by tag**, with plain headings and the tag
+  itself beside them.
+- **Devices and Scenes** have Export and a room choice in place for
+  devices without a room.
+- **Every plugin's page has the same frame.** Name, state, Stop and
+  Restart, then Overview, Devices, Settings, Log and About. Version,
+  connection and the rarely used actions (turn off, remove devices,
+  uninstall) moved to About.
+- **A plugin's page says it is reading** until its screen has drawn,
+  instead of sitting blank.
+- **Smaller things.** Empty values read as words, not dashes; buttons
+  no longer end in dots; "color" and "favorite" are spelled the
+  American way.
+
+### Upgrade notes
+
+Update the app before the plugins below: their new screens use parts
+this version brings. System's memory, disk and address figures and the
+port check need core v0.3.17; on an older core those tiles are simply
+absent. Home, rooms and the three looks are unchanged.
+
+### Release matrix
+
+**Tagged:** `v0.1.118` (app).
+
+---
+
+## v0.3.17 and plugin screens, 2026-12-24
+
+Core reports more about the machine it runs on, and fifteen plugins'
+screens take the app's new look.
+
+- **System figures.** homeCore reports its memory use, the disk its
+  data sits on, and the address it is reached at. The app's System and
+  Data and backups pages show them.
+- **Port check.** Before you save a new port in Configuration, homeCore
+  says whether it is free.
+- **Plainer configuration wording.** Section names and descriptions
+  drop the jargon ("Who can reach it" in place of "Bind address").
+- **Plugin screens redrawn.** Caséta, Ecowitt, ESPresense, Hue, Lutron,
+  Mysa, NuHeat, Reolink, Roku, Sonos, Thermostat, Weather, WLED, YoLink
+  and Z-Wave: each page opens on what matters (a row of figures, then
+  its devices and actions) in the app's shared look, with states as a
+  dot and a word. Reolink gains a page of its own.
+- **For plugin authors: a style guard.** Beside the phone guard,
+  `sdk/ui/style-guard.js` flags colors, fonts and sizes that are off the
+  app's named values. See Plugin screens.
+
+### Upgrade notes
+
+Update the app to v0.1.118 first, then the plugins; on an older app the
+new plugin screens draw without their styling. Nothing in how devices,
+automations or settings behave has changed.
+
+### Release matrix
+
+**Tagged:** `v0.3.17` (core), and in the plugin registry:
+`hc-caseta-v0.2.4`, `hc-ecowitt-v0.2.4`, `hc-espresense-v0.1.18`,
+`hc-hue-v0.3.8`, `hc-lutron-v0.2.4`, `hc-mysa-v0.2.3`,
+`hc-nuheat-v0.2.3`, `hc-reolink-v0.2.3`, `hc-roku-v0.2.4`,
+`hc-sonos-v0.2.3`, `hc-thermostat-v0.2.3`, `hc-weather-v0.2.3`,
+`hc-wled-v0.2.7`, `hc-yolink-v0.2.7`, `hc-zwave-v0.2.4`. ISY, Matter,
+ESPHome, the Assistant and the SDKs are unchanged.
+
+---
+
 ## v0.3.16 and plugin updates, 2026-12-24
 
 A slow device's answer now settles its own command. Core, every Rust
