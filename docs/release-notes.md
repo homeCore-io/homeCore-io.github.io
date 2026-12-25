@@ -30,6 +30,31 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.122, 2026-12-25
+
+- **Sign out works again.** Sign out did nothing: the app's server
+  refused the request and the app did not say so. It is fixed, and if
+  signing out ever fails the sign-in page now says you are still
+  signed in.
+- **A display goes back to being a display.** The same fault stopped
+  the "lock again" button after a PIN unlock, so a tablet a person had
+  signed in on stayed as that person. Signing out or locking now
+  returns it to its pages.
+- **Removing things cleans up fully.** Deleting a person, display,
+  extension or picture now also removes what the app itself kept for
+  it.
+
+### Upgrade notes
+
+Nothing to change. Core and the plugins are unchanged. A tablet stuck
+showing a person's Home: sign out on it after the upgrade.
+
+### Release matrix
+
+**Tagged:** `v0.1.122` (app).
+
+---
+
 ## App v0.1.121, 2026-12-25
 
 - **A display can show the cameras.** Cameras joins the pages you can
