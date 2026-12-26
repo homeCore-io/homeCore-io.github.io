@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Yo"
   kind="sensors"
   summary="Brings YoLink sensors, locks, plugs, switches and sirens into homeCore through a local hub or YoLink's cloud."
-  version="0.2.9"
+  version="0.2.10"
   runs="Under core (Rust)"
   talks="Local hub or YoLink's cloud"
   account="YoLink API credentials"
@@ -56,7 +56,7 @@ each one. It waits 10 seconds after connecting before it reads every device's
 state, then keeps current from the hub's event feed. Devices you pair later
 appear at the next device list check (hourly by default). Lower **Re-scan for
 new devices every** to about 300 seconds while you are adding hardware, or run
-**Rescan devices** from the plugin's page.
+**Read the device list again** under Upkeep on the plugin's Overview.
 
 ### Names and models with a local hub
 
@@ -192,12 +192,19 @@ start talking to YoLink) and `stream_disconnected` (the event feed is down).
 
 ## Screens and cards
 
-The YoLink page (**Settings › Plugins › YoLink**) shows whether every device
-is reporting, whether the live feed is up, and any low battery. It lists the
-leak sensors (dry or wet, when each last checked in, and the automations that
-start on a leak), temperatures with what homeCore tells you about each,
-doors, locks, switches and the rest, batteries lowest first, and sensors that
-have gone quiet.
+The YoLink page (**Settings › Plugins › YoLink**) has two tabs of its own.
+
+**Overview** shows whether every device is reporting, whether the hub's live
+feed is up, water, doors and any low battery. It names a wet leak sensor, a
+sensor that has gone quiet and anything else that needs a look, each with a
+button to open it. **Check every device now** is there, and so is a list of
+devices on the hub of a kind the plugin doesn't support yet.
+
+**Devices** is one table of every device: what it says now, battery, signal,
+model and when it was last heard. The app's [toolbar](../web-ui/overview.md#plugin-pages) searches and
+sorts it (by Battery or Signal, say), and its chips narrow it to Water,
+Temperatures, Doors, Locks, Switches and other, Not reporting or Low
+battery.
 
 A lock's panel has two tabs. **Lock** shows its state and how it last
 changed, Lock and Unlock (unlocking asks first), the door, battery, last
@@ -251,7 +258,7 @@ apart, then exits and homeCore restarts it.
 | `stream_disconnected` keeps coming back | A rejected credential looks like a dropped connection. Check the Client ID and Secret. Cloud mode also needs outbound internet. |
 | Polls fail with `000201 Cannot connect to device` | The hub couldn't reach the device by radio. Usually the channel is busy, and the plugin retries after 1 and 2 seconds. A device still unreachable after that shows offline; flat batteries and a device out of range look the same. On a large install, raise **Wait between devices**. |
 | Commands or polls fail with `020104` or `010301` | YoLink is throttling: more than six requests to one device in a minute, or too many on the account. The plugin retries after 10 and 20 seconds. Raise **Wait between devices**. |
-| A newly paired device doesn't appear | Run **Rescan devices**, or lower **Re-scan for new devices every**. |
+| A newly paired device doesn't appear | Run **Read the device list again** (Overview, Upkeep), or lower **Re-scan for new devices every**. |
 | A sensor shows "Not reporting" | Replace its batteries, or check that it is in range of the hub. |
 
 Changes between versions, including the 0.1.17 attribute changes, are in the

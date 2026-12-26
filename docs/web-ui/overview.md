@@ -199,7 +199,7 @@ System: Plugins · Extensions · People & access · Configuration · Notificatio
 | Alerts | Time rules, such as a door left open at night. |
 | Asking first | Which commands ask for confirmation before they go. |
 | Look | The house's [look](./looks.md), the look editor, the house's theme and the household's phone bar. |
-| Plugins | Installed plugins with Start, Stop, Restart, Update and **Update all**, each plugin's settings in a form the plugin describes, its actions, its log level and its live log. **Catalog** installs new plugins from the [signed registry](../plugins/overview.md) and has a UI extensions tab. **Plugin runtimes** adds and manages [runtimes](../plugins/runtimes.md) for Python and Node.js plugins. |
+| Plugins | Installed plugins with Start, Stop, Restart, Update and **Update all**. Each plugin's [page](#plugin-pages) has an Overview, its devices, its settings in a form the plugin describes, its actions, its log level and its live log. **Catalog** installs new plugins from the [signed registry](../plugins/overview.md) and has a UI extensions tab. **Plugin runtimes** adds and manages [runtimes](../plugins/runtimes.md) for Python and Node.js plugins. |
 | Extensions | The [UI extensions](./extensions.md) installed, where each came from, and Remove. |
 | People & access | Accounts, roles, what each role allows, and API keys. |
 | Configuration | `homecore.toml` as a form, with the raw TOML and a restart button. |
@@ -210,9 +210,35 @@ System: Plugins · Extensions · People & access · Configuration · Notificatio
 | Audit | Who changed what and when, written as sentences. |
 | System | Version, health, storage, log level, Units and region (the household's temperature unit and the weather source), and whether a newer core or app is out. |
 
+### A plugin's page {#plugin-pages}
+
+Each plugin's page in **Settings › Plugins** has the tabs Overview, Devices, Settings, Log and About. Nothing is on both Overview and Devices.
+
+**Overview** answers "is it working, and what needs me?":
+
+- Figures at a glance. A count tile opens the Devices tab.
+- What needs a look, each with a button that opens the device, the setting or the narrowed list.
+- The hub, bridge, controller, gateway or account: how it is connected, and signing in or pairing it.
+- Things you run, such as scenes and favorites.
+- Upkeep for the whole plugin: reading everything again, a backup, rebuilding routes.
+
+It never lists devices.
+
+**Devices** is every device the plugin has, each once. Adding, pairing, finding and removing are here, and what you do to one device (Forget, Remove, Restart, Identify) is on that device's row or card. A device that is part of another, such as a camera's spotlight and siren or an ESPHome board's sensors, is shown inside its parent, and is still counted and found as a device. Every row or card opens the device.
+
+Every Devices tab has the same toolbar:
+
+- **Search** looks at the name, room, kind and model, and often more (an address, a serial number). Every word you type must match.
+- **Sort** starts at Trouble first: not answering, then alerts, then low batteries. Name, Room and Last heard are always there, and a plugin adds its own, such as Battery, Signal or Group. In a table, pressing a column heading sorts by it too.
+- **Chips** filter the list, each with its count: the plugin's kinds of device first, then trouble in red, such as Not answering and Low battery. A chip with nothing in it is left out.
+
+What you searched, the chip and the sort are kept in the page's address, so a link or a bookmark opens the same list. Your browser also remembers the sort you last chose.
+
+A plugin with no screens of its own gets the app's Overview (its notices and its actions) and the app's table on Devices: name, kind, room and what it says now, plus Battery, Signal and Model when its devices report them, with the same toolbar. A plugin with no devices and no device screen, such as the Assistant, has no Devices tab.
+
 ### Plugin screens
 
-A plugin can bring its own screens: its page in **Settings › Plugins**, a panel for its devices, a form in the automation editor, its devices' cards, and cards of its own to add to a page. See [Plugin Screens and Cards](../plugins/plugin-screens.md).
+A plugin can bring its own screens: the Overview and Devices tabs of its page in **Settings › Plugins**, a panel for its devices, a form in the automation editor, its devices' cards, and cards of its own to add to a page. See [Plugin Screens and Cards](../plugins/plugin-screens.md).
 
 ## What each role sees
 

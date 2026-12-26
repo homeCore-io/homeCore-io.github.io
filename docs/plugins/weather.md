@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="We"
   kind="weather"
   summary="Turns the weather for a place into a homeCore device, with forecasts, air quality and warnings."
-  version="0.2.4"
+  version="0.2.5"
   runs="Under core (Rust)"
   talks="Open-Meteo, online"
   account="None"
@@ -181,12 +181,14 @@ The plugin also shows notices on its page:
 
 ## Screens and cards
 
-The plugin's page (**Settings › Plugins › Weather**) lists each place with
-its current weather and any warnings in full (when each ends, the service's
-description and what it says to do). It shows where each place is, which
-service its warnings come from, and when each reading was last fetched or
-why it couldn't be. **Refresh now** reads everything at once. The settings
-are on the same page.
+The plugin's page (**Settings › Plugins › Weather**) has two tabs of its
+own. **Overview** shows each place's weather now and its next 24 hours, with
+any warnings in full (when each ends, the service's description and what it
+says to do). **Devices** lists the places: how fresh each reading is, or why
+it couldn't be fetched, and where it comes from (where the place is and
+which service its warnings come from). **Refresh now** there reads
+everything at once, beside the app's [toolbar](../web-ui/overview.md#plugin-pages). The settings
+are on the Settings tab.
 
 The plugin adds one dashboard card, **Weather, animated**, in compact,
 standard and large sizes. Its settings pick the place and the name shown on

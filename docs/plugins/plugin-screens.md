@@ -7,8 +7,8 @@ sidebar_position: 4
 
 # Plugin Screens and Cards
 
-A plugin can bring its own screens to the homeCore web app: a page for
-itself, a panel for its devices, a form in the automation editor, its
+A plugin can bring its own screens to the homeCore web app: an Overview
+and a device list for its page, a panel for its devices, a form in the automation editor, its
 devices' cards on Home and the rooms, cards of its own that a household adds
 to a page, drawings for the looks, and a helper anyone can open from the top
 bar. Every first-party plugin except ISY has some, and none of their screens
@@ -25,7 +25,8 @@ ones. So does one whose screen fails to load.
 
 | Slot | Where it appears | The element is given |
 |---|---|---|
-| `plugin.page` | the plugin's page in Settings › Plugins, in place of the generic list of actions | `host` |
+| `plugin.page` | the Overview tab of the plugin's page in Settings › Plugins, in place of the generic list of actions | `host` |
+| `plugin.devices` | the Devices tab of the same page, in place of the app's table of its devices | `host` |
 | `device.panel` | a device's panel, in place of the generic controls | `host`, `deviceId` |
 | `rule.step` | the automation editor's form for a step that sets one of its devices | `host`, `deviceIds`, `value` |
 | `device.card` | its devices' card on Home, the rooms and favorites | `host`, `deviceId`, `form` |
@@ -59,6 +60,7 @@ in. Nothing of the app's is shared except `host`. Then add a
   "entry": "index.js",
   "slots": [
     { "slot": "plugin.page", "element": "hc-yours-page" },
+    { "slot": "plugin.devices", "element": "hc-yours-devices" },
     { "slot": "device.panel", "element": "hc-yours-panel", "device_types": ["weather_station"] },
     { "slot": "device.card", "element": "hc-yours-card", "forms": ["standard", "large"] },
     {
@@ -130,7 +132,7 @@ use it from a checkout of that repository.
 
 | Member | What it is |
 |---|---|
-| `host.devices` | the plugin's devices, live: `subscribe(f)` (called now and on every change; returns a function that stops it), `list()`, `get(id)`, `label(d)`, `history(id, attribute)` |
+| `host.devices` | the plugin's devices, live: `subscribe(f)` (called now and on every change; returns a function that stops it), `list()`, `get(id)`, `label(d)`, `history(id, attribute)`. Since app 0.1.125 a device also carries `manufacturer`, `model` and `parent_device_id` (the device it is a part of). |
 | `host.alerts` | homeCore's alerts on the plugin's devices, live, as the Alerts page shows them: `subscribe(f)`, `list()`. Absent before app 0.1.34. |
 | `host.command(deviceId, body)` | a command to one of its devices |
 | `host.action(id, params)` / `host.query(id, params)` | one of the plugin's actions. Use `query` for read-only ones; anyone who can see devices may run those. |
@@ -247,12 +249,127 @@ a drawing) says so with `/* style-guard: data */`, and anything else with
 baseline file of what was there; it may only go down. Rewrite it with
 `--update-baseline` after cleaning up.
 
+## The plugin's page: Overview and Devices
+
+A plugin's page in Settings › Plugins has two tabs of its own. Each answers
+one question, and nothing appears on both.
+[A plugin's page](../web-ui/overview.md#plugin-pages) is how the household
+reads them.
+
+**Overview (`plugin.page`): is it working, and what needs me?**
+
+- Figures at a glance (`hc-stats`), then what needs a look, each with a
+  button that opens the device or the setting.
+- The hub, bridge, controller or account: how it is connected, and signing
+  in or pairing it.
+- Things a person runs instead of manages: scenes, favorites.
+- Upkeep for the whole plugin: read everything again, back up, rebuild
+  routes.
+- Never a list of devices. A count links to the Devices tab, with
+  `host.ui.navigate('/settings/plugins/<id>?tab=devices&show=<chip>')`.
+
+**Devices (`plugin.devices`): every device the plugin registers.**
+
+- All of them, each once. A device that only shows as a count is missing.
+- Everything about a device is with it. Adding, pairing, finding and
+  removing are in the toolbar. Forget, Restart, Identify and editors are on
+  the row or card they act on, not repeated under Upkeep.
+- A device that is part of another (`parent_device_id`) is drawn inside its
+  parent, and still counted and found as a device.
+- A hub or bridge stays on Overview. It is the plugin's connection, not
+  something to browse, and so are actions on the whole hub.
+- A plugin without this slot gets the app's table: name, kind, room, now,
+  and battery, signal and model when its devices report `battery_pct`,
+  `signal` or `rssi`, and a model. It has the same toolbar. Declare the slot
+  whenever the plugin has something of its own to show or do per device.
+
+### The toolbar: `<hc-list-tools>`
+
+The toolbar is required, and it is the app's. Search, sort and filters look
+and answer the same on every device screen, so a plugin never builds its
+own.
+
+```svelte
+<hc-list-tools bind:this={tools} placeholder="Find a device" onchange={() => chose++}>
+  <button class="hc-btn" onclick={add}>Add a device</button>
+</hc-list-tools>
+```
+
+```js
+let tools = $state();
+let chose = $state(0);
+$effect(() => {
+  if (!tools) return;
+  tools.chips = [{ id: 'doors', label: 'Doors' }, { id: 'low', label: 'Low battery', bad: true }];
+  tools.sorts = [{ id: 'trouble', label: 'Trouble first' }, { id: 'name', label: 'Name' },
+                 { id: 'room', label: 'Room' }, { id: 'heard', label: 'Last heard' }];
+  untrack(() => chose++);
+});
+const rows = $derived.by(() => {
+  void chose;
+  // An app from before the list tools: the whole list.
+  if (typeof tools?.view !== 'function') return all;
+  return tools.view(all, {
+    text: (d) => [label(d), kind(d), d.room, d.model],
+    chips: { doors: isDoor, low: isLow },
+    sorts: { trouble: rank, name: label, room: (d) => d.room, heard: (d) => -Date.parse(d.last_seen) },
+    name: label
+  }).rows;
+});
+```
+
+- **Search** looks at what `text` returns: always the name, room, kind and
+  model, plus anything else a person would look for it by (an address, a
+  serial). Every word must match.
+- **Sorts**: every list offers Trouble first (the default: not answering,
+  then alerts, then low battery), Name, Room and Last heard, with its own
+  after them (Battery, Signal, Group). A key is a number (smaller first) or
+  words, and rows without one go last. In a table,
+  `<th data-sort="battery">` sorts by that key when pressed.
+- **Chips**: the plugin's kinds, then trouble chips (`bad: true`). The
+  element counts them and leaves out an empty one. Several sections on one
+  screen (rooms, people, nodes) are chips over one list, not a toolbar each.
+- **Actions** for the list go inside the element, and sit at its right.
+- It says "Nothing matches" itself. Draw nothing for an empty result, and
+  your own empty state only when there are no devices at all.
+- The search, chip and sort are kept in the address (`q`, `show`, `sort`),
+  so a notice on Overview can link straight to a narrowed list.
+
+### What a device screen shows
+
+- **A table or cards.** Use a table when devices are compared by a reading
+  (sensors, the nodes of a mesh), and cards when each has controls or a
+  picture (speakers, cameras, thermostats). Either way each shows, where the
+  device has them: name, room, what it says now, battery, signal, model,
+  software and when it was last heard. Use the
+  [shared names and units](./developing-plugins#names-and-units) and the
+  same words for the same state: "Not answering", "Low, change soon", "Not
+  measured".
+- **Opening a device.** Every row or card opens the device's own page with
+  `host.ui.openDevice`, whatever else it offers in place.
+- **Empty, asking, failed.** With no devices, say what adds one, with the
+  button. While still asking the plugin, say so ("Asking the hub"). A read
+  that failed gets a notice with the reason and what happens next, never an
+  empty list.
+
+Before a release, check both tabs at phone width, in light and dark, and by
+keyboard. hc-yolink is the example of a table, hc-sonos of cards, and
+hc-espresense of several kinds of device on one screen.
+
+`plugin.devices` and `<hc-list-tools>` need app 0.1.125 or later. An older
+app ignores the slot and shows its own table on Devices, so check
+`typeof tools?.view === 'function'` as above and keep the list whole without
+it.
+
 ## Each slot's contract
 
-### `plugin.page` and `device.panel`
+### `plugin.page`, `plugin.devices` and `device.panel`
 
-Draw the page or panel. A panel is told its `deviceId`. When the person moves
-to another device, the panel is told the new id; it is not recreated.
+Draw the tab or panel. `plugin.page` is the Overview tab and
+`plugin.devices` the Devices tab (see
+[The plugin's page](#the-plugins-page-overview-and-devices)). A panel is told
+its `deviceId`. When the person moves to another device, the panel is told
+the new id; it is not recreated.
 
 ### `device.card`
 
@@ -456,8 +573,13 @@ Node.js plugin lists `ui/dist` in its `package.json`. See
 
 All in the homeCore repository:
 
-- `plugins/hc-plugin-template/ui`: a page and a light's card in plain
-  JavaScript, plus one of each `look.*` slot.
+- `plugins/hc-plugin-template/ui`: an Overview, a device list and a light's
+  card in plain JavaScript, plus one of each `look.*` slot.
+- `plugins/hc-yolink/ui`: `Page.svelte` (Overview) and `Devices.svelte`, a
+  device list as a table with `<hc-list-tools>`.
+- `plugins/hc-sonos/ui`: a device list as cards.
+- `plugins/hc-espresense/ui`: several kinds of device (rooms, people, nodes)
+  under one toolbar.
 - `plugins/hc-ecowitt/ui`: a page, a weather station's panel and card, and
   "Weather now".
 - `plugins/hc-wled/ui`: a page, a controller's panel, the automation editor's

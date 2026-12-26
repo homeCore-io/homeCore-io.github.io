@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Zw"
   kind="hub"
   summary="Brings a Z-Wave network into homeCore through a Z-Wave JS server."
-  version="0.2.6"
+  version="0.2.7"
   runs="Under core (Rust)"
   talks="A Z-Wave JS server"
   account="None"
@@ -57,7 +57,7 @@ docker run -d --name zwave-js-ui \
    device for each one. You don't list nodes yourself.
 
 Devices already paired in Z-Wave JS show up on their own. To pair a new one,
-use **Add a device** on the plugin's page (see
+use **Add a device** on the plugin's Devices tab (see
 [Screens and cards](#screens-and-cards)).
 
 ```toml
@@ -212,7 +212,7 @@ its room and automations, and comes back online by itself. Asleep is normal
 for a battery device and does not count as offline. Devices leave homeCore
 only when the network says they are gone (removed with their button, or
 removed as failed), or when you remove one that has already left the network
-from the plugin's page.
+from the plugin's Devices tab.
 
 ## Actions
 
@@ -268,15 +268,20 @@ The plugin also posts two notices on its page:
 
 All of these ship with the plugin, so updating the plugin updates them.
 
-The plugin's page (**Settings › Plugins › Z-Wave**) shows whether Z-Wave JS is
-answering and how many devices are. It lists anything that needs your
-attention, such as
-a lock's battery running low, a device that has stopped answering, or one
-that is no longer in the network. Below that is every device with its room,
-what it is doing, its power source (mains, or battery and whether it sleeps),
-its signal and when it was last heard; tap one for its health and settings.
-The controller section shows the stick, home ID, region, firmware and Z-Wave
-JS versions, with **Rebuild routes** and **Download a backup**.
+The plugin's page (**Settings › Plugins › Z-Wave**) has two tabs of its own.
+
+**Overview** shows whether Z-Wave JS is answering and how many devices are.
+It lists anything that needs your attention, such as a lock's battery
+running low, a device that has stopped answering, or one that is no longer
+in the network. The **Controller** section shows the stick, home ID, region,
+firmware and Z-Wave JS versions. **Upkeep** has **Rebuild routes** and
+**Back up the controller**.
+
+**Devices** is every device with its room, what it is doing, its power
+source (mains, or battery and whether it sleeps), its signal, model and when
+it was last heard; tap one for its health and settings. The app's
+[toolbar](../web-ui/overview.md#plugin-pages) searches, sorts and filters the list, and **Add a device**
+and **Remove a device** are beside it.
 
 **Add a device** takes four steps:
 
@@ -356,7 +361,7 @@ offline before it exits.
 | Every device is offline | Z-Wave JS isn't answering. Check that it is running and that the Server URL is right. The page and the `server_unreachable` notice say what went wrong. |
 | A device is "Not answering" | Check its power, then **Ping** it from its Health tab. If it is gone for good, **Remove it from the network** or **Replace it**. |
 | Secure pairing fails | Type the first five digits of the PIN on the device's label or box. Untick *strongest security* to add it with basic security. |
-| A device says "no longer in the Z-Wave network" | It was removed with another app. Remove it from homeCore on the plugin's page. |
+| A device says "no longer in the Z-Wave network" | It was removed with another app. Remove it from homeCore on the plugin's Devices tab. |
 | A command did nothing | Look at the device's `last_command_error`. |
 | Signal is fair or poor | Move the device or the controller, or add a mains-powered device in between, then **Rebuild routes**. |
 

@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Hu"
   kind="lights"
   summary="Connects Philips Hue bridges to homeCore, with their lights, rooms, zones, scenes, sensors and switches as devices."
-  version="0.3.9"
+  version="0.3.10"
   runs="Under core (Rust)"
   talks="The bridge on your network"
   account="None"
@@ -56,13 +56,14 @@ Its lights, rooms and scenes arrive within seconds. The key the bridge hands
 back is kept in homeCore's stored state for the plugin, not in the settings
 file. A bridge you remove can be added again the same way.
 
-If a bridge's address changes, correct it on the plugin's page. homeCore first
+If a bridge's address changes, correct it on the plugin's Overview. homeCore first
 checks that the new address answers as the same bridge, then restarts the
 plugin to connect there. A bridge set up in the settings file by host alone is
 also matched by its bridge ID, so an address change from DHCP doesn't lose it.
 
 Rooms and zones are not devices of their own until you turn them on. The
-plugin's page lists each room and zone with a switch for **As a device**.
+plugin's Devices tab lists each room and zone with a switch for **As a
+device**.
 Changing it restarts the plugin.
 
 ## Settings
@@ -278,12 +279,20 @@ When a bridge stops answering, the plugin also shows a notice on its page
 
 All of these ship with the plugin, so updating the plugin updates them.
 
-The plugin's page (Settings › Plugins › Hue) lists each bridge: whether it is
-live or being read every minute, its address, its lights, sensors and scenes,
-and whether an update is waiting. You can refresh or remove a bridge there,
-add one, choose which rooms and zones are devices, and see lights that aren't
-answering and batteries running low. Admins also get the main switches
-(entertainment areas, live updates).
+The plugin's page (Settings › Plugins › Hue) has two tabs of its own.
+
+**Overview** counts the bridges, lights, sensors and switches, and scenes,
+and lists each bridge: whether it is live or being read every minute, its
+address, what it has, and whether an update is waiting. You can add a bridge
+there and correct its address. **Needs a look** names lights that aren't
+answering and batteries running low. **Upkeep** has **Refresh everything**
+and, for admins, removing a bridge.
+
+**Devices** lists every light, sensor and switch with its room, what it is
+doing, model, battery, software and when it was last heard, grouped by room
+when sorted by Room. **Rooms and zones** is there too, with the **As a
+device** switch for each. The app's [toolbar](../web-ui/overview.md#plugin-pages) searches, sorts and filters
+the list.
 
 A light's panel has white across the lamp's own range, a color wheel, a
 gradient lamp's color points, and Hue's effects (candle, fire, sparkle, prism,
@@ -330,9 +339,9 @@ off, that read is the only way changes arrive.
 If a bridge doesn't answer, its devices show offline, the Bridge not answering
 alert is raised, and the plugin keeps trying on each read. It recovers by
 itself when the bridge comes back. If the bridge moved to a new address,
-change it on the plugin's page.
+change it on the plugin's Overview.
 
-A bridge added on the plugin's page is remembered, so the plugin runs it
+A bridge added on the plugin's Overview is remembered, so the plugin runs it
 even when the network search finds nothing at start. With no bridge at all,
 the plugin keeps running and its page says "No Hue bridge yet". Until a
 bridge has run, the plugin removes no Hue devices.
@@ -346,8 +355,8 @@ A light that shows "Light not answering" is usually switched off at the wall,
 so turn the wall switch back on.
 
 After renaming or moving lights in the Hue app, changes normally arrive by
-themselves. If something still looks wrong, run **Refresh devices** from the
-plugin's page.
+themselves. If something still looks wrong, press **Refresh everything** under
+Upkeep on the plugin's Overview.
 
 The plugin's log is on the **Log** tab of its page.
 

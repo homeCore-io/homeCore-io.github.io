@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Ro"
   kind="media"
   summary="Brings Roku players, TVs and soundbars into homeCore over Roku's External Control Protocol, each one as a media player."
-  version="0.2.5"
+  version="0.2.6"
   runs="Under core (Rust)"
   talks="Your network"
   account="None"
@@ -47,7 +47,7 @@ run homeCore with [host networking](../getting-started/docker.md).
 
 1. Install Roku from **Settings › Plugins › Catalog**.
 2. Rokus on the network register themselves within a few seconds. Use **Look
-   for Rokus now** on the plugin's page to search again.
+   for Rokus** on the plugin's Devices tab to search again.
 3. Give each Roku a name and room under **Devices** on the plugin's Settings
    tab.
 
@@ -224,13 +224,15 @@ notice.
 
 ## Screens and cards
 
-The plugin page (**Settings › Plugins › Roku**) shows how many Rokus are
-answering, with **Look for Rokus now** and Settings. Each Roku gets a card
+The plugin page (**Settings › Plugins › Roku**) has two tabs of its own.
+**Overview** shows how many Rokus are answering, how many are on, whether
+any refuses control and whether discovery is on. It names any that needs a
+look, with what to change on a Roku that refuses control. **Devices** has **Look for Rokus** and the app's
+[toolbar](../web-ui/overview.md#plugin-pages) to search, sort and filter. Each Roku gets a card there
 with what it is showing, its five most used channels (one tap to open), its
 room, model, address and network, Roku OS version, whether phone control is
-allowed, and its channel and input counts, plus **Open the remote** and
-**Refresh channels**. Below the cards is advice for a Roku that refuses
-control, and for one that has moved or is gone.
+allowed, and its channel and input counts, plus **Open the remote**,
+**Refresh channels**, and **Forget** for one that has moved or is gone.
 
 Tap a Roku's card to open its panel. At the top are power and what it is
 showing: the channel with its icon and how far into the video, or the input.

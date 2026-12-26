@@ -244,7 +244,8 @@ The plugin raises no device alerts. It shows these notices on its own page:
 ## Screens and cards
 
 The plugin ships no screens of its own. Its devices use the app's standard
-cards and panels.
+cards and panels, and its page's Devices tab is the app's table of them,
+with the same [toolbar](../web-ui/overview.md#plugin-pages) as every plugin.
 
 ## Troubleshooting
 

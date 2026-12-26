@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="So"
   kind="media"
   summary="Finds the Sonos speakers on your network and makes each one a homeCore media player."
-  version="0.2.5"
+  version="0.2.6"
   runs="Under core (Rust)"
   talks="Your network"
   account="None"
@@ -52,8 +52,8 @@ Sonos account.
 3. Speakers appear by themselves as they are found. The plugin looks again
    every minute.
 
-There is nothing to pair. To see what the plugin can find, run **Discover
-speakers** from the plugin's page.
+There is nothing to pair. To see what the plugin can find, press **Look for
+speakers** on the plugin's Devices tab.
 
 ### Device IDs
 
@@ -281,16 +281,22 @@ each cleared when the problem goes away:
 
 All of these ship with the plugin, so updating the plugin updates them.
 
-The plugin's page (Settings › Plugins › Sonos) shows how many speakers there
-are, how many answer, and when they were found. It lists any speaker that
-isn't answering (with Forget for admins), speakers not yet in a room, and the
-speakers as the groups they play in. Each group is a card with its music, one
-volume for the group and each speaker's own volume, and buttons to change the
-group or ungroup. Below that are your Sonos favorites with their artwork
-(pick one, tick the speakers, press Play) and the household's alarms, each
-with an on and off switch.
+The plugin's page (Settings › Plugins › Sonos) has two tabs of its own.
 
-Play together (Group speakers on the page, or Change the group) lets you tick
+**Overview** shows how many speakers answer, how many are playing and how
+many favorites there are. It names any speaker that isn't answering or isn't
+in a room yet, with a button that shows it on Devices. Below that are your
+Sonos favorites and playlists with their artwork (pick one, tick the
+speakers, press Play) and the household's alarms, each with an on and off
+switch.
+
+**Devices** shows the speakers as the groups they play in. Each group is a
+card with its music, one volume for the group and each speaker's own volume,
+and buttons to change the group or ungroup. A speaker that isn't answering
+has **Forget**, for admins. **Look for speakers** and **Group speakers** are
+beside the app's [toolbar](../web-ui/overview.md#plugin-pages), which searches, sorts and filters the cards.
+
+Play together (Group speakers on the Devices tab, or Change the group) lets you tick
 the speakers that should play the same music. The one marked "playing from" is
 where the music comes from, and Play from here moves that role. All speakers
 and Each on its own are shortcuts. The result comes back speaker by speaker:
@@ -334,7 +340,7 @@ Forget removes one.
 |---|---|
 | A speaker never appears | It must be on the same network, or listed under Manual hosts. In Docker, use host networking. Run Discover speakers to see what the plugin can find. |
 | Changes show up a minute late, or new groups take minutes | Speakers can't deliver events. Check that Callback host is homeCore's LAN address and the speakers can reach port 5005. |
-| A speaker is offline | It missed two checks. It comes back by itself when it answers. If it is gone for good, use Forget on the plugin's page. |
+| A speaker is offline | It missed two checks. It comes back by itself when it answers. If it is gone for good, use Forget on its card on the plugin's Devices tab. |
 | Commands do nothing | Look at the speaker's `last_command_error`. |
 | Favorites or playlists are empty | They are read every five minutes. Check `available_favorites` and `available_playlists` after that. |
 | Grouping says "no answer" | That speaker didn't reply within four seconds because it is off, asleep or unreachable. Try again from Play together. |

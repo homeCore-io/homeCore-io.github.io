@@ -79,12 +79,14 @@ installed from the registry.
 
 ## A plugin's own screens
 
-A plugin can bring its own screens to the web app: its page, its devices'
-panel and cards, a form in the automation editor, cards you add to a page
+A plugin can bring its own screens to the web app: the Overview and Devices
+tabs of its page, its devices' panel and cards, a form in the automation editor, cards you add to a page
 yourself (Edit this page › Add), drawings for the looks, and a helper in the top
 bar. Every plugin above except ISY has some. The screens come in the
 plugin's package and are updated with it. A plugin without them gets the
-app's generic screens. See [Screens and Cards](./plugin-screens).
+app's generic screens. See [Screens and Cards](./plugin-screens), and
+[A plugin's page](../web-ui/overview.md#plugin-pages) for what is on each tab
+and how to search, sort and filter its devices.
 
 ## Installing a plugin
 

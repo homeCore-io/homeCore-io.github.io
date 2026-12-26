@@ -156,8 +156,9 @@ The Assistant ships two screens. The chat (`hc-mcp-chat`) fills the
 `app.assistant` slot behind the Ask button. On a wide screen it opens beside
 the page, on a tablet over it, and on a phone as a full page. It has **New
 chat**, **Past chats** and a stop button while a reply is coming. The
-settings page (`hc-mcp-settings`) is the plugin's page in Settings ›
-Plugins.
+settings page (`hc-mcp-settings`) is the Overview of the plugin's page in
+Settings › Plugins. The Assistant has no devices, so its page has no Devices
+tab.
 
 ## Troubleshooting
 

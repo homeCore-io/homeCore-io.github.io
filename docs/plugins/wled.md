@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="WL"
   kind="lights"
   summary="Connects WLED LED controllers to homeCore, each one a light with nearly everything the controller can do."
-  version="0.2.9"
+  version="0.2.10"
   runs="Under core (Rust)"
   talks="Your network"
   account="None"
@@ -47,7 +47,7 @@ A controller whose WebSocket can't be reached is read on a timer instead.
 ## Install and set up
 
 1. Install WLED from **Settings › Plugins › Catalog**.
-2. Open **Settings › Plugins › WLED**.
+2. Open **Settings › Plugins › WLED** and go to **Devices**.
 3. Use **Look for controllers** to find WLEDs on the network over mDNS, then
    add the ones you want. For a controller on another network, use **Add one
    by address** with its IP, for example `192.168.1.74`.
@@ -68,7 +68,7 @@ Until at least one controller is added, the plugin shows a
 ## Settings
 
 These are under **Settings › Plugins › WLED › Settings**. The effect catalog
-and firmware choices are also on the plugin's page.
+and firmware choices are also on the plugin's Overview.
 
 | Setting | Key | Default | What it does |
 |---|---|---|---|
@@ -209,11 +209,18 @@ Turn them on or off, and choose where they go, in **Settings › Alerts**.
 
 All of these ship with the plugin, so updating the plugin updates them.
 
-The plugin's page (Settings › Plugins › WLED) lists the controllers, live or
-polled, with their LEDs, signal and firmware. You can identify, restart or
-remove each one, copy presets between controllers, back them all up and
-browse the kept backups, update firmware on all of them, turn on unattended
-updates at night, and change the plugin's settings.
+The plugin's page (Settings › Plugins › WLED) has two tabs of its own.
+
+**Overview** counts the controllers, how many are on, how their updates
+arrive and what firmware is waiting. Under **Across controllers** you can
+copy presets between controllers, back them all up and browse the kept
+backups, and update firmware on all of them. **How WLED is looked after**
+has unattended updates at night and the plugin's main settings.
+
+**Devices** lists the controllers, live or polled, with their LEDs, signal
+and firmware. **Look for controllers** and **Add one by address** are there,
+and **Identify**, **Restart** and **Remove** are on each controller's row.
+The app's [toolbar](../web-ui/overview.md#plugin-pages) searches, sorts and filters the list.
 
 A controller's panel opens when you tap the controller anywhere. Its tabs:
 
@@ -283,7 +290,7 @@ gzipped `.bin.gz`) of a plausible size, and refuses anything else before it
 touches the controller.
 
 **Install WLED updates by itself, at 03:00, one controller at a time**, on
-the plugin's page, adds an ordinary automation you can open and change. At
+the plugin's Overview, adds an ordinary automation you can open and change. At
 03:00 it installs each waiting update in turn and stops at the first one that
 doesn't take.
 

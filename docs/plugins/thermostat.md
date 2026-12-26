@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Th"
   kind="climate"
   summary="Makes software thermostats that read sensors you already have and switch a plug to hold a room at a target."
-  version="0.2.4"
+  version="0.2.5"
   runs="Under core (Rust)"
   talks="Other plugins' devices"
   account="None"
@@ -58,8 +58,8 @@ Mosquitto.
 ## Install and set up
 
 1. Install Thermostat from **Settings › Plugins › Catalog**.
-2. Open its page (**Settings › Plugins › Thermostat**) and press
-   **+ Add a thermostat**. It asks what the thermostat runs, the plug or
+2. Open its page (**Settings › Plugins › Thermostat**), go to **Devices**
+   and press **Add a thermostat**. It asks what the thermostat runs, the plug or
    switch (it offers only plugs and switches, and marks one another
    thermostat already uses), the sensors with their current readings, the
    target, and the safety settings for its kind. It then says what it will
@@ -87,7 +87,7 @@ min_off_secs       = 300
 homeCore restarts the plugin whenever the file changes, so edits take effect
 on their own. A thermostat that can't run as written (a missing field, a
 target that looks like °F, a heater set to cool) is skipped, listed on the
-plugin's page with the reason, and raises an alert. The others still run.
+plugin's Overview with the reason, and raises an alert. The others still run.
 If its target looks like °F, the page offers a fix such as **Make it 68 °F
 (20 °C)**.
 
@@ -114,7 +114,7 @@ Each thermostat is one `[[thermostat]]` entry. The app shows them under
 | With no reading | `on_stale` | empty (`off`) | `off` turns the switch off when no sensor has a current reading. `hold` leaves it as it is. |
 | Switched by hand, left alone for | `override_secs` | empty (1 hour) | How long a hand flip is respected. 0 takes over again at once. Up to 24 hours. |
 
-A thermostat added from the plugin's page gets defaults for its kind: an AC
+A thermostat added from the plugin's Devices tab gets defaults for its kind: an AC
 stays on 3 minutes and off 5 minutes, a heater 2 and 2, a fan 1 and 1. A
 fan's swing starts at 2 °C, the others at 1 °C. The page points out an AC
 with no guards.
@@ -272,12 +272,15 @@ alert fires.
 
 The app shows the plugin's own screens in place of its generic ones.
 
-- The plugin's page (**Settings › Plugins › Thermostat**) has a card for
-  each thermostat: the room's temperature, the target and mode, what it is
-  doing and why, its sensor and how old the reading is, its switch and
-  whether the switch confirmed, today's run time and its guards, with
-  **Open** and **Turn off**. Thermostats in Settings that can't run are
-  listed with the reason.
+- The plugin's page (**Settings › Plugins › Thermostat**). **Overview**
+  counts the thermostats, how many are running and how many need a look.
+  Thermostats in Settings that can't run are listed there with the reason.
+  **Devices** has **Add a thermostat** and a panel for each thermostat: the
+  room's temperature, the target and mode, what it is doing and why, its
+  sensor and how old the reading is, its switch and whether the switch
+  confirmed, today's run time and its guards, with **Open**, **Turn off**
+  and **Remove**. The app's [toolbar](../web-ui/overview.md#plugin-pages) searches, sorts and filters
+  them.
 - A thermostat's panel shows the room in a ring, the target with minus and
   plus buttons, and its modes. **Doing now** gives the reason for what it is
   doing, with a button when one helps (Start now anyway, Take over now, Send

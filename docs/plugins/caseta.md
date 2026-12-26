@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Ca"
   kind="lights"
   summary="Connects a Lutron Caséta Smart Bridge Pro to homeCore, so its dimmers, switches, shades, fans, Picos, sensors and scenes become devices."
-  version="0.2.5"
+  version="0.2.6"
   runs="Under core (Rust)"
   talks="The Smart Bridge Pro on your network"
   account="None; the factory login works"
@@ -224,16 +224,29 @@ The plugin raises no device alerts. It shows these notices on its own page:
 
 ## Screens and cards
 
-The plugin's page (**Settings › Plugins › Caséta**) shows:
+The plugin's page (**Settings › Plugins › Caséta**) has two tabs of its own.
 
-- The bridge connection, with a **Reconnect** button for admins.
-- Lights and plugs: each one's room, whether it's on, and what it works as.
-  A device set up as on/off that reports a part level is marked "dims".
-  Change it in the Lutron app first, then set it to Dimmer in Settings.
-- Pico remotes: each button and the automations it starts.
+**Overview** shows:
+
+- The bridge connection and counts of lights and loads, keypads and remotes,
+  and scenes. A count opens the Devices tab.
+- Anything that needs a look, such as a device that isn't answering or IDs
+  the bridge talks about that aren't set up here.
 - Bridge scenes: run one, and see how many automations use it.
+- **Upkeep**, for admins: **Reconnect**, and reading the bridge's layout
+  again.
+
+**Devices** lists every device, with the app's [toolbar](../web-ui/overview.md#plugin-pages) to search, sort
+and filter:
+
+- Lights, plugs and occupancy sensors: each one's room, whether it's on,
+  what it works as, and when it was last heard. A device set up as on/off
+  that reports a part level is marked "dims". Change it in the Lutron app
+  first, then set it to Dimmer in Settings.
+- Keypads and remotes: each Pico's buttons, its last press and the
+  automations it starts.
 - Heard from the bridge, not set up here: IDs the bridge talks about that
-  have no row in Settings.
+  have no row in Settings, each with **Add it**.
 
 A Pico's detail panel draws the remote with the last button pressed lit. Its
 card is a small Pico that does the same. The **Caséta scenes** card can go on
