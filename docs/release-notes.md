@@ -101,9 +101,9 @@ on Overview and again on Devices. Now each tab has one job. See
 
 ### Release matrix
 
-**Tagged:** `v0.1.125` (app) and every plugin.
+**Tagged:** `v0.1.125` (app); `hc-yolink-v0.2.10`, `hc-zwave-v0.2.7`, `hc-ecowitt-v0.2.6`, `hc-wled-v0.2.10`, `hc-lutron-v0.2.6`, `hc-caseta-v0.2.6`, `hc-hue-v0.3.10`, `hc-mysa-v0.2.6`, `hc-nuheat-v0.2.6`, `hc-thermostat-v0.2.5`, `hc-weather-v0.2.5`, `hc-sonos-v0.2.6`, `hc-roku-v0.2.6`, `hc-reolink-v0.2.6`, `hc-espresense-v0.1.21`; `v0.2.5` (hc-matter); `hc-esphome-v0.1.7`.
 
-TODO versions: list each plugin's tag here at release.
+homeCore itself is unchanged at v0.3.18.
 
 ---
 
