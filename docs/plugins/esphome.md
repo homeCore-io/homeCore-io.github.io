@@ -83,8 +83,8 @@ about a Device Builder that has none.
 
 ### Use it from homeCore
 
-On the plugin's page, give the Device Builder's address and its username and
-password, then choose **Use ESPHome's Device Builder**. homeCore checks it can
+On the plugin's Overview, give the Device Builder's address and its username
+and password, then choose **Use the Device Builder**. homeCore checks it can
 sign in before saving.
 
 The address is the one the plugin reaches it at, which isn't always the one
@@ -116,8 +116,8 @@ its firmware status and installs wait for it.
 
 ### Install firmware from homeCore
 
-For each board in the Device Builder, the plugin's page shows whether its
-firmware is current, from what the Device Builder sees (it asks every ten
+For each board in the Device Builder, the plugin's Devices tab shows whether
+its firmware is current, from what the Device Builder sees (it asks every ten
 minutes, and when the page is opened):
 
 - **YAML changed since install**: its YAML, or a file it includes, was changed
@@ -214,7 +214,7 @@ After the first install, updates go over Wi-Fi from either address.
 
 ## Add a board
 
-On the plugin's page, choose **Add a board** and give its address, the port
+On the plugin's Devices tab, choose **Add a board** and give its address, the port
 (6053 unless the YAML changes it) and the key. A name is optional; the board's
 own friendly name is used otherwise. homeCore connects before saving it, so a
 wrong address or key is said straight away, in words:
@@ -278,7 +278,7 @@ is out (`firmware_installed`, `firmware_newest`, `firmware_available` for one
 named Firmware), with **Install** and **Check for an update** actions.
 
 Not shown in homeCore yet: media players, alarm panels, sirens, dates and
-times, cameras, and Bluetooth and voice features. The plugin's page lists any
+times, cameras, and Bluetooth and voice features. The plugin's Devices tab lists any
 a board has.
 
 ## The board and homeCore
@@ -316,7 +316,7 @@ on_press:
 ```
 
 **Controlling homeCore devices.** `homeassistant.action` works only for a board
-you allow: **Let it control devices** under the board on the plugin's page.
+you allow: **Let it control devices** on the board's row on the plugin's Devices tab.
 Until then the plugin refuses, and says so on the page. Once allowed, the
 board can send any command to any device, so allow only boards whose YAML you
 wrote. The actions homeCore knows:
@@ -345,7 +345,7 @@ sensor follows a homeCore device: `entity_id` names it, and `attribute` names
 one of its attributes; with no `attribute`, it reads the device's `on`. The
 value is sent when the board connects and again whenever it changes: on/off
 for true/false, and `unavailable` for no value or a device homeCore doesn't
-have. The plugin's page lists what each board reads.
+have. The plugin's Devices tab lists what each board reads.
 
 ```yaml
 sensor:
@@ -362,9 +362,8 @@ homeCore and the boards connect again to take it.
 ## Settings
 
 The plugin's settings form in the app (Connections) edits its config file,
-under `[esphome]`. The plugin restarts when it is saved. Boards, finding boards
-on the network and the Device Builder's address are on the plugin's page
-instead.
+under `[esphome]`. The plugin restarts when it is saved. Boards are on the plugin's Devices tab, and finding boards on the network
+and the Device Builder's address are on its Overview.
 
 | Setting | Default | What it does |
 |---|---|---|

@@ -1079,7 +1079,8 @@ list each time; one you stop sending has cleared. See
 
 ## Its own screens and cards
 
-A plugin can carry web components for its page, its devices' panel, the
+A plugin can carry web components for the Overview and Devices tabs of its
+page, its devices' panel, the
 automation editor's form for a step on its devices, its devices' cards, cards
 of its own that a household adds to a page, drawings for the looks, and a
 helper anyone can open from the app's top bar. It serves them itself with
@@ -1630,6 +1631,10 @@ Its screens, if it has any:
 - [ ] They use `host` for everything (not the app's own modules or API paths)
       and fall back cleanly; the app shows its generic screens when a
       plugin's won't load.
+- [ ] Its page follows
+      [Overview and Devices](./plugin-screens#the-plugins-page-overview-and-devices):
+      no device list on Overview, every device once on Devices, under the
+      app's `<hc-list-tools>`.
 - [ ] Cards list the `forms` they support, use `hc-tile`, and look right at
       half a phone's width.
 - [ ] Checked in light and dark, on a test homeCore, never the real house.

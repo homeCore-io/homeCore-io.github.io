@@ -61,7 +61,8 @@ devices. The runtime gets the Node.js it needs from homeCore's registry.
 
 ### Pairing a device
 
-On the plugin's page, enter the device's setup code and press **Pair**. The
+On the plugin's Devices tab, press **Pair a device**, enter the device's
+setup code and press **Pair**. The
 code is the text under its QR code (`MT:…`), or its 11- or 21-digit code.
 Progress shows as it goes, then the homeCore devices it became. Pairing can
 take up to 5 minutes.
@@ -74,7 +75,7 @@ Pairing is over the network:
   the app shows. It stays in that app too.
 - **A Wi-Fi or Ethernet device already on your network:** pair its own code.
 - **A device that isn't on your network yet:** set the network it should join
-  first, under *Networks for new devices* on the page: your Wi-Fi name and
+  first, under *Networks for new devices* on the plugin's Overview: your Wi-Fi name and
   password, or your Thread network's dataset (hex) from your border router.
   The page shows whether each is set.
 - **A brand-new device that has to be set up over Bluetooth** can't be paired
@@ -162,8 +163,10 @@ says it can't reach it.
 
 ### Looking after devices
 
-The page lists each paired Matter device: whether it answers, what it is, its
-firmware, and the homeCore devices it became (press one to open it). For each:
+The Devices tab lists each paired Matter device under **Paired devices**:
+whether it answers, what it is, its firmware, and inside it the homeCore
+devices it became (press one to open it). The app's
+[toolbar](../web-ui/overview.md#plugin-pages) searches, sorts and filters them. For each:
 
 - **Share** opens it to another app for 15 minutes and shows a QR code and a
   manual code to add it there.
@@ -182,7 +185,7 @@ Home, Google Home, Alexa or another Matter app, as one Matter bridge called
 "homeCore". Lights, switches, locks, blinds and covers, thermostats, fans,
 and contact, occupancy, temperature, humidity, leak and light sensors.
 
-1. On the plugin's page, under **Share with other apps**, press **Turn on**.
+1. On the plugin's Overview, under **Share with other apps**, press **Turn on**.
 2. In the other app, add a Matter device and scan the code the page shows (or
    type its number). The bridge is not a certified Matter product, so the app
    may warn you before adding it. Google Home may refuse an uncertified device
@@ -255,10 +258,11 @@ test devices are allowed.
 
 ## Screens and cards
 
-The plugin's page (**Settings › Plugins › Matter**) has, from the top: whether
-Matter is running, **Pair a device**, **Paired devices**, **Share with other
-apps**, **Backup**, and **Networks for new devices**. Its devices use the
-app's usual cards and panels.
+The plugin's page (**Settings › Plugins › Matter**) has two tabs of its own.
+**Overview** has whether Matter is running, how many devices are paired and
+answering, **Share with other apps**, **Backup**, and **Networks for new
+devices**. **Devices** has **Pair a device** and **Paired devices**. Its
+devices use the app's usual cards and panels.
 
 ## Troubleshooting
 

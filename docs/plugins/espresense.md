@@ -44,19 +44,22 @@ stay with their own plugins.
 
 1. Install **ESPresense** from **Settings › Plugins › Catalog**. Its page
    (**Settings › Plugins › ESPresense**) has everything else.
-2. Under **Set up a node**, press **Make a login** for each node. The page
+2. On **Overview**, under **Set up a node**, press **Make a login** for each
+   node. The page
    shows the server, port, username and password, each with a Copy button.
    The password is shown once.
 3. On the node's own page, under MQTT, enter that server, port and login,
    and give the node its room. There is no topic to set: ESPresense always
    uses `espresense/`. Turn off Home Assistant discovery; homeCore doesn't
    read it, and it fills the broker with entries for nothing.
-4. Enroll phones and watches under **Enroll a phone or watch**. An iPhone or
+4. On **Devices**, enroll phones and watches with **Enroll a phone or
+   watch**. An iPhone or
    Apple Watch hides its address, and enrolling lets the nodes know it. An
    Android phone sends a beacon from its companion app: track it from **Seen
    nearby**.
 5. Calibrate each phone (see [Tuning](#tuning)).
-6. Under **Rooms**, rank each room's people and choose their scenes.
+6. Under **Rooms** on Devices, rank each room's people and choose their
+   scenes.
 
 For the quickest room changes, have each node report a device at most every
 2000 ms and smooth the signal over 4000 ms (the node's own defaults are 5000
@@ -64,8 +67,21 @@ and 15000). Both are in the node's **Settings**.
 
 ## The plugin's page
 
-Tiles at the top say who is home, which rooms are in use, how many nodes
-are online and the time of day. Below them:
+**Overview** is for whether it is working. Tiles at the top say who is
+home, which rooms are in use, how many nodes are online and the time of day.
+Below them:
+
+- **Needs a look** lists what wants attention, such as a node that is
+  offline or a phone that needs calibrating. **Show it** opens the Devices
+  tab on just that.
+- **Times of day** shows today as a colored band with a marker for now.
+- **Set up a node** makes a node's login.
+
+**Devices** holds everything the plugin tracks, under one
+[toolbar](../web-ui/overview.md#plugin-pages). Its search finds a room,
+person or node, its chips show Rooms, People and things, Nodes or Seen
+nearby alone, plus Offline and Needs calibrating, and **Enroll a phone or
+watch** is at its right.
 
 - **Rooms** has a card per room with who is in it. **People and scenes**
   opens its ranking and scenes.
@@ -77,7 +93,6 @@ are online and the time of day. Below them:
   **Restart** and **Update** are followed until the node is back.
 - **Seen nearby** lists the nearest twelve Bluetooth devices, with **Show
   all** for the rest.
-- **Times of day** shows today as a coloured band with a marker for now.
 
 Distances are in metres, whatever the home's units.
 

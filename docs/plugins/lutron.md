@@ -315,13 +315,20 @@ The plugin raises no device alerts. It shows these notices on its own page:
 
 All of these ship with the plugin, so updating the plugin updates them.
 
-The plugin's page (**Settings › Plugins › Lutron**) shows whether the main
-repeater is connected and at what address. It lists keypad buttons nobody has
-named yet, with a way to name them. Every scene appears, grouped by room
-(scenes with no room go under *House*), lit when its LED is on. Tap one to run
-it. Keypads are drawn with their lights and the last button pressed, followed
-by Picos and visor receivers, and a count of switches, dimmers, fans and
-occupancy groups with what's on now.
+The plugin's page (**Settings › Plugins › Lutron**) has two tabs of its own.
+
+**Overview** shows whether the main repeater is connected and at what
+address, with counts of lights and loads, keypads and remotes, and scenes. It
+says when keypad buttons have no name yet, with a way to name them. Every
+scene appears, grouped by room (scenes with no room go under *House*), lit
+when its LED is on. Tap one to run it. **Upkeep** has **Read the repeater's
+layout**.
+
+**Devices** lists everything the repeater has. **Keypads and remotes** has
+each keypad, Pico and visor receiver with its room and last press.
+**Lights, loads and sensors** has every switch, dimmer, fan, shade, occupancy
+group and timeclock event with what it is doing now. The app's
+[toolbar](../web-ui/overview.md#plugin-pages) searches, sorts and filters both.
 
 A keypad's panel draws the keypad as it looks on the wall, with live lights.
 Pick a button to press it, or to set its light. Below are recent presses

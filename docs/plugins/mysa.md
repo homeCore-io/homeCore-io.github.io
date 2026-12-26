@@ -182,10 +182,13 @@ The plugin raises no alerts. It shows notices on its page instead:
 
 ## Screens and cards
 
-The plugin's page shows whether it is signed in, when the sign-in ends, and
-each thermostat. A thermostat's name opens its device. The page has **Link
-Mysa account** (**Sign in again** once linked), **Refresh now**, **Sign out**
-and the copy-the-address fallback. Thermostats have no card of their own; the
+The plugin's Overview shows whether it is signed in, when the sign-in ends,
+how many thermostats there are and which are heating. It has **Link Mysa
+account** (**Sign in again** once linked), the copy-the-address fallback,
+and under **Upkeep**, **Refresh now** and **Sign out**. The Devices tab
+lists each thermostat with its room, temperature, target, what it is doing,
+model and when it was last heard, with the app's
+[toolbar](../web-ui/overview.md#plugin-pages). A thermostat's name opens its device. Thermostats have no card of their own; the
 app draws them from their schema.
 
 ## Troubleshooting

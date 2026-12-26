@@ -352,11 +352,11 @@ interview finished during the inclusion window. When the person presses
 
 ## In the web app
 
-The plugin's page in Settings › Plugins lists its actions under **Actions**,
-built from the manifest. The list appears for people who may change plugins
+The Overview tab of the plugin's page in Settings › Plugins lists its actions
+under **Actions**, built from the manifest. The list appears for people who may change plugins
 (`plugins:write`). `admin` actions are left out for everyone else, and
 `signed_in` actions are never on the list. A plugin that brings
-[its own page](./plugin-screens) shows that page instead.
+[its own Overview](./plugin-screens) shows that instead.
 
 Opening an action shows a field for each param and a **Run** button (**Start**
 for a streaming action). The app asks for confirmation first when the action

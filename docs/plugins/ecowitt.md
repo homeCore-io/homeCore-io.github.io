@@ -249,12 +249,13 @@ itself once readings arrive.
 
 The plugin ships these screens:
 
-- Its page (**Settings › Plugins › Ecowitt**) shows whether the gateway is
-  reporting and where its uploads go. If they go to a port the plugin isn't
-  listening on, it says so, and **Point its uploads here** fixes it. It also
-  shows the weather now, every sensor with its reading, battery and when it
-  was last heard, **What the gateway hears** (each paired sensor's signal),
-  and the settings.
+- Its page (**Settings › Plugins › Ecowitt**). **Overview** shows whether
+  the gateway is reporting and where its uploads go. If they go to a port
+  the plugin isn't listening on, it says so, and **Point its uploads here**
+  fixes it. It also has **What the gateway hears** (each paired sensor's
+  signal) and the receiver settings. **Devices** lists every sensor with its
+  reading, battery, signal, model and when it was last heard, with the app's
+  [toolbar](../web-ui/overview.md#plugin-pages) to search, sort and filter.
 - The weather station's panel, opened from the station anywhere in the app,
   shows the weather now (outside, wind on a compass, rain, sky and air),
   the last day of temperature, wind and pressure, and the other sensors.

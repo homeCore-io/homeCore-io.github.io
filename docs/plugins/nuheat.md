@@ -174,11 +174,13 @@ The plugin also shows notices on its page:
 
 ## Screens and cards
 
-The plugin's page shows whether it is signed in, the account and when it
-signed in, and each thermostat with its reading, target and any fault. A
-thermostat's name opens its device. The page has **Link NuHeat account**
-(**Sign in again** once linked), **Refresh now**, **Sign out** and the
-copy-the-address fallback. Thermostats have no card of their own; the app
+The plugin's Overview shows whether it is signed in, the account and when it
+signed in, how many thermostats there are and which are heating. It has
+**Link NuHeat account** (**Sign in again** once linked), the
+copy-the-address fallback, and under **Upkeep**, **Refresh now** and **Sign
+out**. The Devices tab lists each thermostat with its room, reading, target,
+what it is doing, serial number, any fault and when it was last heard, with
+the app's [toolbar](../web-ui/overview.md#plugin-pages). A thermostat's name opens its device. Thermostats have no card of their own; the app
 draws them from their schema.
 
 ## Troubleshooting

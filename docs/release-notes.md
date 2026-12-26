@@ -30,6 +30,83 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## Plugin pages: one device list, 2026-12-26
+
+App v0.1.125 and every plugin. A plugin's page used to list its devices
+on Overview and again on Devices. Now each tab has one job. See
+[A plugin's page](./web-ui/overview.md#plugin-pages).
+
+- **Overview says whether it is working.** Figures at a glance, what
+  needs a look, the hub, bridge, controller, gateway or account with
+  its sign-in or pairing, the things you run (scenes, favorites), and
+  upkeep for the whole plugin. It no longer lists devices; a count
+  tile opens the Devices tab.
+- **Devices is the plugin's own device screen.** Every device, once,
+  with adding, pairing, finding and removing. Forget, Remove, Restart
+  and Identify moved from Upkeep to the device they act on.
+- **Search, sort and filter, the same everywhere.** Every Devices tab
+  has a search box (name, room, kind, model and more; every word must
+  match), a Sort menu (Trouble first to begin with, Name, Room, Last
+  heard, and the plugin's own such as Battery or Signal; table
+  headings sort too) and chips with counts, trouble in red. The view
+  is kept in the page's address, so a link opens the same list, and
+  the browser remembers your sort.
+- **Parts stay with their device.** A Reolink camera's spotlight and
+  siren, an ESPHome board's devices and a Matter device's parts are
+  shown inside their parent, and are still counted and found.
+- **Lists that are new.** Hue lists every light, sensor and switch
+  (model, battery, software, last heard), grouped by room when sorted
+  by Room, beside **Rooms and zones**. Lutron lists every switch,
+  dimmer, fan, shade, occupancy group and timeclock event beside its
+  keypads and remotes. Caséta includes occupancy sensors. YoLink's
+  table gains Model, and Ecowitt's Signal and Model.
+- **What moved to Devices.** Reolink's camera tiles, Sonos's speaker
+  cards, Roku's cards, Thermostat's panels and **Add a thermostat**,
+  Mysa's and NuHeat's thermostats, Matter's pairing and paired
+  devices, Z-Wave's **Add a device** and **Remove a device**, WLED's
+  controllers with finding and adding, ESPHome's boards, and
+  ESPresense's Rooms, People and things tracked, Nodes and Seen
+  nearby, with **Enroll a phone or watch**.
+- **What Overview gained.** Reolink has **Live video**, **Recent
+  detections** and **Addresses**. Sonos has count tiles. Weather
+  shows now and the next 24 hours for each place, and its Devices
+  tab says how fresh each reading is and where it comes from.
+  ESPresense keeps **Times of day** and **Set up a node** and gains
+  **Needs a look**.
+- **Plugins without screens of their own** get the same toolbar on
+  the app's table, with Battery, Signal and Model columns when their
+  devices report them. The Assistant, which has no devices, has no
+  Devices tab.
+- **For plugin authors:** a `plugin.devices` slot beside
+  `plugin.page`, the app's `<hc-list-tools>` element, and
+  `manufacturer`, `model` and `parent_device_id` on a `host` device.
+  See [Screens and Cards](./plugins/plugin-screens.md#the-plugins-page-overview-and-devices).
+
+### Upgrade notes
+
+- Update the app with the plugins, or before them. An older app
+  doesn't know a plugin's device screen and shows its own plain table
+  on Devices. Nothing goes out of reach: on an older app each plugin
+  draws its device screen at the foot of its Overview, without the
+  toolbar.
+- Nothing to change. Devices, ids, settings, automations, cards and
+  panels are as they were. Only where things sit on a plugin's page
+  changed.
+- A hub's actions stayed on Overview: YoLink's **Check every device
+  now**, Hue's **Refresh everything**, Lutron's **Read the repeater's
+  layout**, Z-Wave's **Rebuild routes** and backup.
+- YoLink's Upkeep gains **Read the device list again**, for a device
+  paired or renamed in the YoLink app. Weather's **Refresh now** is
+  under Upkeep on Overview.
+
+### Release matrix
+
+**Tagged:** `v0.1.125` (app) and every plugin.
+
+TODO versions: list each plugin's tag here at release.
+
+---
+
 ## hc-yolink 0.2.9, 2026-12-25
 
 - **Names and models with a local hub.** A local hub's device list has
