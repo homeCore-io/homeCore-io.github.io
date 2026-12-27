@@ -30,6 +30,33 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-zigbee 0.1.1: network adapters, 2026-12-27
+
+Update the plugin from **Settings › Plugins**. homeCore and the app are
+unchanged. See [Adapters](./plugins/zigbee.md#adapters).
+
+- **Adapters on your network are found for you.** With **Run it here**,
+  Settings lists the Zigbee adapters announcing themselves, each with
+  its name, maker, chip, address and serial number. Pick one and its
+  address and type are filled in. **Check** says whether an address
+  answers before you save.
+- **The adapter type is worked out.** Left on automatic, the type comes
+  from what the adapter announces. In 0.1.0, automatic with a network
+  address kept Zigbee2MQTT from starting; if you set `ember` to get
+  going, nothing changes for you. An adapter that does not announce
+  itself needs the type chosen, and the plugin now says so.
+- **Overview shows the adapter.** Its name, serial number, radio
+  firmware, channel and a link to its own page. SMLIGHT adapters
+  (SLZB-OS) also show model, firmware, temperature, uptime, Ethernet or
+  Wi-Fi, and each radio with its mode, with a Restart button and a
+  notice when a radio is not in coordinator mode. If the adapter's page
+  has a password, enter it under **Adapter login**.
+- **Tested on** a SONOFF Dongle Max. SMLIGHT support follows SMLIGHT's
+  published interface and has not yet run on a real adapter.
+- **Unchanged:** one Zigbee network per house. Adapters are not found
+  when the plugin's runtime is in a bridged container network; enter
+  the address.
+
 ## Zigbee, 2026-12-27
 
 homeCore v0.3.20, app v0.1.126 and the new hc-zigbee 0.1.0. Zigbee
