@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Zw"
   kind="hub"
   summary="Brings a Z-Wave network into homeCore through a Z-Wave JS server."
-  version="0.2.7"
+  version="0.2.8"
   runs="Under core (Rust)"
   talks="A Z-Wave JS server"
   account="None"
@@ -270,7 +270,10 @@ All of these ship with the plugin, so updating the plugin updates them.
 
 The plugin's page (**Settings › Plugins › Z-Wave**) has two tabs of its own.
 
-**Overview** shows whether Z-Wave JS is answering and how many devices are.
+**Overview** shows whether Z-Wave JS is answering and how many devices are,
+over a live map of each device's route to the controller: hover or tap a
+device to light its path, and tap it again to open it. Tiles under the map
+draw signal, batteries and how many hops each device takes.
 It lists anything that needs your attention, such as a lock's battery
 running low, a device that has stopped answering, or one that is no longer
 in the network. The **Controller** section shows the stick, home ID, region,

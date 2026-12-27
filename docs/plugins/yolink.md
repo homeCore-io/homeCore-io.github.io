@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Yo"
   kind="sensors"
   summary="Brings YoLink sensors, locks, plugs, switches and sirens into homeCore through a local hub or YoLink's cloud."
-  version="0.2.10"
+  version="0.2.11"
   runs="Under core (Rust)"
   talks="Local hub or YoLink's cloud"
   account="YoLink API credentials"
@@ -194,8 +194,9 @@ start talking to YoLink) and `stream_disconnected` (the event feed is down).
 
 The YoLink page (**Settings › Plugins › YoLink**) has two tabs of its own.
 
-**Overview** shows whether every device is reporting, whether the hub's live
-feed is up, water, doors and any low battery. It names a wet leak sensor, a
+**Overview** shows whether every device is reporting and draws the hub with
+its live feed, a signal bar and a battery cell per device, each door, lock
+and leak sensor as it is now, and each temperature sensor with its last day. It names a wet leak sensor, a
 sensor that has gone quiet and anything else that needs a look, each with a
 button to open it. **Check every device now** is there, and so is a list of
 devices on the hub of a kind the plugin doesn't support yet.

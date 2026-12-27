@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Ca"
   kind="lights"
   summary="Connects a Lutron Caséta Smart Bridge Pro to homeCore, so its dimmers, switches, shades, fans, Picos, sensors and scenes become devices."
-  version="0.2.6"
+  version="0.2.7"
   runs="Under core (Rust)"
   talks="The Smart Bridge Pro on your network"
   account="None; the factory login works"
@@ -230,6 +230,8 @@ The plugin's page (**Settings › Plugins › Caséta**) has two tabs of its own
 
 - The bridge connection and counts of lights and loads, keypads and remotes,
   and scenes. A count opens the Devices tab.
+- **The house now**: every light and load drawn room by room as it is. Tap
+  one to open it.
 - Anything that needs a look, such as a device that isn't answering or IDs
   the bridge talks about that aren't set up here.
 - Bridge scenes: run one, and see how many automations use it.

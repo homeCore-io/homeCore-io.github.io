@@ -30,6 +30,54 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## Plugin pages you can read at a glance, 2026-12-27
+
+Update the plugins from **Settings › Plugins**. homeCore and the app
+are unchanged. Each plugin's **Overview** tab now draws what it looks
+after instead of counting it, and updates as the house changes.
+
+- **Z-Wave 0.2.8.** A live map of every device's route to the
+  controller. Hover or tap a device to light its path. Tiles draw
+  signal, batteries and hops, and the controller shows its traffic and
+  the radio noise around it.
+- **Reolink 0.2.7.** Each camera's newest still, with what it sees now,
+  and the last 24 hours as a row per camera with a mark at each
+  sighting.
+- **Hue 0.3.12.** A bar per light in its color and brightness, a card
+  per room and zone with each light as a swatch and its scenes as
+  palettes, what each sensor says now, and each bridge drawn with its
+  controls.
+- **Lutron 0.2.7 and Caséta 0.2.7.** The repeater or Smart Bridge drawn
+  with its connection, and every light, switch, fan and shade drawn
+  room by room as it is. A room whose sensor sees someone says so.
+- **Roku 0.2.7.** Each Roku drawn as its screen: the channel or input
+  that is on, and how far through.
+- **YoLink 0.2.11.** The hub drawn with its live feed, a signal bar and
+  a battery cell per device, each door, lock and leak sensor as it is
+  with how long it has been so, and each temperature sensor with its
+  last day. "Not set up" and "Water at…" are now said by the top panel.
+- **Thermostat 0.2.6, NuHeat 0.2.7 and Mysa 0.2.7.** A dial per
+  thermostat: the temperature now, the target, lit while it heats or
+  cools, over its last 24 hours. NuHeat says whether a floor follows its
+  schedule or holds. Mysa shows how many days its sign-in has left.
+- **ESPHome 0.1.8.** Each board drawn with a light for its link, its
+  model and firmware, and what each device it provides says now.
+
+Tap anything drawn to open that device.
+
+**Fixed.** When NuHeat or Mysa answered the page with something it could
+not read, the page said "Not signed in"; Thermostat showed nothing
+skipped. All three now say the plugin did not answer and ask again every
+30 seconds.
+
+**Upgrade notes.** Nothing to change. No setting, device or automation
+is affected.
+
+**Release matrix.** hc-zwave 0.2.8 · hc-reolink 0.2.7 · hc-hue 0.3.12 ·
+hc-lutron 0.2.7 · hc-caseta 0.2.7 · hc-roku 0.2.7 · hc-yolink 0.2.11 ·
+hc-thermostat 0.2.6 · hc-nuheat 0.2.7 · hc-mysa 0.2.7 · hc-esphome 0.1.8.
+homeCore stays at v0.3.20 and the app at v0.1.127.
+
 ## App v0.1.127: pages hold still, 2026-12-27
 
 Update the app image. homeCore and the plugins are unchanged.
