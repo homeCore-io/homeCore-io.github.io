@@ -30,6 +30,49 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## Commands without homeCore's own keys, 2026-12-26
+
+homeCore v0.3.19, hc-matter 0.2.6, hc-wled 0.2.11, hc-hue 0.3.11 and
+the plugin SDKs. homeCore adds two keys of its own to every command,
+`_hc` and `correlation_id`, so it can tell who sent a command and
+whether it was done. Two places treated them as something to set.
+
+- **Mapped devices no longer receive them.** A device connected
+  through an ecosystem profile (Zigbee2MQTT, Shelly, Tasmota or your
+  own) was sent `_hc` and `correlation_id` along with the command, as
+  if they were settings. It now gets only what the command asks.
+- **Matter commands no longer answer "Ignored correlation_id".**
+  Every command to a Matter device sent through the API logged a
+  warning and added that note to its result. It was harmless and is
+  gone.
+- **Clearer refusals from WLED and Hue.** A command with nothing in
+  it that the device takes is refused with a list of what was sent.
+  That list no longer includes homeCore's own keys.
+- **For plugin authors:** each SDK has a helper that gives a command
+  without homeCore's keys: `command_fields` (Rust, Python),
+  `commandFields` (Node.js) and `CommandFields` (.NET), with the list
+  itself as `COMMAND_METADATA_KEYS`. Use it before reporting or
+  refusing keys a device does not take, or before passing a command
+  on to a device.
+
+### Upgrade notes
+
+- Nothing to change for most houses. Commands are still stamped,
+  tracked and confirmed exactly as before.
+- A profile's own transform script no longer sees `_hc` or
+  `correlation_id` in the command it is handed. None of the profiles
+  that ship with homeCore read them.
+- The SDK helper is an addition. Plugins built on an older SDK keep
+  working.
+
+### Release matrix
+
+**Tagged:** `v0.3.19` (homeCore); `hc-wled-v0.2.11`, `hc-hue-v0.3.11`; `v0.2.6` (hc-matter); SDKs Rust 0.6.20 (in homeCore), `v0.5.18` (Python), `v0.4.18` (Node.js), `v0.4.17` (.NET).
+
+The app is unchanged at v0.1.125.
+
+---
+
 ## Plugin pages: one device list, 2026-12-26
 
 App v0.1.125 and every plugin. A plugin's page used to list its devices
