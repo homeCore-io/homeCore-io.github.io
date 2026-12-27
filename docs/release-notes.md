@@ -30,6 +30,21 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.127: pages hold still, 2026-12-27
+
+Update the app image. homeCore and the plugins are unchanged.
+
+- **Device pages no longer flicker.** A device's chart was fetched and
+  redrawn every time any device in the house reported, which showed as
+  flicker and jumping on a device's sheet and its page under
+  **Settings › Devices**. It is now read once, and again only when what
+  it shows changes.
+- **Cameras no longer hits an internal error** while devices update.
+- **Fewer requests.** Room reading lines and comparison charts no
+  longer ask homeCore for history on every change in the house.
+- **Readings keep their width**, so a changing number does not nudge
+  what is beside it.
+
 ## hc-zigbee 0.1.1: network adapters, 2026-12-27
 
 Update the plugin from **Settings › Plugins**. homeCore and the app are
