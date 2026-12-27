@@ -83,6 +83,7 @@ const sidebars = {
             'plugins/weather',
             'plugins/wled',
             'plugins/yolink',
+            'plugins/zigbee',
             'plugins/zwave',
           ],
         },

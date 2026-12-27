@@ -30,6 +30,49 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## Zigbee, 2026-12-27
+
+homeCore v0.3.20, app v0.1.126 and the new hc-zigbee 0.1.0. Zigbee
+devices come into homeCore through Zigbee2MQTT. See
+[Zigbee](./plugins/zigbee.md).
+
+- **A Zigbee plugin.** Install **Zigbee** on a Node.js runtime. It
+  pairs, names and removes devices, makes groups and scenes, draws a
+  live map of the network, updates device firmware, and holds all of
+  Zigbee2MQTT's settings and backups in its own pages.
+- **homeCore can run Zigbee2MQTT for you.** Choose **Run it here** in
+  the plugin's Settings and give the address of a Zigbee adapter on
+  your network. homeCore delivers Zigbee2MQTT to the runtime and the
+  plugin starts it. Or choose **Use my own** to connect to a
+  Zigbee2MQTT you already run.
+- **Zigbee2MQTT updates when you say.** homeCore checks for new
+  Zigbee2MQTT releases daily. **Settings › Plugins › Runtimes** shows
+  the version each plugin runs and an **Update** button when a newer
+  one is ready. Nothing updates by itself.
+- **Zigbee2MQTT's own page, if you want it.** Off by default. Turned
+  on in the plugin's Settings, an administrator opens it with one
+  button and is signed in.
+- **For plugin authors:** a runtime plugin can name an *engine*, a
+  program homeCore delivers for it to start beside itself, and MQTT
+  topic branches of its own. Plugin pages can add their own tabs, a
+  settings screen and a section on a device's page. See the plugin
+  development guide.
+
+### Upgrade notes
+
+- Nothing to change for houses that do not install the Zigbee plugin.
+- To use it, update homeCore and the app, then pull the newer Node.js
+  runtime image and restart its container. A runtime from before this
+  release runs the plugin but cannot receive Zigbee2MQTT.
+- Run it here starts a new Zigbee network. Devices on another
+  Zigbee2MQTT stay there until paired again.
+
+### Release matrix
+
+**Tagged:** `v0.3.20` (homeCore, with plugin runtime host 0.2.11); `v0.1.126` (app); `v0.1.0` (hc-zigbee); `zigbee2mqtt-2.14.4` (the engine, in homeCore-io/interpreters).
+
+---
+
 ## Commands without homeCore's own keys, 2026-12-26
 
 homeCore v0.3.19, hc-matter 0.2.6, hc-wled 0.2.11, hc-hue 0.3.11 and
