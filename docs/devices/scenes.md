@@ -14,7 +14,7 @@ homeCore has two kinds:
 - Native scenes are stored in homeCore. Activating one sends each device its saved state as a command.
 - Plugin scenes are defined in the device's own system (Hue, Lutron, Caséta, ISY). They appear as devices with `device_type = "scene"`, and homeCore activates one by commanding that device.
 
-In the web app, **Settings › Scenes** lists both kinds, says which plugin provides each one, and opens a native scene's editor or a plugin scene's device page. A Hue scene that exists in several rooms is one row that opens to each room's copy. The star on a row puts the scene on the Home page's scenes row.
+In the web app, **Settings › Scenes** shows both kinds as cards, each with its colors or a drawing of what it sets, says which plugin provides each one, and opens a native scene's editor or a plugin scene's device page. A Hue scene that exists in several rooms is one card that opens to each room's copy. The star on a card puts the scene on the Home page's scenes row.
 
 In a scene's editor, **Copy…** starts a new scene from it, named after it
 ("Movie night copy") and with any unsaved changes; the original stays as

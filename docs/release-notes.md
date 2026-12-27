@@ -30,6 +30,100 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.128: pages that draw the house, 2026-12-27
+
+Update the app image. homeCore is unchanged. Many of the app's own
+pages now draw what they used to list.
+
+**Everywhere**
+
+- **Security.** Each door and lock is a tile with a drawing: a door
+  shut or swung open, a padlock closed or lifted, red when it needs
+  attention, dashed when it does not answer.
+- **Water.** A drop per leak sensor, ticked when dry and unmistakable
+  when wet, and the valve drawn with water running while it is open.
+- **Media.** A card per player with its artwork, or a drawn screen or
+  speaker when it has none.
+- **Climate.** Every temperature sensor is a tile with its last 24
+  hours.
+- **Lights.** A light that reports a color shows it.
+
+**Alerts**
+
+- **Alerts with one cause are one card**: several automations broken
+  by the same removed device, or three or more devices of one plugin
+  not answering. The card counts them, **Show all** lists each with
+  its own actions, and the card's actions apply to all of them.
+- **A picture of what is open** at the top: by kind, where from, and
+  for how long. Press a bar to see only those.
+- **Settings › Alerts** folds the plugins' alerts under a header per
+  plugin, with a mark for error, warning or information on each row.
+
+**Settings**
+
+- **Plugins** is a card per plugin, with a dot per device in the color
+  of its state.
+- **Devices** has a band above the list: devices by kind and by
+  plugin, how many answer, and low batteries. Press a part to see only
+  those devices.
+- **Settings and System** draw their figures, and System shows what
+  the disk holds.
+- **Rooms** shows each room's picture, as Home draws it.
+- **Scenes** is a card per scene: its colors, the devices a homeCore
+  scene sets, or the keypad button of a plugin's scene.
+- **Helpers** draws a timer as a ring with the time left, and a switch
+  as a switch.
+- **Rotations** shows each rotation's choices in a row, with the one
+  that is on now and the next one marked.
+- **People and access** is a card per person, and the roles table
+  uses ticks in place of Yes and No.
+- **Asking first** has an icon per kind of device.
+- **Devices over MQTT** draws its figures and a dot per device.
+- **Displays** is a card per display with a small drawn screen and the
+  pages it carries.
+
+**Rooms and cameras**
+
+- **A room with very little in it** gets a taller picture and a list of
+  what it has, on every size of screen.
+- **A camera event with no picture says why**: no still was taken, it
+  is no longer kept, or it could not be loaded. Tiles no longer go
+  blank.
+
+**What behaves differently**
+
+- **Settings › Scenes** sorts from a **Sort by** picker; there are no
+  column headers to press.
+- A leak sensor's tile on **Water** opens the sensor.
+- A kind in the Devices band is a filter of its own, shown as a chip
+  you can clear.
+- A browser tab left hidden lets go of its live connection after 30
+  seconds and takes it up again when shown, so many open tabs no
+  longer hold the house's connections.
+
+**Upgrade notes.** Nothing to change.
+
+**Release matrix.** App v0.1.128. homeCore stays at v0.3.20.
+
+## hc-wled 0.2.12: the lights, drawn, 2026-12-27
+
+Update the plugin from **Settings › Plugins**. homeCore is unchanged.
+
+- **Overview opens with The lights now**: a card per controller with
+  its strip drawn segment by segment in the colors it shows, glowing at
+  its brightness. A running effect moves over its palette; this is a
+  sketch of the effect, not its exact pattern. Off is dark, and a
+  controller that does not answer is crossed.
+- Each card says what runs, how bright, how many LEDs and segments,
+  the firmware, and when an update waits. Tap a card to open the
+  controller.
+- If a controller's palettes cannot be read, the page says so, draws
+  plain colors and asks again each minute.
+
+**Upgrade notes.** Nothing to change.
+
+**Release matrix.** hc-wled 0.2.12.
+
 ## Plugin pages you can read at a glance, 2026-12-27
 
 Update the plugins from **Settings › Plugins**. homeCore and the app

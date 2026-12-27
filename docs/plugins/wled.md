@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="WL"
   kind="lights"
   summary="Connects WLED LED controllers to homeCore, each one a light with nearly everything the controller can do."
-  version="0.2.11"
+  version="0.2.12"
   runs="Under core (Rust)"
   talks="Your network"
   account="None"
@@ -211,8 +211,10 @@ All of these ship with the plugin, so updating the plugin updates them.
 
 The plugin's page (Settings › Plugins › WLED) has two tabs of its own.
 
-**Overview** counts the controllers, how many are on, how their updates
-arrive and what firmware is waiting. Under **Across controllers** you can
+**Overview** opens with **The lights now**: each controller's strip drawn
+segment by segment in the colors it shows, with what runs, its brightness
+and its firmware; tap one to open it. Under that it counts the controllers,
+how many are on, how their updates arrive and what firmware is waiting. Under **Across controllers** you can
 copy presets between controllers, back them all up and browse the kept
 backups, and update firmware on all of them. **How WLED is looked after**
 has unattended updates at night and the plugin's main settings.
