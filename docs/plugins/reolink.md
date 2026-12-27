@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Re"
   kind="cameras"
   summary="Connects Reolink cameras, NVRs and Home Hubs on your network, with detections, snapshots, spotlights, sirens, PTZ and live video."
-  version="0.2.6"
+  version="0.2.7"
   runs="Under core (Rust)"
   talks="Your network"
   account="Each device's login"
@@ -232,8 +232,10 @@ no go2rtc address is set (`no_live_video`).
 
 - The plugin's page (Settings › Plugins › Reolink). **Overview** counts the
   cameras, says which see something now and which spotlights are on, and has
-  three panels: **Live video** (whether go2rtc is set up and which cameras
-  play live), **Recent detections** (newest first) and **Addresses** (each
+  three panels: **Cameras** (each camera's newest still, with what it sees
+  now and whether it has live video), **What the cameras saw** (the last 24
+  hours as a row per camera, a mark for each sighting, then the newest ones
+  listed) and **Addresses** (each
   camera, recorder and hub in Settings and whether it answered). **Devices**
   has a tile per camera with its picture. A camera's spotlight and siren are
   on its tile, and are counted and found as devices. The app's

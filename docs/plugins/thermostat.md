@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Th"
   kind="climate"
   summary="Makes software thermostats that read sensors you already have and switch a plug to hold a room at a target."
-  version="0.2.5"
+  version="0.2.6"
   runs="Under core (Rust)"
   talks="Other plugins' devices"
   account="None"
@@ -273,6 +273,8 @@ alert fires.
 The app shows the plugin's own screens in place of its generic ones.
 
 - The plugin's page (**Settings › Plugins › Thermostat**). **Overview**
+  shows a dial per thermostat (the temperature now, the target, lit while
+  it runs) over its last 24 hours, and
   counts the thermostats, how many are running and how many need a look.
   Thermostats in Settings that can't run are listed there with the reason.
   **Devices** has **Add a thermostat** and a panel for each thermostat: the

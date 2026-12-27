@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Hu"
   kind="lights"
   summary="Connects Philips Hue bridges to homeCore, with their lights, rooms, zones, scenes, sensors and switches as devices."
-  version="0.3.11"
+  version="0.3.12"
   runs="Under core (Rust)"
   talks="The bridge on your network"
   account="None"
@@ -281,8 +281,10 @@ All of these ship with the plugin, so updating the plugin updates them.
 
 The plugin's page (Settings › Plugins › Hue) has two tabs of its own.
 
-**Overview** counts the bridges, lights, sensors and switches, and scenes,
-and lists each bridge: whether it is live or being read every minute, its
+**Overview** draws the house as Hue has it: a bar per light in its color and
+brightness, a card per room and zone with each light as a swatch and its
+scenes as palettes, and what each sensor says now. It counts the bridges,
+lights, sensors and switches, and scenes, and draws each bridge: whether it is live or being read every minute, its
 address, what it has, and whether an update is waiting. You can add a bridge
 there and correct its address. **Needs a look** names lights that aren't
 answering and batteries running low. **Upkeep** has **Refresh everything**

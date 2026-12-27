@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Ro"
   kind="media"
   summary="Brings Roku players, TVs and soundbars into homeCore over Roku's External Control Protocol, each one as a media player."
-  version="0.2.6"
+  version="0.2.7"
   runs="Under core (Rust)"
   talks="Your network"
   account="None"
@@ -225,7 +225,8 @@ notice.
 ## Screens and cards
 
 The plugin page (**Settings › Plugins › Roku**) has two tabs of its own.
-**Overview** shows how many Rokus are answering, how many are on, whether
+**Overview** draws each Roku as its screen, with the channel or input that
+is on and how far through it is. It also shows how many Rokus are answering, how many are on, whether
 any refuses control and whether discovery is on. It names any that needs a
 look, with what to change on a Roku that refuses control. **Devices** has **Look for Rokus** and the app's
 [toolbar](../web-ui/overview.md#plugin-pages) to search, sort and filter. Each Roku gets a card there

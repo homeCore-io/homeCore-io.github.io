@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Lu"
   kind="lights"
   summary="Connects a Lutron RadioRA 2 main repeater to homeCore, so its dimmers, switches, shades, keypads and scenes become devices."
-  version="0.2.6"
+  version="0.2.7"
   runs="Under core (Rust)"
   talks="The main repeater on your network"
   account="The repeater's integration login"
@@ -318,7 +318,9 @@ All of these ship with the plugin, so updating the plugin updates them.
 The plugin's page (**Settings › Plugins › Lutron**) has two tabs of its own.
 
 **Overview** shows whether the main repeater is connected and at what
-address, with counts of lights and loads, keypads and remotes, and scenes. It
+address, with counts of lights and loads, keypads and remotes, and scenes.
+**The house now** draws every light, switch, fan and shade room by room as
+it is; tap one to open it. It
 says when keypad buttons have no name yet, with a way to name them. Every
 scene appears, grouped by room (scenes with no room go under *House*), lit
 when its LED is on. Tap one to run it. **Upkeep** has **Read the repeater's
