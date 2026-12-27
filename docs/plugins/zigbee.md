@@ -13,7 +13,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="ZB"
   kind="hub"
   summary="Zigbee lights, plugs, sensors, remotes, locks and covers in homeCore, through Zigbee2MQTT: one homeCore runs for you, or one of your own."
-  version="0.1.0"
+  version="0.1.1"
   runs="In a Node.js plugin runtime"
   talks="Zigbee2MQTT, and through it your Zigbee adapter"
   account="None"
@@ -42,10 +42,9 @@ Zigbee2MQTT runs in one of two places, and Settings chooses which:
   [Node.js plugin runtime](runtimes.md#a-runtime-for-nodejs-plugins) from
   that release or newer. An older runtime starts the plugin but cannot
   deliver Zigbee2MQTT to it; the plugin says so.
-- **For Run it here: a Zigbee adapter on your network**, such as the
-  SONOFF Dongle Max, and its address and port (`192.168.1.50:6638`). A
-  wired adapter is steadier than one on Wi-Fi. An adapter serves one
-  Zigbee2MQTT at a time.
+- **For Run it here: a Zigbee adapter on your network**. See
+  [Adapters](#adapters). A wired adapter is steadier than one on Wi-Fi.
+  An adapter serves one Zigbee2MQTT at a time.
 - **For Use my own: Zigbee2MQTT 2.x** with its page (frontend) turned on,
   and its address. If you set an auth token for the page, have it ready.
 
@@ -53,9 +52,8 @@ Zigbee2MQTT runs in one of two places, and Settings chooses which:
 
 1. In **Settings › Plugins**, install **Zigbee** on your Node.js runtime.
 2. Open the plugin's **Settings** tab and choose where Zigbee2MQTT runs.
-   - **Run it here:** give the adapter's address and, if Zigbee2MQTT
-     cannot tell the chip by itself, its type. SONOFF Dongle Max and
-     other Silicon Labs adapters are `ember`. Save. The plugin starts
+   - **Run it here:** pick your adapter under **On your network**, or
+     enter its address and type. Save. The plugin starts
      Zigbee2MQTT as a **new network**; the first start takes up to a
      minute.
    - **Use my own:** give the address you open Zigbee2MQTT's page at, and
@@ -66,10 +64,42 @@ Zigbee2MQTT runs in one of two places, and Settings chooses which:
 Switching from your own Zigbee2MQTT to Run it here starts a new network:
 devices paired to the other one stay there until they are paired again.
 
+## Adapters
+
+Any network adapter Zigbee2MQTT supports works: the plugin needs only its
+address, port and chip.
+
+**On your network** in Settings lists the adapters announcing themselves
+(mDNS), each with its name, maker, chip, address and serial number. Pick
+one and its address and type are filled in. **Check** tells you whether an
+address answers before you save. An adapter is only heard when the
+plugin's runtime uses the host's network and the adapter has mDNS turned
+on; otherwise enter the address yourself.
+
+| Adapter | Found by itself | Type | On Overview |
+|---|---|---|---|
+| SONOFF Dongle Max, Dongle-M | Yes | Silicon Labs (`ember`) | Name, serial, radio firmware, channel, link to its page |
+| SMLIGHT SLZB-06, 06M, 06P7, 06P10, MR and others (SLZB-OS) | Yes | Texas Instruments (`zstack`), or Silicon Labs (`ember`) on M models | All of that, plus model, firmware, temperature, uptime, Ethernet or Wi-Fi, each radio with its mode, and a Restart button |
+| Others (UZG-01, cod.m, TubesZB, ZigStar, ser2net) | When they announce a Zigbee radio | As announced, or chosen | What Zigbee2MQTT reports, and a link to its page |
+
+**Adapter type** is the chip. Leave it at *As the adapter announces* for
+an adapter found by itself. Zigbee2MQTT cannot tell the chip of a network
+adapter, so one that does not announce itself needs the type chosen.
+
+**SMLIGHT status** is read from the adapter's own interface (SLZB-OS 3.5
+or later; older firmware gives less). If you set a password on its page,
+enter the same login under **Adapter login** in Settings; homeCore uses it
+only to show status and for Restart. If a radio is not in coordinator
+mode, the plugin says so. On a model with two radios, the one Zigbee2MQTT
+uses is marked. Firmware, modes and network settings are changed on the
+adapter's own page, which Overview links to.
+
+One Zigbee network per house: homeCore runs one copy of this plugin.
+
 ## The plugin's pages
 
-- **Overview** shows whether Zigbee2MQTT is connected, the adapter, the
-  channel, and what needs attention.
+- **Overview** shows whether Zigbee2MQTT is connected, the adapter and
+  its health, the channel, and what needs attention.
 - **Devices** lists every device with its signal, battery and last
   contact, with search, filters and sorting. Pair here, with or without
   an install code, rename, and remove.
@@ -122,6 +152,10 @@ private.
 - **"Zigbee2MQTT keeps stopping"**: the notice carries Zigbee2MQTT's own
   first error. `connect ECONNREFUSED` means the adapter's address or port
   is wrong, or another Zigbee2MQTT holds the adapter.
+- **"The Zigbee adapter does not say what chip it carries"**: choose the
+  adapter type in Settings.
+- **No adapter under On your network**: the runtime is in a bridged
+  container network, or the adapter's mDNS is off. Enter the address.
 - **"Zigbee2MQTT was not delivered with the plugin"**: the runtime or
   homeCore is older than v0.3.20. Update both; pull the newer runtime
   image and restart its container.
