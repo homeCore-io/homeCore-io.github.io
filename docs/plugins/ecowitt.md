@@ -15,7 +15,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Ec"
   kind="weather"
   summary="Brings an Ecowitt weather station into homeCore through its gateway, with every sensor as a read-only device."
-  version="0.2.6"
+  version="0.2.7"
   runs="Under core (Rust)"
   talks="The gateway on your network"
   account="None"
@@ -253,7 +253,7 @@ itself once readings arrive.
 |---|---|---|
 | `receiver_unreachable` | warning | At startup, when the receiver is bound to loopback and **Console address** is empty, so no gateway can reach it. |
 | `no_reports_received` | error | No data has arrived since the plugin started: no upload, and no poll that returned readings. The plugin checks every 5 minutes. When polling, the notice names the address it polls. |
-| `gateway_silent` | warning | Data was arriving, by upload or poll, and none has come for 10 minutes. When polling, the wait is three poll intervals if that is longer, and the notice names the polled address. |
+| `gateway_silent` | warning | Data was arriving, by upload or poll, and none has come for 3 minutes. When polling, the wait is three poll intervals if that is longer, and the notice names the polled address. |
 
 ## Screens and cards
 
@@ -284,8 +284,11 @@ open, check that the gateway's upload settings name this host, the right
 port and path `/data/report/`, and that no firewall blocks the port. Run
 `get_custom_server` to see what the gateway has.
 
-If readings stop, `gateway_silent` appears after 10 minutes, or after three
-missed polls with a long poll interval. Check that the gateway has power and
+If readings stop, `gateway_silent` appears after 3 minutes, or after three
+missed polls with a long poll interval. A sensor that misses three reports in
+a row is marked offline (about three minutes at the usual 60 second uploads,
+never less than 90 seconds) and comes back with its next reading; that
+includes a single sensor whose battery has died. Check that the gateway has power and
 still uploads to this host. When polling, check that it answers at its
 **Console address**; the plugin's log says why each poll failed. If the
 gateway's IP changed and **Accept readings from** still lists the old
