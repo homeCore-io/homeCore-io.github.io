@@ -36,8 +36,8 @@ That is the signed registry artifact core installs when you add a plugin
 from the web app's Catalog. You can also install it by hand (see
 [Adding plugins](#adding-plugins)).
 
-Plugins written in Python or for Node.js, such as the Assistant and Matter,
-have no tarball here. They install
+Plugins written in Python or for Node.js (the Assistant, ESPHome, Matter
+and Zigbee) have no tarball here. They install
 from the Catalog into a [plugin runtime](../plugins/runtimes.md).
 
 ## Where to download
@@ -156,7 +156,7 @@ you have signed in and changed the password.
 ## Adding plugins
 
 Most people should install plugins from the web app
-(**Settings › Plugins › Catalog**). Core downloads a signed artifact from
+(**Settings › Plugins**, then **Add a plugin**). Core downloads a signed artifact from
 the plugin registry, checks it, and handles updates for you.
 
 On a host that can't reach the registry, download the plugin's `.tar.zst`
@@ -167,7 +167,7 @@ registry install:
 curl -s -X POST http://localhost:8080/api/v1/plugins/install \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"path": "/abs/path/to/plugin.hue-0.2.9-linux-x86_64.tar.zst"}'
+  -d '{"path": "/abs/path/to/plugin.hue-0.3.12-linux-x86_64.tar.zst"}'
 ```
 
 You can also unpack a plugin tarball by hand, for a build you want to pin

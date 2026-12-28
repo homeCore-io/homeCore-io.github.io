@@ -50,7 +50,7 @@ hc-cli device list
 | `-o`, `--output` | `HOMECORE_OUTPUT` | `human` (the default) or `json` |
 | `--config` | | The config file, `~/.config/hc-cli/config.toml` by default |
 
-Make the key in **Settings › People & access › API keys**, or with `hc-cli api-key create`, and give it only the scopes the script needs:
+Make the key in **Settings › People and access › API keys**, or with `hc-cli api-key create`, and give it only the scopes the script needs:
 
 | To | The key needs |
 |---|---|
