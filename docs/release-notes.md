@@ -30,6 +30,65 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## A second Zigbee network, and rooms that read their thermostat, 2026-12-28
+
+Update homeCore to **v0.3.22** and the app to **v0.1.132**, then update the
+plugins from **Settings › Plugins**. Released together: hc-zigbee 0.1.2,
+hc-zwave 0.2.9, hc-matter 0.2.7, hc-espresense 0.1.22, hc-hue 0.3.13,
+hc-wled 0.2.13, hc-reolink 0.2.8, hc-roku 0.2.8, hc-sonos 0.2.7,
+hc-weather 0.2.6 and hc-thermostat 0.2.7.
+
+**A second Zigbee network.** One copy of the Zigbee plugin runs one adapter
+and one network. With homeCore 0.3.22 you can add the plugin again for
+another network: it installs as "Zigbee 2", with its own page, settings,
+backups and devices (`zigbee-2.…`). Before, homeCore refused a second copy.
+Give each copy its own adapter. See
+[A second Zigbee network](/docs/plugins/zigbee#a-second-zigbee-network).
+
+- Each copy's Zigbee2MQTT speaks under its own MQTT topics
+  (`zigbee2mqtt-2`), which homeCore's broker gives to that copy alone.
+- A copy's page port defaults to one up from the first (8486). If another
+  program holds the port, Zigbee still runs: the page stays closed and a
+  notice names the port. Before, Zigbee2MQTT kept failing to start.
+
+**Rooms read their thermostat.** A room's temperature now comes from its
+thermostat when it has one, then from its temperature sensors. Rooms whose
+only thermometer is a NuHeat thermostat showed no temperature at all; they
+do now. A room with both a thermostat and sensors will show the
+thermostat's reading from this release on.
+
+- Each room has a **Temperature from** choice, in **Settings › Rooms** and in
+  the room page's Customize panel: Automatic, any device in the room that
+  reports a temperature, or Don't show.
+- Humidity follows the same device when it reports one.
+
+**Runtimes are no longer in the Plugins list.** A Node.js or Python runtime
+showed as a plugin card. They are on **Runtimes**, where they belong.
+
+**Plugins that serve everything from one copy install once.** Hue, WLED,
+Reolink, Roku, Sonos, Weather, Thermostat and ESPresense no longer offer
+**Add another**: one copy already handles every bridge, controller, camera
+or speaker, and a second listed each device twice. Copies you already have
+keep running. Z-Wave, Zigbee, Matter, Lutron, Caséta, Ecowitt and the
+account plugins still install more than once.
+
+**Z-Wave.** A second copy of the plugin starts with no server address and a
+notice asking for one. Before, it connected to the default address, which is
+usually the first copy's server, and listed every node twice.
+
+**Matter.** A second copy's bridge no longer offers the first copy's Matter
+devices, and it has its own serial and name ("homeCore 2"), so two bridges
+in one home are two accessories. The first copy's bridge is unchanged.
+
+**Upgrade notes.**
+
+- Add a second Zigbee network only after homeCore is on 0.3.22; an older
+  homeCore refuses it.
+- If a room now shows a different temperature than you expect, pick its
+  source in **Settings › Rooms**.
+
+---
+
 ## App v0.1.131: plugin updates you can't miss, 2026-12-28
 
 Update the app image. homeCore is unchanged.

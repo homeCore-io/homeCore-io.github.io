@@ -15,7 +15,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="ZB"
   kind="hub"
   summary="Zigbee lights, plugs, sensors, remotes, locks and covers in homeCore, through Zigbee2MQTT: one homeCore runs for you, or one of your own."
-  version="0.1.1"
+  version="0.1.2"
   runs="In a Node.js plugin runtime"
   talks="Zigbee2MQTT, and through it your Zigbee adapter"
   account="None"
