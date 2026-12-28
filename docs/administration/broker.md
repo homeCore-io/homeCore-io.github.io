@@ -125,7 +125,8 @@ in the log.
 
 A [plugin runtime](../plugins/runtimes) in a container or on another
 computer has to reach the broker. When the broker only listens on
-loopback, **Settings › Plugins › Plugin runtimes** says "Runtimes can't
+loopback, the **Plugin runtimes** screen (**Settings › Plugins**, then
+**Runtimes**) says "Runtimes can't
 reach the broker yet" and offers **Open the broker to the network**.
 Confirming it (**Open and restart**):
 
@@ -286,7 +287,7 @@ What each plugin may do on Mosquitto (the embedded broker checks the same):
 | Receive its devices' commands | in its own branch | no |
 | Read any device's `state`, `state/partial`, `availability` and `schema` | yes | no |
 | Receive another plugin's commands | no | no |
-| Topics outside `homecore/` | no | yes |
+| Topics outside `homecore/` | only a branch its package names (ESPresense owns `espresense/#`) | yes |
 
 A device whose ID has an instance (`lutron.72`) belongs to that plugin, and
 its topics are in that plugin's branch, so the permissions never name a

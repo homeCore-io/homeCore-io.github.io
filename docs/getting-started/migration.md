@@ -23,11 +23,10 @@ puts the files in place on its next start.
 | Plugins | Reinstalled on the new machine, before or after the restore |
 | Device registry, users, API keys, scenes, rooms, rotations, plugin runtimes (`state.redb`) | In the backup |
 | History (`history.db`) | In the backup |
-| `homecore.toml`, `modes.toml`, `mode_definitions.json` | In the backup |
+| `homecore.toml`, `modes.toml`, `mode_definitions.json`, `glue.toml` | In the backup |
 | Rules (`rules/*.ron`) | In the backup |
 | Calendars (`config/calendars/`) | In the backup |
 | Plugin settings, credentials included | In the backup, one file per plugin |
-| `config/glue.toml` | Not in the backup. Copy it by hand if you use it. |
 | `config/profiles/`: the MQTT ecosystems you turned on, your changes to them, and device logins (`logins.toml`) | Not in the backup. Copy the folder by hand if you use [devices that speak MQTT](../devices/mqtt-devices.md). |
 | JWT signing secret (`data/jwt_secret`) | Not in the backup. Copy it by hand if you want old access tokens to keep working. |
 | Audit log | Not in the backup |
@@ -39,7 +38,7 @@ so keep it somewhere safe.
 
 ## Step 1: Back up the old machine
 
-In the web app, open **Settings › Data & backups** and choose
+In the web app, open **Settings › Data and backups** and choose
 **Back up now**. Then use the **save them too** link under it to save the
 app's own data as well.
 
@@ -99,7 +98,8 @@ writes the password to `INITIAL_ADMIN_PASSWORD` in its home directory (it
 also prints it in the log). Sign in with that.
 
 Then install the same plugins the old machine had, from
-**Settings › Plugins › Catalog**. You can also do this after the restore.
+**Settings › Plugins**, then **Add a plugin**. You can also do this after
+the restore.
 A restore puts each plugin's settings at `config/plugins/<plugin_id>.toml`,
 and an install keeps a settings file it finds there.
 
@@ -109,7 +109,7 @@ block comes back with `homecore.toml` in the restore.
 
 ## Step 4: Restore the backup
 
-In the app, use **Restore** on **Settings › Data & backups**. Or, through the
+In the app, use **Restore** on **Settings › Data and backups**. Or, through the
 API, get a token on the new machine (with the temporary admin password) and
 ask homeCore what the archive would restore, without changing anything:
 
@@ -159,7 +159,7 @@ homeCore prints the `restored` and `skipped` lists to stderr (the journal,
 or `docker logs`) when it applies the restore.
 
 Finally, put back the app's own data from the file you saved in step 1, on
-the same **Settings › Data & backups** page.
+the same **Settings › Data and backups** page.
 
 See [Backup & Restore](../administration/backup-restore.md) for the details of
 both endpoints.
@@ -201,7 +201,7 @@ Things to check:
   the new machine is on a different network. Edit them on each plugin's
   page in the app.
 - Plugin runtimes: they come back with the restore. On
-  **Settings › Plugins › Plugin runtimes**, **Show details** gives the
+  **Settings › Plugins**, then **Runtimes**, **Show details** gives the
   homeCore address each runtime uses. If that is the old machine's, remove
   the runtime, add it again with the new address, paste the new key into
   the runtime's page, and install its plugins again.
@@ -283,7 +283,7 @@ Skip steps 1 and 4. After installing:
    generated for you.
 2. Start homeCore and sign in as `admin` with the password from
    `INITIAL_ADMIN_PASSWORD`. Change it, then delete the file.
-3. Install plugins from **Settings › Plugins › Catalog** and fill in each
+3. Install plugins from **Settings › Plugins**, then **Add a plugin**, and fill in each
    plugin's settings: hub addresses, API keys, logins.
 4. Install the systemd service (step 6) if you aren't using Docker.
 
@@ -291,8 +291,8 @@ Skip steps 1 and 4. After installing:
 
 ```
 [ ] homeCore backup made and checked on the old machine
-[ ] Web app data saved (**Settings › Data & backups**, **save them too**)
-[ ] jwt_secret, glue.toml and config/profiles/ copied (optional)
+[ ] Web app data saved (**Settings › Data and backups**, **save them too**)
+[ ] jwt_secret and config/profiles/ copied (optional)
 [ ] Archive copied to the new machine
 [ ] homeCore installed on the new machine and started once
 [ ] Same plugins installed on the new machine

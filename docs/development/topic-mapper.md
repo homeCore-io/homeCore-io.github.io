@@ -83,8 +83,8 @@ cp config/profiles/examples/custom-transforms.rhai config/profiles/
 A change made in the app applies at once, with no restart. After editing
 files by hand, choose **Read the folder again** on the page (or
 `POST /api/v1/mqtt/reload`), or restart homeCore. A file that doesn't load
-is logged ("Ecosystem profile doesn't load; leaving it out") and listed in
-the app with its error; the other profiles still load.
+is logged ("Ecosystem profile … does not load") and listed in the app
+with its error; the other profiles still load.
 
 ---
 
@@ -316,7 +316,7 @@ battery_pct  = "scalar_int"       # ensure integer type
 | `invert_bool` | `true` / `false` | `false` / `true` (a contact that reports `true` when closed → `open`) |
 | `lock_to_bool` | `"LOCK"` / `"locked"` | `true`, anything else `false` |
 | `bool_to_lock` | `true` / `false` | `"LOCK"` / `"UNLOCK"` |
-| `hvac_action_words` | `"heat"` / `"cool"` / `"fan_only"` / `"dry"` | `"heating"` / `"cooling"` / `"fan"` / `"drying"` (other words pass through) |
+| `hvac_action_words` | `"heat"`, `"pending_heat"`, `"preheating"` / `"cool"`, `"pending_cool"` / `"fan_only"`, `"fan"` / `"dry"` | `"heating"` / `"cooling"` / `"fan"` / `"drying"` (other words pass through) |
 | `uppercase` | `"toggle"` | `"TOGGLE"` |
 | `ms_to_secs` / `secs_to_ms` | Milliseconds / seconds | Seconds / milliseconds |
 
@@ -491,6 +491,11 @@ locks (`locked`), thermostats (`temperature`, `heat_setpoint`,
 `cool_setpoint`, `hvac_mode`, `hvac_action`, `fan_mode`) and signal
 quality. Availability via the `{device}/availability` JSON payload.
 
+This profile is the light way to take in a Zigbee2MQTT you already run.
+The [Zigbee plugin](../plugins/zigbee.md) does much more: it can run
+Zigbee2MQTT for you, types every device by itself, and brings pairing,
+the network map and Zigbee2MQTT's settings into homeCore.
+
 Device IDs: `zigbee.{z2m_friendly_name}` (the profile's instance is
 `zigbee`). Use lower-case, underscored names in Z2M for clean IDs. Every kind of device shares one topic, so give each device its type
 under `[ecosystem.devices]`; the profile's end has an example.
@@ -528,8 +533,8 @@ under `[ecosystem.devices]`; the profile's end has an example.
 
 7. Add a test beside the existing ones in `crates/hc-topic-map/` (the
    router's unit tests load every example profile, and
-   `tests/shelly_profiles.rs` and `tests/tasmota_profile.rs` check real
-   topics end to end), then commit the file to
+   `tests/shelly_profiles.rs`, `tests/tasmota_profile.rs` and
+   `tests/zigbee2mqtt_profile.rs` check real topics end to end), then commit the file to
    `config/profiles/examples/`. To offer it in the app's list of
    ecosystems, also add it to `PROFILES` in
    `crates/hc-topic-map/src/shipped.rs`.
@@ -552,9 +557,9 @@ Common problems:
 | Symptom | Cause | Fix |
 |---|---|---|
 | Device never appears | The pattern doesn't match the topic (often a different number of segments) | Turn on `hc_core::state_bridge=debug` and look for "No ecosystem profile match" lines |
-| Profile not loaded | File is in `examples/`, ends in `.off`, or doesn't parse | The app lists a file that doesn't load with its error; the log says "Ecosystem profile doesn't load". "Ecosystem profiles loaded" gives the count |
+| Profile not loaded | File is in `examples/`, ends in `.off`, or doesn't parse | The app lists a file that doesn't load with its error; the log says "Ecosystem profile … does not load". "Loaded N ecosystem profiles" gives the count |
 | Attributes missing | `field_map` is present and the key isn't in it | Add the key to `field_map`, or remove `field_map` entirely for full passthrough |
 | `on` attribute is a string, not a bool | Missing `coerce` | Add `on = "onoff_to_bool"` to `[coerce]` |
 | Commands not reaching device | `source` pattern wrong or attribute name mismatch | Check that `source` matches the device's command topic, `homecore/devices/<instance>/<local id>/cmd`, exactly |
 | Profile doesn't load: "`prefix = …` is gone" | The profile is from before device IDs carried an instance | Remove `prefix`; write `device_id` templates as local IDs and command sources as `homecore/devices/<instance>/…/cmd` |
-| "Rhai transform … called but no script loaded", or a startup warning that a transform names no function | No `.rhai` file in the profiles directory defines it, or the file failed to compile | Check the startup log for "Loaded Rhai transforms" or "does not compile"; see [Rhai transforms](#rhai-transforms) |
+| "Rhai transform … called but no script loaded", or a startup warning that a transform names no function | No `.rhai` file in the profiles directory defines it, or the file failed to compile | Check the startup log for "Loaded N Rhai transform functions" or "does not compile"; see [Rhai transforms](#rhai-transforms) |

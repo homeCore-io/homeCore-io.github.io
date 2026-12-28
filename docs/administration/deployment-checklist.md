@@ -33,7 +33,7 @@ your house, and each time you upgrade it.
 - [ ] Use API keys with only the scopes they need for scripts and
   services, and limit each to the address it runs from (see
   [Users & Authentication](./users-auth.md#api-keys))
-- [ ] Look over **Settings › People & access › API keys** for keys nobody
+- [ ] Look over **Settings › People and access › API keys** for keys nobody
   uses any more, and revoke them
 - [ ] If you add `[[broker.clients]]` entries, give each a strong
   password, starting with `internal.core`
@@ -62,9 +62,11 @@ your house, and each time you upgrade it.
   is deprecated and will be removed, and takes only single addresses. Use
   `[auth.admin_uds]` or API keys instead (see
   [The IP whitelist](./users-auth.md#the-ip-whitelist-tokenless-admin-deprecated))
-- [ ] Put homeCore and the web app behind a reverse proxy with HTTPS if
-  they're reachable from outside your LAN, and make the proxy pass the
-  client's real IP so the login limit works per client
+- [ ] Use the https address. The Docker stack's proxy serves the app on
+  port 8443 from the first start; see [HTTPS](../getting-started/https.md)
+  for a certificate browsers trust without a warning. If you put your own
+  reverse proxy in front instead, make it pass the client's real IP so the
+  login limit works per client
 
 ## Location
 
@@ -121,7 +123,7 @@ your house, and each time you upgrade it.
     -o /backups/homecore-$(date +%Y%m%d).zip
   ```
 - [ ] Save the web app's own data as well (**save them too** on
-  **Settings › Data & backups**). homeCore's backup doesn't include it
+  **Settings › Data and backups**). homeCore's backup doesn't include it
 - [ ] Copy `data/audit.db` if you want to keep audit history; it isn't in
   homeCore's backups
 - [ ] If you use [devices over MQTT](../devices/mqtt-devices.md), copy the
@@ -141,11 +143,12 @@ See [Backup & Restore](./backup-restore.md).
 - [ ] Install plugins from the Catalog (**Settings › Plugins**), so
   homeCore makes their broker logins and keeps their settings in
   `config/plugins/`
-- [ ] With an external Mosquitto, give each plugin a `[[broker.clients]]`
-  entry with narrow topic patterns (the embedded broker records but
-  doesn't enforce them; see [MQTT Broker](./broker.md)). Add each MQTT
-  device to Mosquitto's own files too: the device logins made in the app
-  work only on the embedded broker
+- [ ] With an external Mosquitto, set it up once from the files
+  `hc-cli broker generate-mosquitto-config` writes. After that homeCore
+  keeps every plugin, runtime and device login there itself, each held to
+  its own topics (see [MQTT Broker](./broker.md#external-mosquitto-deployment)).
+  Only `internal.core`, and clients homeCore doesn't know about, need a
+  `[[broker.clients]]` entry
 - [ ] Give any plugin you start yourself, outside `[[plugins]]` and the
   Catalog, a `[[broker.clients]]` entry. Since v0.1.129 a plugin homeCore
   doesn't know gets no REST key (see
@@ -188,7 +191,7 @@ The main points:
 - [ ] Keep the app's `/data` volume too; it holds the app's pages,
   displays, Homes and pictures
 - [ ] Publish port `8080` (API) and the app's port (`3001` in the shipped
-  compose file). Publish `1883` (MQTT) only if devices or runtimes outside
+  compose file). The proxy serves https on `8443` with host networking. Publish `1883` (MQTT) only if devices or runtimes outside
   the container need it. The broker answers there only once it is open to
   the network
 - [ ] Use `restart: unless-stopped`

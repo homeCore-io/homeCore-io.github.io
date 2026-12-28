@@ -322,8 +322,8 @@ some other way, set the environment variable
 carries on. A broker port that is already in use also stops core at
 startup, with an error naming the port.
 
-The **Plugin runtimes** screen in the app (a button on **Settings › Plugins**)
-can open the broker for you: **Open the broker to the network** sets
+The **Plugin runtimes** screen in the app (**Settings › Plugins**, then
+**Runtimes**) can open the broker for you: **Open the broker to the network** sets
 `host = "0.0.0.0"`, adds a login for core if there is none, and restarts.
 **Settings › Devices over MQTT** links to the same button (**Open it**).
 
@@ -450,11 +450,12 @@ or offline.
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `notify_channel` | string | unset | A notification channel (or `"all"`) to send each built-in alert to. Unset means alerts show in the app but aren't sent. Low battery uses `[battery].notify_channel` instead. |
+| `plugin_silent_after_mins` | integer | `30` | How many minutes a plugin's devices can all stay quiet, while homeCore is sending them commands, before the plugin is marked as silent. |
 
 ### `[backup]`
 
 Backups core makes on a schedule. Each is the same zip archive that
-`POST /api/v1/system/backup` and **Settings › Data & backups** produce; see
+`POST /api/v1/system/backup` and **Settings › Data and backups** produce; see
 [Backup & Restore](../administration/backup-restore.md).
 
 | Key | Type | Default | Description |
@@ -614,7 +615,7 @@ static mount for anyone hosting their own bundle.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `dir` | string | `"config/calendars"` | Folder of `.ics` calendar files. Reloaded on change. You can also add calendars in **Settings › Data & backups**. |
+| `dir` | string | `"config/calendars"` | Folder of `.ics` calendar files. Reloaded on change. You can also add calendars in **Settings › Data and backups**. |
 | `expansion_days` | integer | `400` | How many days ahead to expand repeating events. |
 
 ### Helpers (glue devices)
@@ -652,6 +653,7 @@ needs that login.
 | `binary` | string | Path to the plugin binary (relative to `HOMECORE_HOME`) |
 | `config` | string | Path to the plugin's config file (relative to `HOMECORE_HOME`), passed to the plugin as its first argument |
 | `enabled` | boolean | Whether the plugin starts automatically. Defaults to `true`. |
+| `topics` | array of strings | MQTT topic branches outside `homecore/` that this plugin owns, for devices that only speak their own topics (`["espresense"]` gives it `espresense/#`). A plugin installed from the Catalog gets these from its package. Defaults to none. |
 
 On first start, core copies each plugin's config file into its own store at
 `config/plugins/<id>.toml` and from then on gives the plugin that copy. The
@@ -686,8 +688,9 @@ artifact's SHA-256 before unpacking anything. See
 ### `[plugin_runtimes]`
 
 Plugin runtimes are containers you run yourself that host plugins written
-in Python or for Node.js. You add one on the **Plugin runtimes** screen (a button on
-**Settings › Plugins**), which shows the key to paste into it. See
+in Python or for Node.js. You add one on the **Plugin runtimes** screen
+(**Settings › Plugins**, then **Runtimes**), which shows the key to paste
+into it. See
 [Plugin Runtimes](../plugins/runtimes.md).
 
 | Key | Type | Default | Description |

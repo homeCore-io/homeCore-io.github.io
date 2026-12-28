@@ -188,15 +188,15 @@ The JWT is used only to create the key and isn't stored. Other options:
 | `--rotate` | | Issue a new key and overwrite an existing config. The old key is not revoked; do that in the web app or with `DELETE /api/v1/auth/api-keys/{id}`. |
 | `--force` | | Overwrite an existing config without prompting |
 
-By default the key gets `areas:read`, `automations:read`, `automations:write`, `audit:read`, `devices:command`, `devices:read`, `plugins:read`, `plugins:write`, `scenes:read` and `scenes:run`: the scope behind each write category, so switching one on works. Nothing is written until you switch a category on. The log tools, `plugin_runtimes` and `list_backups` also need `users:write`, which makes the key an admin's and is left out on purpose; add it with `--scopes` if you want them.
+By default the key gets `areas:read`, `automations:read`, `automations:write`, `audit:read`, `devices:command`, `devices:read`, `devices:write`, `plugins:read`, `plugins:write`, `scenes:read`, `scenes:run` and `scenes:write`: the scope behind each write category, so switching one on works. Nothing is written until you switch a category on. The log tools, `plugin_runtimes` and `list_backups` also need `users:write`, which makes the key an admin's and is left out on purpose; add it with `--scopes` if you want them.
 
 ### Manual config
 
-To make the key yourself, create one in the web app (**Settings › People & access › API keys**) or with `hc-cli` on the homeCore host:
+To make the key yourself, create one in the web app (**Settings › People and access › API keys**) or with `hc-cli` on the homeCore host:
 
 ```bash
 hc-cli api-key create --label hc-mcp \
-    --scopes areas:read,automations:read,automations:write,audit:read,devices:command,devices:read,plugins:read,plugins:write,scenes:read,scenes:run
+    --scopes areas:read,automations:read,automations:write,audit:read,devices:command,devices:read,devices:write,plugins:read,plugins:write,scenes:read,scenes:run,scenes:write
 ```
 
 Then write `~/.config/hc-mcp/config.toml`:
@@ -234,7 +234,7 @@ For Claude Code, add the server to `~/.claude.json` for yourself, or to `.mcp.js
   "mcpServers": {
     "homecore": {
       "command": "/path/to/hc-mcp/.venv/bin/hc-mcp",
-      "env": { "HC_MCP_ALLOW_WRITE": "device_commands,rule_mutations,plugin_actions" }
+      "env": { "HC_MCP_ALLOW_WRITE": "device_commands,rule_mutations,house_setup,plugin_actions" }
     }
   }
 }
@@ -260,7 +260,7 @@ homeCore also adds the verified caller to every action. The chat offers a person
 2. The person asking holds the tool's scopes (and the admin role, for an admin-only tool).
 3. The key the chat uses holds them too: the plugin's own key, or for an admin the admin API key when one is set.
 
-A household member can therefore ask questions and turn things on and off, but can't change automations.
+A household member can therefore ask questions and turn things on and off, but can't change automations or the house setup.
 
 ### Settings
 
@@ -273,6 +273,7 @@ An admin sets these in **Settings › Plugins › Assistant**. The plugin keeps 
 | Admin API key | none | An API key with an admin's scopes; checked against `GET /api/v1/diagnostics` before it is saved |
 | Control devices | on | Category `device_commands` |
 | Make and change automations | on | Category `rule_mutations` |
+| Change the house setup | on | Category `house_setup`: scenes, rotations, helpers, alert rules, device names and rooms |
 | Locks, doors and security | off | A device command, scene, automation or plugin action that touches a device marked Security needs this as well |
 | Ask before every change | on | When off, changes run without a confirm card |
 | Keep each person's chats for | 30 days | 30 days, 7 days, or Don't keep |

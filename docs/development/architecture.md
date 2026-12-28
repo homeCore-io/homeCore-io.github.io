@@ -119,7 +119,8 @@ impl EventBus {
 }
 ```
 
-`main.rs` creates both buses with a capacity of 1024. A consumer that
+`main.rs` creates `internal_bus` with a capacity of 8192 and `pub_bus`
+with 4096. A consumer that
 falls behind gets `RecvError::Lagged(n)`. The engine logs a warning and
 carries on, so a slow consumer never blocks the fast path. `publish`
 ignores the send error a bus with no subscribers returns.
@@ -639,6 +640,14 @@ What differs per language (making an environment, installing, launching)
 is data in the image's `adapter.toml`, so another language needs a new
 base image and no new program.
 
+A placement can pin more than the plugin. Python plugins run on an
+interpreter the registry supplies, and a plugin can name an engine: a
+large third-party program it drives, such as Zigbee2MQTT for the Zigbee
+plugin. Core serves both to the runtime from the registry
+(`…/interpreters/{kind}/{version}` and `…/engines/{kind}/{version}`), each
+checked against its signed hash, and the Plugin runtimes screen offers
+their updates.
+
 Core refuses a runtime host older than `MIN_HOST_VERSION` in
 `plugin_runtimes.rs`. The design is in
 [`core/docs/pluginRuntimesPlan.md`](https://github.com/homeCore-io/homeCore/blob/develop/docs/pluginRuntimesPlan.md).
@@ -740,6 +749,9 @@ loads every `.rhai` file in the profiles folder; see
 | `crates/hc-api/src/streaming.rs` | StreamCache, terminal observer, stream timeouts |
 | `crates/hc-api/src/plugin_access.rs` | Who may run a plugin action, the caller, plugin API keys |
 | `crates/hc-api/src/plugin_runtimes.rs` | Runtime logins, `BrokerLogins`, `MIN_HOST_VERSION` |
+| `crates/hc-api/src/topic_access.rs` | What each broker login may publish and subscribe to on the embedded broker |
+| `crates/hc-api/src/mosquitto_logins.rs` | Keeping the same logins and permissions in an external Mosquitto |
+| `crates/hc-api/src/diagnostics.rs` | `GET /diagnostics`: everything that is wrong, in one view |
 | `crates/hc-api/src/plugin_runtime_handlers.rs` | Runtime endpoints: add, reset, remove, hello, placements, artifacts |
 | `crates/hc-api/src/placement.rs` | Choosing a runtime for a plugin |
 | `crates/hc-api/src/plugin_install.rs` | Catalog and file installs |

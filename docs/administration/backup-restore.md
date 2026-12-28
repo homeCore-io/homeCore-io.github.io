@@ -14,7 +14,7 @@ and keep backups, and how to put one back.
 
 A homeCore backup is one zip file. You can make one when you like,
 homeCore also makes them on a schedule, and either kind can be checked
-and restored over the API or in the web app under **Settings › Data &
+and restored over the API or in the web app under **Settings › Data and
 backups**.
 
 <Shot
@@ -37,6 +37,7 @@ Every backup and restore endpoint is for admins: a person with the
 | `config/homecore.toml` | Main configuration |
 | `config/modes.toml` | Mode configuration, if present |
 | `config/mode_definitions.json` | Criteria mode definitions, if present |
+| `config/glue.toml` | Helpers defined in a file, if present |
 | `rules/*.ron` | Automation rule files (legacy `.toml` rule files too) |
 | `plugins/<plugin_id>/config.toml` | Each plugin's config file, if present |
 | `calendars/*` | Calendar files (`.ics` and their `.meta.json`) |
@@ -93,8 +94,10 @@ curl -s -X POST http://localhost:8080/api/v1/system/backup \
 unzip -l homecore-backup-20260328-143022.zip
 ```
 
-homeCore keeps running while it backs up. It reads the database files as
-they are on disk and zips them, with no separate snapshot step.
+homeCore keeps running while it backs up. It first saves the latest device
+state to disk, then takes a consistent copy of the history before zipping
+it, so a backup made mid-write is still whole. The archive is written
+straight to a file, never held in memory.
 
 Each backup is recorded in the audit log as `system.backup_created`, and
 `GET /system/status` reports the latest as `last_backup_at`.
@@ -200,8 +203,9 @@ curl -s -X POST http://localhost:8080/api/v1/system/restart \
 ```
 
 The body for `/system/restore` is the raw zip, not JSON or base64.
-Archives over 500 MiB get 413. The kept-backup restore also takes
-`?check=true`.
+An upload over 8 GiB gets 413; for one that large, copy the file into the
+backups folder and restore it as a kept backup. The kept-backup restore
+also takes `?check=true`.
 
 `POST /system/restart` shuts homeCore down and exits with code 75, and
 relies on whatever supervises it to start it again. Docker's restart
@@ -235,7 +239,7 @@ keys. Make a backup of the current state first if you might need it.
    **Settings › Devices over MQTT**.
 6. If plugin runtimes ran elsewhere, they keep their keys, because the
    runtime records are in `state.redb`. Check they connect on **Settings ›
-   Plugins › Plugin runtimes**.
+   Plugins**, then **Runtimes**.
 
 ## Managing the databases by hand
 

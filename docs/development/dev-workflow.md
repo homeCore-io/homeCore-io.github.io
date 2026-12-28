@@ -344,7 +344,11 @@ npm test
 npm run build && npm run budget
 ```
 
-The repo's README covers the production server and the container image.
+`npm run check:phone` walks every page at phone width against a running
+app and core; run it before a release. The repo's README covers the
+production server and the container image, and its `proxy/` folder holds
+the https proxy, which has its own version (`proxy/VERSION`) and is
+released on its own with a `hc-proxy-v<version>` tag.
 
 ### The retired clients
 

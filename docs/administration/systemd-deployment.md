@@ -403,7 +403,7 @@ each device login a new password.
 homeCore started its embedded broker, which happens when `external_url`
 is unset or empty, or on a version before v0.1.97. Check that
 `[broker] external_url` is set in the config the unit loads, and look for
-`Using an external MQTT broker` in `journalctl -u homecore`. See what
+`Using the external MQTT broker` in `journalctl -u homecore`. See what
 holds the port with `ss -tlnp | grep 1883`.
 
 **homeCore starts but never connects to Mosquitto.**

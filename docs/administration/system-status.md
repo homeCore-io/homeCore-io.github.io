@@ -47,9 +47,14 @@ Example response:
   "plugins_active": 4,
   "state_db_bytes": 4194304,
   "history_db_bytes": 52428800,
+  "history_retention_days": 30,
   "timezone": "America/New_York",
   "temperature_unit": "°F",
-  "last_backup_at": "2026-11-28T03:00:00Z"
+  "last_backup_at": "2026-11-28T03:00:00Z",
+  "memory_bytes": 503316480,
+  "disk": { "...": "see below" },
+  "backups_bytes": 364904448,
+  "lan_address": "192.168.1.10"
 }
 ```
 
@@ -66,7 +71,13 @@ Example response:
 | `history_db_bytes` | Size of the history database (`data/history.db`) |
 | `timezone` | The time zone homeCore uses, from `[location].timezone` (UTC when unset) |
 | `temperature_unit` | The household's unit for messages and alerts, `°C` or `°F` |
+| `history_retention_days` | How many days of device history are kept (`[storage].history_retention_days`) |
 | `last_backup_at` | Time of the latest backup in the audit log, or `null` |
+| `memory_bytes` | Memory homeCore holds now. `null` where the system doesn't say (anything but Linux) |
+| `memory_history` | A reading of `memory_bytes` every five minutes, a day of them at most, oldest first. Empty after each start |
+| `disk` | The disk the data lives on, with what homeCore may still write. `null` where the system won't say |
+| `backups_bytes` | What the kept backups take on that disk. `null` when homeCore keeps none |
+| `lan_address` | The address other devices on the network reach this machine at. `null` with no network |
 
 `last_backup_at` comes from the audit log, which is pruned after
 `[auth].audit_retention_days`. So `null` means no backup was recorded in
@@ -159,11 +170,14 @@ kill -SIGTERM $(pgrep -x homecore)
 
 ### Checking for a clean shutdown
 
-The log shows `Received SIGTERM` (or `SIGINT`), then the rule engine,
-scheduler and API server each reporting that they are stopping, and ends
-with `homeCore shutdown sequence complete`.
+The log starts with `Stopping homeCore: it was asked to (SIGTERM, …)` (or
+`it was interrupted` for Ctrl-C) and ends with
+`homeCore has stopped, as asked`. A restart ends with
+`homeCore has stopped; exiting with code 75 …` instead.
 
-If you see `shutdown drain timed out`, a running action (a slow HTTP call,
-for example) didn't finish within the drain window. That is usually
-harmless. If you have rules with slow external calls, raise
-`drain_timeout_secs`.
+A warning that the API server "had not stopped" and was cut off means
+something was still running when the drain window closed: a slow HTTP
+call in a rule, for example. That is usually harmless. If you have rules
+with slow external calls, raise `drain_timeout_secs`. A warning that not
+every plugin had stopped means the same for a plugin; each one also stops
+by itself once homeCore is gone.
