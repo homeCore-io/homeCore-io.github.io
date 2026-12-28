@@ -245,7 +245,7 @@ System: Plugins · Extensions · People & access · Configuration · Notificatio
 | Alerts | Your time rules, such as a door left open at night, then every plugin's kinds of alert by plugin: alert, quiet or off, the channel, and an automation to run. |
 | Asking first | Which commands ask for confirmation before they go. |
 | Look | The house's [look](./looks.md), the look editor, the house's theme and the household's phone bar. |
-| Plugins | Installed plugins with Start, Stop, Restart, Update and **Update all**. Each plugin's [page](#plugin-pages) has an Overview, its devices, its settings in a form the plugin describes, its actions, its log level and its live log. **Add a plugin** opens the Catalog, which installs new plugins from the [signed registry](../plugins/overview.md) and has a UI extensions tab. **Runtimes** adds and manages [runtimes](../plugins/runtimes.md) for Python and Node.js plugins. |
+| Plugins | Installed plugins with Start, Stop, Restart and Update. A banner at the top says when updates are ready and updates one or all of them. Each plugin's [page](#plugin-pages) has an Overview, its devices, its settings in a form the plugin describes, its actions, its log level and its live log. **Add a plugin** opens the Catalog, which installs new plugins from the [signed registry](../plugins/overview.md) and has a UI extensions tab. **Runtimes** adds and manages [runtimes](../plugins/runtimes.md) for Python and Node.js plugins. |
 | Extensions | The [UI extensions](./extensions.md) installed, where each came from, and Remove. |
 | People & access | A card for each person, what each role allows, and API keys. |
 | Configuration | `homecore.toml` as a form, with the raw TOML and a restart button. |
