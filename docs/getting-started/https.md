@@ -202,6 +202,7 @@ Tailscale. Turn on HTTPS for your tailnet first, in Tailscale's admin console
 | `HC_DNS_PROVIDER`, `HC_DNS_TOKEN`, `HC_DNS_SECRET` | | For `dns` |
 | `HC_ACME_EMAIL` | | Let's Encrypt's renewal warnings |
 | `HC_HTTP_PORT` | `80` | For `http` |
+| `HC_UPSTREAM` | `127.0.0.1:3001` | Where the app is, if you moved it |
 | `HC_CERT_FILE`, `HC_KEY_FILE` | | For `files`, as paths inside the container |
 
 The proxy uses host networking: it needs to see the machine's own name and

@@ -48,6 +48,8 @@ homeCore recalculates the whole set whenever something relevant changes and ever
 | `rule` | One of your time rules matches (see below) | the rule's |
 | `plugin` | A plugin says one of its declared alerts is true, such as a firmware update | `info`, `warning` or `error`, as the plugin declared |
 | `refused` | A plugin tried something that isn't its own: registering another plugin's device, or a topic its login may not use. One alert per plugin, naming what it tried and whose it was; it clears 10 minutes after the last refusal | warning |
+| `automation` | An automation was turned off because a device or mode it used was removed. It clears when the automation is pointed at another device or deleted. | warning |
+| `config` | An entry in one of homeCore's own files (`modes.toml`, `glue.toml`) was left out when the file loaded: an ID that isn't `core.<kind>_<name>`, an unknown helper type, or a file that doesn't parse. It clears when the file loads clean. | warning |
 
 See [Battery monitoring](../devices/battery-monitoring.md) for the battery threshold, and [Alerts from Plugins](../plugins/plugin-alerts.md) for how plugins declare and report theirs.
 

@@ -47,7 +47,7 @@ At the top are a search box, filter chips (**All**, **Needs attention**, **Off**
 
 **Sets** are the app's name for [groups](./tags-groups.md#groups): rules you turn on and off together, such as everything to pause while you're away. Each set has **Show**, **All on**, **All off** and **Change…**.
 
-**Families** are rules whose names suggest one purpose, such as "Porch light on" and "Porch light off". A family can offer **Combine…**, which makes one rule out of them. The new rule starts on any of the members' moments, and each member becomes an if/otherwise step holding its own checks and steps. The old rules keep running until you save. Saving turns them off and keeps them, so you can go back. Rules that differ in cooldown, run mode or logging can't be combined this way.
+**Families** are rules whose names suggest one purpose, such as "Porch light on" and "Porch light off". A family can offer **Combine**, which makes one rule out of them. The new rule starts on any of the members' moments, and each member becomes an if/otherwise step holding its own checks and steps. The old rules keep running until you save. Saving turns them off and keeps them, so you can go back. Rules that differ in cooldown, run mode or logging can't be combined this way.
 
 ## Making and changing a rule
 

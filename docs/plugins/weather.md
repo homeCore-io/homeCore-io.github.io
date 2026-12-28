@@ -45,9 +45,8 @@ internet access to reach Open-Meteo, and to reach `api.weather.gov` or
 MeteoAlarm for warnings.
 
 To use the house's own location with no settings at all, homeCore needs its
-`[location]` set (the same place sunrise and sunset come from) and has to be
-new enough to share it with plugins. With an older homeCore, add the house
-as a place yourself.
+`[location]` set, the same place sunrise and sunset come from. Without it,
+add the house as a place yourself.
 
 ## Install and set up
 

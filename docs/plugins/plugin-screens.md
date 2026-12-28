@@ -8,7 +8,8 @@ sidebar_position: 4
 # Plugin Screens and Cards
 
 A plugin can bring its own screens to the homeCore web app: an Overview
-and a device list for its page, a panel for its devices, a form in the automation editor, its
+and a device list for its page, tabs and a settings screen of its own, a
+panel or a section for its devices, a form in the automation editor, its
 devices' cards on Home and the rooms, cards of its own that a household adds
 to a page, drawings for the looks, and a helper anyone can open from the top
 bar. Every first-party plugin except ISY has some, and none of their screens
@@ -27,7 +28,10 @@ ones. So does one whose screen fails to load.
 |---|---|---|
 | `plugin.page` | the Overview tab of the plugin's page in Settings › Plugins, in place of the generic list of actions | `host` |
 | `plugin.devices` | the Devices tab of the same page, in place of the app's table of its devices | `host` |
+| `plugin.tab` | a tab of its own on the same page, after Devices. Needs an `id` and a `label`; a plugin may have several | `host` |
+| `plugin.settings` | the Settings tab of the same page, in place of the form made from its settings description | `host` |
 | `device.panel` | a device's panel, in place of the generic controls | `host`, `deviceId` |
+| `device.section` | a section of its own on a device's page, after the controls, readings and activity. Nothing is replaced | `host`, `deviceId` |
 | `rule.step` | the automation editor's form for a step that sets one of its devices | `host`, `deviceIds`, `value` |
 | `device.card` | its devices' card on Home, the rooms and favorites | `host`, `deviceId`, `form` |
 | `dashboard.card` | a card of its own, added from Edit this page › Add | `host`, `form`, `config` |
@@ -38,7 +42,7 @@ ones. So does one whose screen fails to load.
 
 Once a look chooses them, the three `look.*` slots draw any device in the
 house, not only the plugin's. Each needs a `label`, its name in the look
-editor. They need homeCore v0.1.98 and app v0.1.46.
+editor.
 
 homeCore passes every slot to the app as the plugin wrote it, including
 fields it doesn't know. It drops only a slot whose `slot` isn't a dotted
@@ -77,8 +81,8 @@ in. Nothing of the app's is shared except `host`. Then add a
 
 - `element` is the custom element your module defines for that place. The
   name is lowercase, starts with a letter and has a hyphen.
-- `device_types` limits a `device.panel`, `rule.step` or `device.card` slot
-  to devices of those types. Without it, the slot covers all of the plugin's
+- `device_types` limits a `device.panel`, `device.section`, `rule.step` or
+  `device.card` slot to devices of those types. Without it, the slot covers all of the plugin's
   devices.
 - `forms` lists the sizes a card can be: `compact` (one row), `standard`, and
   `large` (two columns). The first is a dashboard card's size when it is
@@ -113,7 +117,7 @@ the browser caches it for good, and a rebuilt UI gets a new `build`.
 A screen often wants pictures the plugin fetched from its devices while it
 runs, such as a Roku channel's icon. Those can't be part of the built UI. The
 plugin keeps them in a folder of its own and serves that folder with
-`with_files_dir` (Rust SDK only, homeCore 0.1.92 and later). The browser gets
+`with_files_dir` (Rust SDK only). The browser gets
 them at `GET /api/v1/plugins/{id}/files/{path}` while the plugin runs.
 Only pictures pass (png, jpg, webp, gif), up to 4 MiB each. A screen builds
 that address with `host.fileUrl(path)`.
@@ -121,7 +125,6 @@ that address with `host.fileUrl(path)`.
 A file's name is its identity. The browser caches it for good, so give a
 file a new name when its contents change (hc-roku names an icon by channel
 and version). Don't send pictures as data URIs over the management channel.
-App versions up to 0.1.27 have no `host.fileUrl`; draw no picture there.
 
 ## The host
 
@@ -251,8 +254,9 @@ baseline file of what was there; it may only go down. Rewrite it with
 
 ## The plugin's page: Overview and Devices
 
-A plugin's page in Settings › Plugins has two tabs of its own. Each answers
-one question, and nothing appears on both.
+A plugin's page in Settings › Plugins has two tabs every plugin fills:
+Overview and Devices. Each answers one question, and nothing appears on
+both.
 [A plugin's page](../web-ui/overview.md#plugin-pages) is how the household
 reads them.
 
@@ -260,13 +264,21 @@ reads them.
 
 - Figures at a glance (`hc-stats`), then what needs a look, each with a
   button that opens the device or the setting.
+- A picture of how things stand, drawn from live state: dials, a strip's
+  colors, a mesh map, a chart from `host.devices.history`. A page of
+  panels and text reads as bland next to the rest of the app.
 - The hub, bridge, controller or account: how it is connected, and signing
   in or pairing it.
 - Things a person runs instead of manages: scenes, favorites.
-- Upkeep for the whole plugin: read everything again, back up, rebuild
-  routes.
-- Never a list of devices. A count links to the Devices tab, with
+- Upkeep for the whole plugin, and anything done to the hub instead of to
+  a device: read everything again, check every device now, back up,
+  rebuild routes.
+- Never a list of devices. The count tile links to the Devices tab, and a
+  trouble tile opens it narrowed, with
   `host.ui.navigate('/settings/plugins/<id>?tab=devices&show=<chip>')`.
+- A notice only for what the page doesn't already say, with a next step.
+  One cause is one notice, and a homeCore alert is shown once, not again
+  as a row.
 
 **Devices (`plugin.devices`): every device the plugin registers.**
 
@@ -274,10 +286,17 @@ reads them.
 - Everything about a device is with it. Adding, pairing, finding and
   removing are in the toolbar. Forget, Restart, Identify and editors are on
   the row or card they act on, not repeated under Upkeep.
-- A device that is part of another (`parent_device_id`) is drawn inside its
-  parent, and still counted and found as a device.
-- A hub or bridge stays on Overview. It is the plugin's connection, not
-  something to browse, and so are actions on the whole hub.
+- A device that is part of another (a camera's spotlight and siren, a
+  board's entities) is drawn inside its parent. It is still counted, found
+  by its own name, and opens its own page. Set `parent_device_id` when you
+  register it (`DeviceHardware::behind` in Rust); the screen reads that,
+  never the shape of an ID.
+- A hub, bridge, gateway or controller stays on Overview, and so do its
+  actions. It is the plugin's connection, not something to browse.
+- Opening the tab reads what the plugin already knows (`host.query`). It
+  never runs an action against the hub, and never on a timer. A plugin
+  that needs the hub's answer for a column keeps it and serves it as a
+  query.
 - A plugin without this slot gets the app's table: name, kind, room, now,
   and battery, signal and model when its devices report `battery_pct`,
   `signal` or `rssi`, and a model. It has the same toolbar. Declare the slot
@@ -361,15 +380,60 @@ app ignores the slot and shows its own table on Devices, so check
 `typeof tools?.view === 'function'` as above and keep the list whole without
 it.
 
+### Tabs of its own, and its own settings
+
+Most plugins need neither. Overview, Devices and the settings form cover
+them.
+
+Add a tab (`plugin.tab`) only for something that is neither a device nor a
+setting and is too big for Overview, such as a mesh network's map or its
+groups:
+
+```json
+{ "slot": "plugin.tab", "element": "hc-yours-network", "id": "network", "label": "Network" }
+```
+
+`id` is the tab's name in the page's address (`?tab=network`): lowercase
+letters, digits, `_` and `-`, starting with a letter, and not `overview`,
+`devices`, `settings`, `logs` or `about`. `label` is what the tab says. Tabs
+sit after Devices in the order declared.
+
+Draw your own settings (`plugin.settings`) only when the form made from the
+[settings description](./developing-plugins#configuration-schema-and-descriptor)
+can't do the job: dozens of settings in groups, or a choice that changes
+what the rest mean. The element reads and saves with `host.config`, says
+when a change needs a restart, and keeps the app's patterns: save per
+section, errors beside the field. Keep the description complete anyway. The
+app shows its own form whenever the plugin is stopped or the element fails,
+which is exactly when someone needs to fix a setting.
+
+Both need app 0.1.126 or later. An older app shows neither, so nothing on a
+tab may be reachable only there. hc-zigbee has both: Groups and Network
+tabs, and its own Settings.
+
+### A section on the device's page
+
+`device.section` adds what only the plugin knows about a device and the
+app's controls don't cover: its radio and place in a mesh, its own options,
+upkeep such as reading it again or removing it. The app's controls,
+readings, chart and activity stay as they are, so don't draw the device's
+state or controls again. Take `device.panel` only when the controls
+themselves must be yours.
+
+The page is a narrow column, so keep to one column and no wide tables. A
+section that fails to load shows nothing. It needs app 0.1.126 or later; an
+older app leaves it out.
+
 ## Each slot's contract
 
-### `plugin.page`, `plugin.devices` and `device.panel`
+### The page's tabs, `device.panel` and `device.section`
 
-Draw the tab or panel. `plugin.page` is the Overview tab and
-`plugin.devices` the Devices tab (see
-[The plugin's page](#the-plugins-page-overview-and-devices)). A panel is told
-its `deviceId`. When the person moves to another device, the panel is told
-the new id; it is not recreated.
+Draw the tab, panel or section. `plugin.page` is the Overview tab,
+`plugin.devices` the Devices tab, `plugin.tab` a tab of the plugin's own and
+`plugin.settings` its Settings tab (see
+[The plugin's page](#the-plugins-page-overview-and-devices)). A panel or
+section is told its `deviceId`. When the person moves to another device, it
+is told the new ID; it is not recreated.
 
 ### `device.card`
 
@@ -490,8 +554,7 @@ are in [Making a UI extension](../web-ui/making-extensions.md#rive-drawings).
 The same file works in a plugin and in an extension. A `look.drawing`, Rive
 or code, can also offer `options`: on-or-off choices shown under it in the
 look editor, given to a Rive file as view model booleans and to code as
-`options`. A plugin built with an SDK older than homeCore v0.1.98 drops the
-`rive` field; rebuild it.
+`options`.
 
 ### Rive from code
 
@@ -571,7 +634,7 @@ Node.js plugin lists `ui/dist` in its `package.json`. See
 
 ## Examples
 
-All in the homeCore repository:
+All but the last are in the homeCore repository:
 
 - `plugins/hc-plugin-template/ui`: an Overview, a device list and a light's
   card in plain JavaScript, plus one of each `look.*` slot.
@@ -590,5 +653,9 @@ All in the homeCore repository:
 - `plugins/hc-thermostat/ui`: an add flow on the page, a panel that reads
   homeCore's device history (`host.devices.history`) for its chart, and a
   step whose `describe()` names what it does in the editor.
-- `plugins/hc-reolink/ui`: a camera's card and panel, and a dashboard card
-  with its own settings.
+- `plugins/hc-reolink/ui`: a camera's card and panel, a dashboard card
+  with its own settings, and a spotlight and siren drawn inside their
+  camera on Devices.
+- [hc-zigbee](https://github.com/homeCore-io/hc-zigbee)'s `ui`: tabs of its
+  own (Groups, and Network with a live map of the mesh), its own Settings,
+  and a section on each device's page.

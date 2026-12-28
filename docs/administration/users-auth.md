@@ -34,7 +34,7 @@ Two changes can stop something that worked before:
   [The IP whitelist](#the-ip-whitelist-tokenless-admin-deprecated).
 :::
 
-In the web app, people are managed under **Settings › People & access**.
+In the web app, people are managed under **Settings › People and access**.
 That screen links to **API keys** and **Displays**, and has **+ Add a
 person**. Your own sessions, PIN and keys are on **Me**, under **Signed
 in**, **PIN for displays** and **API keys**. Everything on this page can
@@ -296,7 +296,7 @@ until it closes. It can't reconnect with the old token.
 For scripts and services, use an API key instead of a stored password. A
 key carries some or all of its owner's scopes, can expire, can be limited
 to certain addresses, and can be revoked on its own. In the app, admins
-manage every key under **Settings › People & access › API keys** (**In
+manage every key under **Settings › People and access › API keys** (**In
 use** and **Stopped**, with **Change**, **New secret** and **Revoke** on
 each). Everyone sees their own on **Me › API keys**.
 

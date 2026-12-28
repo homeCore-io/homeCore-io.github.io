@@ -51,12 +51,12 @@ A caller gets only the events about things they may read through the REST API. A
 | Events | Needs |
 |---|---|
 | Device events, `timer_state_changed`, `mode_changed`, the alert events, `plugin_alerts` | `devices:read` |
-| `device_command_sent` | `devices:write` or `devices:command`. With `devices:read` only, codes, PINs and passwords in `command` are masked. |
+| `device_command_sent`, `device_command_unconfirmed` | `devices:write` or `devices:command`. With `devices:read` only, codes, PINs and passwords in `command` are masked. |
 | `rule_fired`, `rule_changed`, `rule_removed`, `action_failed`, the rotation events | `automations:read` |
 | Scene events | `scenes:read` |
 | `room_changed`, `room_removed`, `room_lights_changed` | `areas:read` |
 | `plugin_registered`, `plugin_offline`, `plugin_status_changed` | `plugins:read` or `devices:read` |
-| `plugin_heartbeat` | `plugins:read` |
+| `plugin_heartbeat`, `plugin_refused` | `plugins:read` |
 | `plugin_capabilities` | `plugins:read`. With `devices:read`, only the plugin's ID and screens. |
 | `custom` from homeCore: `webhook`, `hub_variable_changed`, `system_started` | `automations:read` |
 | `custom` `mode_changed` and `device_deleted` | `devices:read` |
@@ -116,6 +116,7 @@ Every event is a JSON object with its `type` and a `timestamp` (RFC 3339, UTC), 
 | `device_metadata_changed` | Something other than its readings changed: name, room, type, `ui_hint`, `security`, icon, button names, hardware details | `device` (the whole record) |
 | `device_schema_changed` | A device's schema changed | `device_id`, `attributes`, `actions` |
 | `device_command_sent` | A rule or a rotation sent a command to a device | `device_id`, `command`, `source`, `source_id`, `correlation_id` |
+| `device_command_unconfirmed` | A command wasn't seen to work: no report showed it took within its time (5 seconds, longer when the plugin had others waiting), or the plugin said it failed | `device_id`, `device_name`, `plugin_id`, `status` (`unconfirmed` or `failed`), `message`, `code`, `command`, `source`, `correlation_id` |
 | `device_battery_low` | A battery dropped to or below the threshold (with hysteresis) | `device_id`, `device_name`, `battery_pct`, `threshold_pct` |
 | `device_battery_recovered` | A low battery climbed back above the recovery band | `device_id`, `device_name`, `battery_pct` |
 | `room_changed` | A room was created, renamed or gained an alias | `room` |
@@ -138,6 +139,7 @@ Every event is a JSON object with its `type` and a `timestamp` (RFC 3339, UTC), 
 | `alert_acknowledged` | Someone marked an alert as seen | `alert` |
 | `plugin_registered` | A plugin connected and registered | `plugin_id` |
 | `plugin_offline` | A plugin went offline or said it was stopping | `plugin_id` |
+| `plugin_refused` | A plugin was refused something that isn't its own: another plugin's device, or a topic its login may not use | `plugin_id`, `what`, `owner` |
 | `plugin_status_changed` | A managed plugin's status changed | `plugin_id`, `status`, `previous_status` |
 | `plugin_heartbeat` | A plugin sent a heartbeat (only when named in `type`) | `plugin_id`, `version`, `uptime_secs`, `device_count` |
 | `plugin_capabilities` | A plugin published its capabilities (actions, settings form, screens, alert kinds) | `plugin_id`, `capabilities` |

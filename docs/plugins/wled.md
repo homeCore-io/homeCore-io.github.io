@@ -172,7 +172,6 @@ The same lists let a [rotation](../rules/rotations.md) play from a
 controller. Its choices can be presets, playlists, effects and palettes,
 with presets and playlists listed first. An effect or palette goes to segment
 0. A preset or playlist deleted on the controller is skipped until it is back.
-Rotations need homeCore v0.1.130 and app v0.1.93.
 
 ## Actions
 

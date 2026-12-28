@@ -241,7 +241,7 @@ When a schema changes, homeCore emits `device_schema_changed` with the declared 
 
 ## Commanding a device
 
-`PATCH /api/v1/devices/{id}/state` sends a command to the device and answers `202 Accepted` with `{"status": "accepted", "correlation_id": "…"}`. The command, the state change it causes and anything that follows carry that `correlation_id` in the event log (`GET /api/v1/events`). An id homeCore doesn't have answers `404` and sends nothing (since v0.1.121). It needs the `devices:command` scope (`devices:write` includes it).
+`PATCH /api/v1/devices/{id}/state` sends a command to the device and answers `202 Accepted` with `{"status": "accepted", "correlation_id": "…"}`. The command, the state change it causes and anything that follows carry that `correlation_id` in the event log (`GET /api/v1/events`). An id homeCore doesn't have answers `404` and sends nothing. It needs the `devices:command` scope (`devices:write` includes it).
 
 ```bash
 # Turn a light on
@@ -332,14 +332,14 @@ Any other value answers `422` and changes nothing. Plugins never touch the field
 Deleting a device needs `devices:write`. It also updates every rule that refers to the device: the reference becomes a `DELETED:{device_id}` placeholder, the rule is disabled, and the rule records why.
 
 ```bash
-curl -s -X DELETE http://localhost:8080/api/v1/devices/old_sensor \
+curl -s -X DELETE http://localhost:8080/api/v1/devices/zwave.31 \
   -H "Authorization: Bearer $TOKEN" | jq
 # → {"deleted": true, "affected_rules": ["Morning lights", "Away mode check"]}
 ```
 
 A plugin device you delete stays deleted. homeCore remembers it, so the plugin reporting it again doesn't bring it back. `GET /api/v1/devices/removed` lists the devices kept out, newest first. `DELETE /api/v1/devices/removed/{id}` lets one return on its plugin's next report, with its recorded history. homeCore's own helpers and modes aren't remembered, since nothing reports them.
 
-To move rules from an old device to its replacement in one step, use `POST /api/v1/automations/repoint` with `{"from": "old_id", "to": "new_id"}`. It needs `automations:write`. Since v0.1.130 it moves the old device's [rotations](../rules/rotations.md) too, and the answer lists them in `rotations` beside the rules in `changed`. Deleting a device doesn't change its rotations, so repoint them to the replacement.
+To move rules from an old device to its replacement in one step, use `POST /api/v1/automations/repoint` with `{"from": "old_id", "to": "new_id"}`. It needs `automations:write`. It moves the old device's [rotations](../rules/rotations.md) too, and the answer lists them in `rotations` beside the rules in `changed`. Deleting a device doesn't change its rotations, so repoint them to the replacement.
 
 `GET /api/v1/devices/orphaned` finds devices a running plugin no longer manages. For each plugin that reports how many devices it has, homeCore compares that count with how many it holds for the plugin. The difference is the orphan count, and the least recently seen devices are listed as suspects. Check the suspects before deleting them.
 
@@ -351,7 +351,7 @@ To move rules from an old device to its replacement in one step, use `POST /api/
 curl -s -X PATCH http://localhost:8080/api/v1/devices \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"ids": ["sensor_01", "sensor_02", "light_01"], "area": "garage"}' | jq
+  -d '{"ids": ["zwave.31", "zwave.32", "lutron.21"], "area": "garage"}' | jq
 # → {"updated": 3, "not_found": []}
 ```
 
@@ -363,7 +363,7 @@ This sets `area_override` on each device, the same as a single edit. Pass `"area
 curl -s -X DELETE http://localhost:8080/api/v1/devices \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"ids": ["old_sensor_01", "old_sensor_02"]}' | jq
+  -d '{"ids": ["zwave.31", "zwave.32"]}' | jq
 # → {"deleted": 2, "not_found": [], "affected_rules": ["Garage lights"]}
 ```
 
@@ -387,7 +387,7 @@ These devices are not added to the removed list, which is why they can come back
 
 ## Device history
 
-homeCore records attribute changes in SQLite (`data/history.db`). Nothing prunes this file, so it grows over time.
+homeCore records attribute changes in SQLite (`data/history.db`) and keeps 30 days of them. `[storage] history_retention_days` in `homecore.toml` changes that, and `0` keeps everything.
 
 ```bash
 # Last 24 hours (default)
@@ -443,7 +443,7 @@ curl -s -X POST http://localhost:8080/api/v1/areas/AREA_ID/merge \
 curl -s -X PUT http://localhost:8080/api/v1/areas/AREA_ID/devices \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '["light_living_room_1", "light_living_room_2"]' | jq
+  -d '["lutron.21", "lutron.22"]' | jq
 
 # Delete a room (204)
 curl -s -X DELETE http://localhost:8080/api/v1/areas/AREA_ID \
@@ -504,6 +504,10 @@ an instance of its own (`zwave-2.5`). See
 | hc-mysa | `mysa.{mysa id}` | `mysa.30c922dd87a8` |
 | hc-weather | `weather.{place id}` | `weather.home` |
 | hc-thermostat | `thermostat.{id}` | `thermostat.office_ac` |
+| hc-zigbee | `zigbee.{IEEE address}` | `zigbee.00124b002502f089` |
+| hc-esphome (board) | `esphome.{node name}` | `esphome.garage_board` |
+| hc-esphome (a board's switch, light, sensor…) | `esphome.{node name}_{kind}_{object id}` | `esphome.garage_board_switch_relay` |
+| hc-espresense | `espresense.person_{id}`, `espresense.room_{room}`, `espresense.node_{room}`, `espresense.time_of_day` | `espresense.room_office` |
 | Timers | `core.timer_{name}` | `core.timer_garage_close` |
 | Switches | `core.switch_{name}` | `core.switch_away_mode` |
 | Other helpers | `core.{kind}_{name}` | `core.counter_guests` |
