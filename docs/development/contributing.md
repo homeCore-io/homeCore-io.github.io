@@ -16,7 +16,7 @@ Fixes, features, docs and plugins are all welcome. This page covers how to send 
 | [homeCore-io/homeCore](https://github.com/homeCore-io/homeCore) | The server, its crates, the Rust plugin SDK (`sdk/rust`) and every Rust plugin (`plugins/hc-*`), in one Cargo workspace |
 | [homeCore-io/hc-web-svelte](https://github.com/homeCore-io/hc-web-svelte) | The web app |
 | [homeCore-io/hc-tui](https://github.com/homeCore-io/hc-tui), [hc-mcp](https://github.com/homeCore-io/hc-mcp) | The terminal UI, and the MCP server and Assistant |
-| [hc-plugins-py](https://github.com/homeCore-io/hc-plugins-py), [hc-matter](https://github.com/homeCore-io/hc-matter) | The Python plugins, and the Matter plugin (TypeScript) |
+| [hc-plugins-py](https://github.com/homeCore-io/hc-plugins-py), [hc-matter](https://github.com/homeCore-io/hc-matter), [hc-zigbee](https://github.com/homeCore-io/hc-zigbee) | The Python plugins, and the Matter and Zigbee plugins (TypeScript) |
 | [homeCore-io/hc-scripts](https://github.com/homeCore-io/hc-scripts) | Workspace scripts and the shared CI and release workflows |
 | [hc-plugin-sdk-py](https://github.com/homeCore-io/hc-plugin-sdk-py), [-js](https://github.com/homeCore-io/hc-plugin-sdk-js), [-dotnet](https://github.com/homeCore-io/hc-plugin-sdk-dotnet) | The other plugin SDKs |
 | [homeCore-io/registry](https://github.com/homeCore-io/registry) | The signed plugin index the Catalog installs from |
