@@ -6,11 +6,36 @@ sidebar_position: 1
 slug: /
 ---
 
+import Gallery from '@site/src/components/Gallery';
+
+import Shot from '@site/src/components/Shot';
+
 # homeCore
 
 homeCore is home automation that runs on your own hardware. Core is written in Rust. It needs no cloud account, no subscription, and no internet connection to run the house.
 
 A normal install is [one compose file](./getting-started/docker.md) that runs core, which holds the devices, rules and the API, beside the web app, which is what the household and the admins use. Plugins connect core to your hardware, and you install them from the app's Catalog. Devices that already speak MQTT, such as Tasmota, Shelly and Zigbee2MQTT, need no plugin.
+
+<Shot
+  src="/img/screens/console-home.webp"
+  width={2720}
+  height={1720}
+  alt="homeCore's web app: the whole house on one screen, with the weather, scenes, and a tile for each room lit by its lights."
+  caption="The web app's Home. Every picture in these docs is the app itself."
+/>
+
+## What it looks like
+
+<Gallery
+  tiles={[
+    {src: '/img/screens/room-living.webp', alt: 'A room with light faders, scenes, switches and a keypad', title: 'A room', text: 'Faders, scenes, switches and keypads on one page.', to: '/docs/web-ui/rooms'},
+    {src: '/img/screens/everywhere-climate.webp', alt: 'Thermostat dials and temperature readings across the house', title: 'Climate, everywhere', text: 'Every thermostat, fan and reading in the house.', to: '/docs/web-ui/everywhere'},
+    {src: '/img/screens/rule-view.webp', alt: 'An automation written as When, Only if and Do', title: 'An automation', text: 'Written out in words, with why it last ran.', to: '/docs/rules/overview'},
+    {src: '/img/screens/plugin-zwave.webp', alt: 'A map of Z-Wave devices and their routes', title: 'Z-Wave', text: 'A live map of the mesh and its routes.', to: '/docs/plugins/zwave'},
+    {src: '/img/screens/plugin-yolink.webp', alt: 'YoLink doors, locks, leak sensors and temperatures', title: 'YoLink', text: 'Doors, leaks and temperatures at a glance.', to: '/docs/plugins/yolink'},
+    {src: '/img/screens/plugin-wled.webp', alt: 'WLED strips drawn in their colors', title: 'WLED', text: 'Each strip drawn in the colors it shows now.', to: '/docs/plugins/wled'},
+  ]}
+/>
 
 ## How it fits together
 
@@ -23,9 +48,11 @@ Plugins (separate processes)              Devices that speak MQTT
   │   hc-yolink, hc-zwave, hc-sonos,                 │
   │   hc-wled, hc-roku, hc-isy,                      │
   │   hc-ecowitt, hc-reolink, hc-mysa,               │
-  │   hc-nuheat, hc-thermostat, hc-weather           │
+  │   hc-nuheat, hc-thermostat, hc-weather,          │
+  │   hc-espresense                                  │
   ├── Plugins in a plugin runtime: Python            │
-  │   (the Assistant) and Node.js (Matter)           │
+  │   (the Assistant, ESPHome) and Node.js           │
+  │   (Matter, Zigbee)                               │
   └── Your own (Rust, Python, Node or .NET SDK)      │
     ↕ MQTT                                           ↕ MQTT
 Embedded MQTT broker (rumqttd, inside core)

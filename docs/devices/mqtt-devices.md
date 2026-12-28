@@ -6,6 +6,8 @@ sidebar_position: 5
 description: Add Tasmota, Shelly and Zigbee2MQTT devices to homeCore through ecosystem profiles, with no plugin.
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Devices That Speak MQTT
 
 Tasmota, Shelly and Zigbee2MQTT already talk MQTT. homeCore can take them in
@@ -15,6 +17,14 @@ a room, see in the app and use in automations. All of it is done in
 **Settings › Devices over MQTT**, which is for admins. Every change there
 applies at once: nothing restarts. It needs homeCore v0.1.126 and the app
 v0.1.89 or later.
+
+<Shot
+  src="/img/screens/settings-mqtt.webp"
+  width={2720}
+  height={1720}
+  alt="Settings › Devices over MQTT: whether the broker is open to the network, how many device types have controls, and each ecosystem with its devices and an On mark."
+  caption="Settings › Devices over MQTT"
+/>
 
 An ecosystem's **profile** translates the device's own topics and payloads
 into homeCore's names (`on`, `brightness_pct`, `temperature`, ...) and

@@ -5,6 +5,8 @@ sidebar_label: Thermostat
 sidebar_position: 11
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # Thermostat (`hc-thermostat`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["thermostat"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-thermostat"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-thermostat.webp"
+  width={2108}
+  height={881}
+  alt="The Thermostat plugin's Overview: what is heating or cooling now, and a dial for each software thermostat with its last 24 hours."
+  caption="The Thermostat plugin's Overview"
 />
 
 This plugin makes software thermostats. Each one reads temperature sensors

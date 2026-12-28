@@ -5,6 +5,8 @@ sidebar_label: Z-Wave
 sidebar_position: 7
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # Z-Wave (`hc-zwave`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["lock", "switch", "light", "thermostat", "cover"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-zwave"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-zwave.webp"
+  width={2108}
+  height={1136}
+  alt="The Z-Wave plugin's Overview: how many devices answer, a map of each device's route to the controller, and bars for signal, batteries and routes."
+  caption="The Z-Wave plugin's Overview"
 />
 
 The Z-Wave plugin brings a Z-Wave network into homeCore through a

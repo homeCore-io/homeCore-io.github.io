@@ -5,6 +5,8 @@ sidebar_label: Users & Auth
 sidebar_position: 1
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Users & Authentication
 
 This page covers who can use homeCore and what each of them may do:
@@ -13,6 +15,14 @@ PINs, and the keys homeCore makes for plugins.
 
 Every REST and WebSocket caller signs in with a JWT (HS256) or an API key.
 Each route needs a scope, and a person's scopes come from their role.
+
+<Shot
+  src="/img/screens/settings-people.webp"
+  width={2720}
+  height={1720}
+  alt="Settings › People and access: a card for each person with their role, PIN and when they were last seen, and a table of what each role allows, in ticks."
+  caption="Settings › People and access"
+/>
 
 :::caution Upgrading to v0.1.129 or later
 Two changes can stop something that worked before:

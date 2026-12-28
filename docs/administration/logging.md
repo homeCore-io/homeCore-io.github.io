@@ -5,6 +5,8 @@ sidebar_label: Logging
 sidebar_position: 2
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Logging
 
 homeCore logs with `tracing`. It can write to stderr, a rolling file, a
@@ -18,6 +20,14 @@ plugin that stops is logged with its exit code or signal in words, how long
 it ran and when it starts again. Private links, such as a calendar's, are
 logged by host only. Scripts or alerts that match the exact text of an
 older line may need their pattern updated.
+
+<Shot
+  src="/img/screens/settings-logs.webp"
+  width={2720}
+  height={1720}
+  alt="Settings › Logs: a chart of the last 30 minutes, chips for errors, warnings and info, and the live log, newest first."
+  caption="Settings › Logs"
+/>
 
 ## Outputs at a glance
 

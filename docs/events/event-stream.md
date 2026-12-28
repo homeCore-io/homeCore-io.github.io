@@ -5,9 +5,19 @@ sidebar_label: Event stream
 sidebar_position: 1
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Event Stream
 
 homeCore publishes everything that happens in the house as events. You can read them live over a WebSocket, or read the most recent ones over REST. The web app's **Settings › Events** page shows the same stream in words.
+
+<Shot
+  src="/img/screens/settings-events.webp"
+  width={2720}
+  height={1720}
+  alt="Settings › Events: a chart of the last 30 minutes, chips for devices, automations, commands and scenes, and each event in words, newest first."
+  caption="Settings › Events"
+/>
 
 The live stream is only available as a WebSocket; homeCore has no Server-Sent Events (SSE) version of it. The one SSE endpoint, `GET /api/v1/plugins/{id}/command/{request_id}/stream`, carries the progress of a single plugin action.
 

@@ -5,6 +5,8 @@ sidebar_label: Ecowitt
 sidebar_position: 11
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # Ecowitt (`hc-ecowitt`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["weather_station", "temperature_sensor", "rain_sensor", "air_quality_sensor", "gateway"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-ecowitt"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-ecowitt.webp"
+  width={2108}
+  height={540}
+  alt="The Ecowitt plugin's Overview: the outside temperature and humidity, a wind compass, rain totals, and pressure, UV, sunlight and lightning."
+  caption="The station right now, on the Ecowitt plugin's Overview"
 />
 
 This plugin brings an Ecowitt weather station into homeCore through its

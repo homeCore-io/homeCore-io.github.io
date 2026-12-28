@@ -5,6 +5,8 @@ sidebar_label: NuHeat
 sidebar_position: 14
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # NuHeat (`hc-nuheat`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["thermostat"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-nuheat"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-nuheat.webp"
+  width={2108}
+  height={1137}
+  alt="The NuHeat plugin's Overview: a dial for each floor with its temperature and setpoint, whether it follows its schedule, and its last 24 hours."
+  caption="The NuHeat plugin's Overview"
 />
 
 This plugin connects NuHeat Signature floor-heating thermostats through

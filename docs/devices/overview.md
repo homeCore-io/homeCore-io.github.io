@@ -5,11 +5,31 @@ sidebar_label: Devices
 sidebar_position: 1
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Devices
 
 A device in homeCore is anything, physical or virtual, with a state you can read and usually command. This page covers the device record, the shared attribute names, and how to read, command, edit and delete devices and rooms.
 
 Plugins register devices over MQTT, and homeCore keeps them in its device registry (`data/state.redb`). Devices that speak MQTT themselves, such as Tasmota and Shelly, come in through an ecosystem profile instead; see [Devices that speak MQTT](./mqtt-devices.md). homeCore's own helpers and modes are devices too; see [Virtual Devices](./virtual-devices.md).
+
+In the app, **Settings › Devices** is where an admin works with them. A band across the top draws the house's devices by kind and by plugin, with how many answer and how many batteries are low. Press a kind, such as Light, to list only that kind. Each device's page has its readings, history and settings.
+
+<Shot
+  src="/img/screens/settings-devices.webp"
+  width={2720}
+  height={1720}
+  alt="Settings › Devices: bands of devices by kind and by plugin, a ring for how many answer, low batteries, chips for No room, Battery low and Offline, and the device table."
+  caption="Settings › Devices"
+/>
+
+<Shot
+  src="/img/screens/device-page.webp"
+  width={2720}
+  height={1720}
+  alt="A temperature sensor's page in Settings › Devices: what it reports now, its settings (name, room, how it is shown, symbol, Security) and its history."
+  caption="One device's page"
+/>
 
 ## The device record
 

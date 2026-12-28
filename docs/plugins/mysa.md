@@ -5,6 +5,8 @@ sidebar_label: Mysa
 sidebar_position: 15
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # Mysa (`hc-mysa`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["thermostat"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-mysa"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-mysa.webp"
+  width={2108}
+  height={825}
+  alt="The Mysa plugin's Overview: a dial for each thermostat with its temperature and setpoint, and the last 24 hours beside it."
+  caption="The Mysa plugin's Overview"
 />
 
 This plugin connects Mysa thermostats through Mysa's cloud (the Mysa Consumer

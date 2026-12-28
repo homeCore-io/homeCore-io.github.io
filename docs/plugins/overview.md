@@ -5,6 +5,7 @@ sidebar_label: Plugins
 sidebar_position: 1
 ---
 
+import Gallery from '@site/src/components/Gallery';
 import Shot from '@site/src/components/Shot';
 
 # Plugins Overview
@@ -88,6 +89,19 @@ plugin's package and are updated with it. A plugin without them gets the
 app's generic screens. See [Screens and Cards](./plugin-screens), and
 [A plugin's page](../web-ui/overview.md#plugin-pages) for what is on each tab
 and how to search, sort and filter its devices.
+
+Each plugin's Overview draws what it runs, so you can tell at a glance whether it is working:
+
+<Gallery
+  tiles={[
+    {src: '/img/screens/plugin-hue.webp', alt: 'Hue rooms with their lamps lit and scenes as dots of color', title: 'Hue', text: 'Rooms, lamps and scenes in their colors.', to: '/docs/plugins/hue'},
+    {src: '/img/screens/plugin-zwave.webp', alt: 'A map of Z-Wave devices and their routes to the controller', title: 'Z-Wave', text: 'The mesh as a map, with signal and batteries.', to: '/docs/plugins/zwave'},
+    {src: '/img/screens/plugin-lutron.webp', alt: 'Lutron lights, fans and loads drawn room by room', title: 'Lutron', text: 'Every load in the house, room by room.', to: '/docs/plugins/lutron'},
+    {src: '/img/screens/plugin-nuheat.webp', alt: 'A dial for each heated floor with its last 24 hours', title: 'NuHeat', text: 'A dial for each floor and its last day.', to: '/docs/plugins/nuheat'},
+    {src: '/img/screens/plugin-ecowitt.webp', alt: 'Outside temperature, a wind compass, rain and pressure', title: 'Ecowitt', text: 'The weather station right now.', to: '/docs/plugins/ecowitt'},
+    {src: '/img/screens/plugin-roku.webp', alt: 'Each Roku drawn as its screen', title: 'Roku', text: 'What is on each screen.', to: '/docs/plugins/roku'},
+  ]}
+/>
 
 ## Installing a plugin
 
