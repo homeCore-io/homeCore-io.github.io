@@ -30,6 +30,19 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-proxy keeps its own version, 2026-12-27
+
+Nothing to update. The https proxy (`ghcr.io/homecore-io/hc-proxy`) used
+to get a new version with every app release, whether or not it had
+changed, so most of its versions from 0.1.112 to 0.1.128 are the same
+proxy under a new number. From now on it gets a new version only when
+the proxy itself changes, and its own entry here when it does.
+
+If your compose file uses `hc-proxy:latest`, as the ones homeCore ships
+do, nothing changes for you: `latest` stays on 0.1.128 until the proxy
+next changes. If you pinned the proxy to the app's number, stop doing
+that; an app release no longer publishes a proxy with the same number.
+
 ## App v0.1.128: pages that draw the house, 2026-12-27
 
 Update the app image. homeCore is unchanged. Many of the app's own

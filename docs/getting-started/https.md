@@ -152,6 +152,12 @@ HC_KEY_FILE=/certs/home.key
 Replace the files before they run out: the proxy picks up new ones within
 five minutes, and warns from 14 days before the end.
 
+## Versions
+
+The proxy has its own version numbers, apart from the app's. It gets a new
+one only when the proxy itself changes, so it updates far less often than
+the app. `hc-proxy:latest` is always the newest.
+
 ## Compression
 
 Since hc-proxy v0.1.114, the app's pages, homeCore's answers and plugin
