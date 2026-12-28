@@ -5,6 +5,8 @@ sidebar_label: Assistant
 sidebar_position: 17
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Assistant (`hc-mcp`)
 
 The Assistant adds an **Ask** button to every page of the homeCore app. It
@@ -14,8 +16,16 @@ things on and off, play or skip a [rotation](../rules/rotations.md), or write
 an automation. It answers from the house as it is right now, using the same
 tools as the [hc-mcp MCP server](../tools/hc-mcp.md).
 
-Its plugin id is `plugin.mcp`. The latest version is 0.1.7. It has no devices
+Its plugin id is `plugin.mcp`. The latest version is 0.2.8. It has no devices
 of its own.
+
+<Shot
+  src="/img/screens/plugin-assistant.webp"
+  width={2108}
+  height={1687}
+  alt="The Assistant's page: the model, what it may do as switches, how long chats are kept and admin access, with fields for a Claude API key and an admin API key, and how to use the same tools from Claude Desktop or Claude Code."
+  caption="The Assistant's page before a Claude API key is added"
+/>
 
 ## Before you start
 
@@ -59,7 +69,8 @@ saved, with a **Replace** button.
 | Admin API key | none | Optional. Lets an admin's chats read what homeCore keeps to admins. See [Admin access](#admin-access). |
 | Answer questions | always on | Devices, rooms, history, what ran and why. |
 | Control devices | on | Lights, scenes, thermostats, rotations and other devices. |
-| Make and change automations | on | Create, edit, turn on or off, and delete automations. |
+| Make and change automations | on | Create, edit, run, turn on or off, and delete automations. |
+| Change the house setup | on | Scenes, rotations, helpers, alert rules, device names and rooms. |
 | Locks, doors and security | off | Allows commands to devices that count for security. |
 | Ask before every change | on | Shows what it is about to do and waits for a yes. |
 | Keep each person's chats for | 30 days | Also 7 days, or Don't keep (a chat is held in memory only, until the plugin stops or a day after its last message). |

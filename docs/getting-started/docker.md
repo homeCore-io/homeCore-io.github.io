@@ -12,21 +12,24 @@ the web app together, and the web app is where you install plugins, add
 people and set up the house. The [binary release](./binary-releases.md) tarball
 holds core alone, with no web app.
 
-The stack is core and the web app, side by side:
+The stack is three containers: core, the web app, and a small proxy that
+puts https in front of the app.
 
 ```
-browser ─▶ host:3001 ─▶ hc-web-svelte:3000 ─┬─ /            the web app
-                                            └─ /api/v1/* ──▶ hc-core:8080 ──▶ plugins (child processes)
-                                                                │
-                                                                └─ embedded MQTT broker
+browser ─▶ host:8443 (https) ─▶ hc-proxy ─┐
+browser ─▶ host:3001 (http) ──────────────┴▶ hc-web-svelte:3000 ─┬─ /            the web app
+                                                                 └─ /api/v1/* ──▶ hc-core:8080 ──▶ plugins (child processes)
+                                                                                     │
+                                                                                     └─ embedded MQTT broker
 ```
 
 | Image | What it is |
 |---|---|
 | `ghcr.io/homecore-io/hc-core` | The REST/WebSocket API and the embedded MQTT broker. |
 | `ghcr.io/homecore-io/hc-web-svelte` | The web app. Its Node server serves the app, passes `/api/v1/*` and the event stream through to core on the same origin, keeps sign-ins in httpOnly cookies, and stores the app's own data (pages, displays, looks, pictures, extensions) in `/data`. |
-| `ghcr.io/homecore-io/hc-runtime-python` | Optional. A [plugin runtime](../plugins/runtimes.md) for plugins written in Python, such as the [Assistant](../plugins/assistant.md). Run it beside the stack or on another machine. |
-| `ghcr.io/homecore-io/hc-runtime-node` | Optional. The same for plugins written for Node.js, such as [Matter](../plugins/matter.md). It uses host networking. |
+| `ghcr.io/homecore-io/hc-proxy` | https in front of the app, on port 8443, with a certificate it makes itself until you choose another. Phones need https for the microphone, the camera and installing the app. See [HTTPS](./https.md). |
+| `ghcr.io/homecore-io/hc-runtime-python` | Optional. A [plugin runtime](../plugins/runtimes.md) for plugins written in Python, such as the [Assistant](../plugins/assistant.md) and [ESPHome](../plugins/esphome.md). Run it beside the stack or on another machine. |
+| `ghcr.io/homecore-io/hc-runtime-node` | Optional. The same for plugins written for Node.js, such as [Matter](../plugins/matter.md) and [Zigbee](../plugins/zigbee.md). It uses host networking. |
 
 Plugins are not containers. Install them from the web app
 (**Settings › Plugins › Catalog**). Core downloads a signed artifact from the
@@ -57,7 +60,9 @@ cat homecore-data/INITIAL_ADMIN_PASSWORD
 
 Open `http://<host-ip>:3001`, sign in as `admin`, change the password, and
 delete `INITIAL_ADMIN_PASSWORD`. Then open **Settings › Plugins › Catalog**
-to install plugins.
+to install plugins. The same app is at `https://<host-ip>:8443`; the browser
+warns about the certificate until you trust it or choose another
+([HTTPS](./https.md)).
 
 :::tip Hue, Sonos, WLED, Roku or Ecowitt?
 Those plugins find devices by multicast or broadcast, which a Docker bridge
@@ -106,13 +111,35 @@ services:
     volumes:
       - app-data:/data
 
+  proxy:
+    image: ghcr.io/homecore-io/hc-proxy:latest
+    container_name: hc-proxy
+    restart: unless-stopped
+    pull_policy: always
+    depends_on:
+      - app
+    network_mode: host
+    environment:
+      HC_UPSTREAM: 127.0.0.1:${HC_WEB_PORT:-3001}
+      HC_HTTPS_PORT: ${HC_HTTPS_PORT:-8443}
+      HC_TLS_MODE: ${HC_TLS_MODE:-self-signed}
+      # ...and the certificate settings, each read from the environment
+    volumes:
+      - proxy-data:/data
+
 networks:
   homecore:
     driver: bridge
 
 volumes:
   app-data:
+  proxy-data:
 ```
+
+The proxy's other settings (your own domain, Let's Encrypt, your own
+certificate files, more pages behind the same certificate) are on the
+[HTTPS](./https.md) page. If you don't want https, delete the `proxy`
+service and the `proxy-data` volume; nothing else depends on them.
 
 The repository's file also has a commented-out `HC_GO2RTC_URL` for the app.
 Set it to your go2rtc address to get live video from cameras
@@ -134,8 +161,8 @@ on port 3001.
 
 ## Which compose file
 
-The docker repository has three variants of the stack, plus a file for each
-kind of plugin runtime:
+The docker repository has three variants of the stack, a file for each
+kind of plugin runtime, and one for ESPHome's own Device Builder:
 
 | File | Networking | Use it when |
 |---|---|---|
@@ -143,7 +170,8 @@ kind of plugin runtime:
 | `compose.host.yml` | host | You have Hue, Sonos, WLED, Roku or Ecowitt, or discovery found nothing. |
 | `compose-dev.yml` | bridge | You want the `:dev` images. Its services, data directory (`homecore-data-dev`) and volume carry a `-dev` suffix. Change its ports to run it beside a stable stack. |
 | `compose.runtime-python.yml` | bridge | You want Python plugins, such as the Assistant. It runs a [plugin runtime](../plugins/runtimes.md) with its own page on port 8790, beside the stack or on another machine. |
-| `compose.runtime-node.yml` | host | You want Node.js plugins, such as Matter. Linux only. Its page is also on port 8790, so set `HC_RUNTIME_PAGE_PORT` if a Python runtime runs on the same host. |
+| `compose.runtime-node.yml` | host | You want Node.js plugins, such as Matter or Zigbee. Linux only. Its page is also on port 8790, so set `HC_RUNTIME_PAGE_PORT` if a Python runtime runs on the same host. |
+| `compose.esphome.yml` | host | You want ESPHome's Device Builder (port 6052) beside homeCore, so the [ESPHome plugin](../plugins/esphome.md) can add boards without copying keys. It is ESPHome's app, not part of homeCore, and you don't need it to use ESPHome boards. |
 
 What decides it is discovery. Hue, Sonos, WLED and Roku find devices over
 mDNS and SSDP, which are multicast, and a Docker bridge network does not
@@ -309,7 +337,7 @@ settings.
 | Tag | Meaning |
 |---|---|
 | `:latest` | Most recent tagged release. What `compose.yml` tracks. |
-| `:0.1.130` | A specific release, which never changes. Image tags drop the `v`. |
+| `:0.3.20` | A specific release, which never changes. Image tags drop the `v`. |
 | `:dev` | The latest build from a hand run of the release workflow on `develop`. Changes. |
 | `:dev-<sha7>` | A specific develop build, which never changes. |
 
@@ -320,19 +348,21 @@ The compose files set `pull_policy: always`, so `docker compose up` fetches
 the newest image for the tag. That matters on `:dev`. On a fixed release
 tag the pull costs almost nothing.
 
-To pin the stack, set both image versions. Don't expect the numbers to
-match: core and the app are released on their own schedules, so `hc-core`
-and `hc-web-svelte` versions are often far apart. The
+To pin the stack, set each image's version. Don't expect the numbers to
+match: core, the app and the proxy are each released on their own
+schedule, so `hc-core`, `hc-web-svelte` and `hc-proxy` versions are far
+apart. The proxy changes rarely, and gets a new version only when it does. The
 [release notes](../release-notes.md) say which core version each app release
 needs. The runtime images, `hc-runtime-python` and `hc-runtime-node`, are tagged
 with core's version.
 
 ## External Mosquitto (optional, for per-topic access control)
 
-The embedded `rumqttd` broker checks logins when a client connects, and
-that's all. The `allow_pub` and `allow_sub` patterns are not enforced when a
-client publishes or subscribes. `hc-cli` can turn your `[[broker.clients]]`
-entries into a Mosquitto configuration with a matching ACL file:
+The embedded broker checks every login, and it holds the logins homeCore
+makes (plugins, runtimes, devices that speak MQTT) to their own topics. What
+it does not enforce is the `allow_pub` and `allow_sub` patterns of the
+`[[broker.clients]]` entries you write yourself. For those, `hc-cli` can turn
+your entries into a Mosquitto configuration with a matching ACL file:
 
 ```bash
 docker exec -u "$(id -u)" homecore hc-cli broker generate-mosquitto-config \
@@ -395,11 +425,11 @@ The core image has a Docker health check, so `docker compose ps` shows it
 as healthy once the API answers.
 
 ```bash
-docker compose ps            # both services running, homecore healthy
+docker compose ps            # all three services running, homecore healthy
 
 curl http://localhost:3001/api/v1/health     # through the app's proxy
 curl http://localhost:8080/api/v1/health     # core directly
-# {"status":"ok","version":"0.1.130"}
+# {"status":"ok","version":"0.3.20"}
 ```
 
 Check both. If core answers and the proxied call doesn't, the problem is
@@ -413,6 +443,6 @@ one container, and there were per-plugin images
 (`ghcr.io/homecore-io/hc-hue`, …) and compose fragments. The web UI used to
 be the Flutter app `hc-web`, served by nginx. All of that is retired.
 Plugins ship as signed registry artifacts installed at runtime, the
-two-container stack replaces the appliance, and `hc-web-svelte` replaces the
+stack above replaces the appliance, and `hc-web-svelte` replaces the
 Flutter app. Old appliance images stay in GHCR, but no new ones are
 published.

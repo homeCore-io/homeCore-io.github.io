@@ -513,9 +513,12 @@ The broker starts before the state store opens, so until `BrokerLogins`
 is filled in only `[[broker.clients]]` can log in. Nothing else connects
 that early.
 
-The embedded broker checks credentials only. `allow_pub` and `allow_sub`
-are not enforced at publish or subscribe time. Topic ACLs need an
-external Mosquitto broker.
+The embedded broker also checks topics for every login core made: a
+plugin uses only its own topics and devices, and a device login stays
+outside `homecore/` (`BrokerConfig::topic_checks`, a check added to the
+vendored rumqttd; see `vendor/rumqttd/HOMECORE.md`). `[[broker.clients]]`
+entries are not checked: their `allow_pub` and `allow_sub` are only used
+to generate an external Mosquitto broker's ACL.
 
 ---
 

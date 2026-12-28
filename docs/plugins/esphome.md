@@ -5,6 +5,8 @@ sidebar_label: ESPHome
 sidebar_position: 19
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # ESPHome boards (`hc-esphome`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["light", "switch", "cover", "fan", "lock", "thermostat", "sensor"]}
   source="https://github.com/homeCore-io/hc-plugins-py/tree/develop/plugins/hc-esphome"
   setup="#add-a-board"
+/>
+
+<Shot
+  src="/img/screens/plugin-esphome.webp"
+  width={2108}
+  height={1335}
+  alt="The ESPHome plugin's Overview: each board drawn with its model, ESPHome version and what its devices say now, counts of boards online, the Device Builder and finding boards on the network."
+  caption="The ESPHome plugin's Overview"
 />
 
 [ESPHome](https://esphome.io) is firmware for ESP32 and similar boards, built
@@ -257,7 +267,7 @@ an `esphome_event` event. The same press twice in a row leaves `press`
 unchanged, so to catch every press, start the automation on `press_at`
 changing, or on the `homecore/events/esphome_event` message.
 
-**Colours.** A colour keeps its own dimness: setting a dim red leaves it dim
+**Colors.** A color keeps its own dimness: setting a dim red leaves it dim
 red, separate from the light's brightness.
 
 When a board goes offline its devices show as unavailable, and come back by

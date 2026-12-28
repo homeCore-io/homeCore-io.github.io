@@ -47,8 +47,10 @@ and homeCore adds it. homeCore never writes a device's state itself. It sends
 a command, and the plugin publishes what actually happened.
 
 Plugins can also declare actions of their own, such as "Pair Hue bridge",
-"Include Z-Wave device" or "Rescan devices". They appear under **Actions** on
-the plugin's page in the web app, and MCP clients can call them. See
+"Include Z-Wave device" or "Rescan devices". A plugin with screens of its
+own offers them as buttons where they belong on its page. For one without,
+the app lists them under **Actions** on its Overview. MCP clients can call
+them too. See
 [Plugin Capabilities & Actions](./capabilities).
 
 ## Available plugins
@@ -100,7 +102,21 @@ Each plugin's Overview draws what it runs, so you can tell at a glance whether i
     {src: '/img/screens/plugin-nuheat.webp', alt: 'A dial for each heated floor with its last 24 hours', title: 'NuHeat', text: 'A dial for each floor and its last day.', to: '/docs/plugins/nuheat'},
     {src: '/img/screens/plugin-ecowitt.webp', alt: 'Outside temperature, a wind compass, rain and pressure', title: 'Ecowitt', text: 'The weather station right now.', to: '/docs/plugins/ecowitt'},
     {src: '/img/screens/plugin-roku.webp', alt: 'Each Roku drawn as its screen', title: 'Roku', text: 'What is on each screen.', to: '/docs/plugins/roku'},
+    {src: '/img/screens/plugin-zigbee.webp', alt: 'Zigbee devices answering, with a live map of the network', title: 'Zigbee', text: 'The network live, with signal and batteries.', to: '/docs/plugins/zigbee'},
+    {src: '/img/screens/plugin-espresense.webp', alt: 'Who is home, rooms in use and the day as a band of times', title: 'ESPresense', text: 'Who is in which room, and the time of day.', to: '/docs/plugins/espresense'},
+    {src: '/img/screens/plugin-sonos.webp', alt: 'Sonos favorites as tiles to play on a speaker', title: 'Sonos', text: 'Favorites to play, speaker by speaker.', to: '/docs/plugins/sonos'},
   ]}
+/>
+
+## The plugins you have
+
+**Settings › Plugins** lists every plugin with its version, whether it's running and since when, and a dot for each of its devices: lit when on, red when not answering. Open one for its [page](../web-ui/overview.md#plugin-pages). **Runtimes** manages [plugin runtimes](./runtimes.md), and **Add a plugin** opens the Catalog.
+
+<Shot
+  src="/img/screens/settings-plugins.webp"
+  width={2720}
+  height={2000}
+  alt="Settings › Plugins: a card for each plugin with its version, whether it is running, a dot for each device colored by how it is, and counts of devices, scenes and trouble."
 />
 
 ## Installing a plugin
@@ -176,7 +192,7 @@ own:
 
 homeCore picks the copy's id, the next number not used before. A removed
 copy's number isn't used again, just as a removed device's id isn't. Give
-each copy a name you'll recognise ("Z-Wave upstairs") under **Name** on its
+each copy a name you'll recognize ("Z-Wave upstairs") under **Name** on its
 **Settings** tab. Each copy updates on its own, and **Update all** updates
 every copy.
 

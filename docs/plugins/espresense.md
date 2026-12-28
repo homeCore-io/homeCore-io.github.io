@@ -5,6 +5,8 @@ sidebar_label: ESPresense
 sidebar_position: 8
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # ESPresense room presence (`hc-espresense`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["presence_node", "occupancy_sensor", "presence_sensor", "sensor"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-espresense"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-espresense.webp"
+  width={2108}
+  height={1288}
+  alt="The ESPresense plugin's Overview: who is home, rooms in use, nodes online, the time of day now, a node that needs a look, and the day drawn as a band of Night, Morning, Day and Evening."
+  caption="The ESPresense plugin's Overview"
 />
 
 [ESPresense](https://espresense.com/) nodes are small ESP32 boards, one per
@@ -94,14 +104,14 @@ watch** is at its right.
 - **Seen nearby** lists the nearest twelve Bluetooth devices, with **Show
   all** for the rest.
 
-Distances are in metres, whatever the home's units.
+Distances are in meters, whatever the home's units.
 
 ## Who is where
 
 Each person is in the room of the nearest node that heard them recently.
 Another room takes them once its node is nearer by 0.5 m for 5 s, so someone
 near a wall doesn't flicker between rooms. Distances are each node's median
-over the last 6 s, since a still phone's signal jumps a metre or so.
+over the last 6 s, since a still phone's signal jumps a meter or so.
 
 Someone leaves a room when its node hasn't heard them for 30 s and another
 node has. It is quicker when they walk out: a node that reported them every
@@ -228,7 +238,7 @@ A setting the node doesn't confirm within 20 s is listed under the node and
 logged: a node can hang and still look online. Power cycle it and send the
 setting again.
 
-### Phones a node doesn't recognise
+### Phones a node doesn't recognize
 
 A node can miss a newly enrolled phone and hear it only as an unknown Apple
 device. The plugin checks each node's list every 5 minutes and after any
@@ -287,6 +297,6 @@ Only this plugin may use `espresense/#` on the broker. The nodes sign in with
 | Someone keeps dropping out of rooms | Their calibration is likely too loud: calibrate again at 1 m, not against the node. |
 | Someone flips between two rooms | Even out the nodes, then raise **Smooth distances over**, then **Nearer by at least**. |
 | A node shows a setting as not confirmed | The node may have hung. Power cycle it and send the setting again. |
-| A node doesn't recognise a phone | The plugin resends and restarts the node on its own; if its card still lists the phone, enroll it again. |
+| A node doesn't recognize a phone | The plugin resends and restarts the node on its own; if its card still lists the phone, enroll it again. |
 
 Changes between versions are in the [release notes](../release-notes.md).

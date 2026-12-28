@@ -5,6 +5,8 @@ sidebar_label: Zigbee
 sidebar_position: 20
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # Zigbee (`hc-zigbee`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["light", "switch", "cover", "lock", "thermostat", "fan", "contact_sensor", "occupancy_sensor", "temperature_sensor", "humidity_sensor", "water_sensor", "smoke_alarm", "remote"]}
   source="https://github.com/homeCore-io/hc-zigbee"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-zigbee.webp"
+  width={2108}
+  height={1491}
+  alt="The Zigbee plugin's Overview: how many devices are answering with a live map of the network, counts by kind, signal and batteries, the adapter with its radio and channel, and Zigbee2MQTT's version and address."
+  caption="The Zigbee plugin's Overview"
 />
 
 The Zigbee plugin brings every device on a Zigbee network into homeCore

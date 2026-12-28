@@ -5,6 +5,8 @@ sidebar_label: Weather
 sidebar_position: 13
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # Weather (`hc-weather`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["weather"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-weather"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-weather.webp"
+  width={2108}
+  height={721}
+  alt="The Weather plugin's Overview: places, warnings in force and whether readings are up to date, then the weather now with the next 24 hours as bars of temperature and chance of rain."
+  caption="The Weather plugin's Overview"
 />
 
 This plugin turns the weather for a place into a homeCore device. From

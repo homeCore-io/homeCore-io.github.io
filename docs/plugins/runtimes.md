@@ -12,8 +12,9 @@ in a language other than homeCore's own: Python or Node.js.
 homeCore never starts or stops it. You add the runtime in homeCore,
 paste the key homeCore gives you into the runtime, and from then on you
 install, update and remove its plugins from the Catalog like any other
-plugin. The [Assistant](./assistant) is a Python plugin and runs this way;
-[Matter](./matter) is a Node.js one.
+plugin. The [Assistant](./assistant) and [ESPHome](./esphome) are Python
+plugins and run this way; [Matter](./matter) and [Zigbee](./zigbee) are
+Node.js ones.
 
 One runtime holds any number of plugins, up to a limit you can set. Each
 plugin gets its own process and its own Python environment, so two plugins
@@ -23,7 +24,7 @@ separation between them. Put a plugin you want kept apart from the rest in a
 runtime of its own.
 
 Runtimes are managed on the **Plugin runtimes** screen: open
-**Settings › Plugins** and choose **Plugin runtimes**, beside **Catalog**.
+**Settings › Plugins** and choose **Runtimes**, beside **Add a plugin**.
 
 homeCore itself knows no language. A runtime is added for a kind (`python`,
 `node`, …), the runtime's image says which platform it provides when it
@@ -51,7 +52,7 @@ don't publish it; add `- "1883:1883"` under the `homecore` service's `ports`.
 
 ## Add a runtime
 
-1. In homeCore, open **Settings › Plugins**, choose **Plugin runtimes**, then
+1. In homeCore, open **Settings › Plugins**, choose **Runtimes**, then
    **Add runtime**. Give it a name and check the address the runtime will
    reach homeCore at. It is filled in from the address you're using. You can
    also set a plugin limit here; blank means no limit.
@@ -136,7 +137,7 @@ card shows the Python it runs on.
 
 New Python patch releases never install by themselves. When the registry has
 one, the runtime's card says so and lists the plugins it would restart, and
-the Plugins page tags **Plugin runtimes** with **Python update**. Choose
+the Plugins page tags **Runtimes** with **Python update**. Choose
 **Update Python** on the card to move them. The runtime builds new
 environments beside the old ones from the packages it already has, so the
 update downloads only the new Python. Each plugin restarts on it within a
@@ -204,7 +205,7 @@ For how to package a plugin for a runtime, see
 
 ## A runtime for Node.js plugins
 
-Plugins written for Node.js, such as Matter, run in
+Plugins written for Node.js, such as Matter and Zigbee, run in
 `ghcr.io/homecore-io/hc-runtime-node`. Add the runtime the same way and choose
 **Node.js** in Add runtime, then start the container with the docker repo's
 `compose.runtime-node.yml`:
@@ -225,6 +226,13 @@ What differs from the Python runtime:
   24), and homeCore sends the runtime the newest patch of it from the
   registry, as it does Pythons. Updates are offered on the runtime's card as
   **Update Node.js**.
+- **Engines.** A plugin can name an engine: a program homeCore delivers to
+  the runtime for the plugin to start beside itself. Zigbee's is
+  Zigbee2MQTT. Engines are published like Pythons and Node.js, signed, from
+  homeCore-io/interpreters. homeCore checks for new ones daily, the
+  runtime's card shows the version each plugin runs, and **Update** moves
+  it. Nothing updates by itself. This needs runtime 0.2.11 or later (the
+  image published with homeCore v0.3.20).
 - **Nothing installs.** A Node plugin arrives with its dependencies already in
   it, pure JavaScript, so the runtime never runs npm. The plugin itself suits
   x86_64 and aarch64, but the published `hc-runtime-node` image, like the

@@ -281,7 +281,7 @@ A password change, an admin setting a password, a role change, and
 **Sign out everywhere** all bump the person's `token_version`. Every
 access token issued to them before that stops working, and their refresh
 tokens are revoked. Changing your own password signs you out everywhere,
-including the browser you changed it in, so sign in again afterwards.
+including the browser you changed it in, so sign in again afterward.
 After a role change, the person's new tokens carry the new role.
 
 A role change also narrows the person's API keys to scopes the new role

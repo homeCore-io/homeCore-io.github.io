@@ -222,6 +222,13 @@ A person can unlock the full app on a display for five minutes with a PIN they s
 
 Settings opens on the house in figures: devices and how many are offline, alerts, automations, plugins running and the last backup, each opening its page. Settings has two groups. You see only the sections your role can use.
 
+<Shot
+  src="/img/screens/settings-home.webp"
+  width={2720}
+  height={1920}
+  alt="Settings: tiles for devices, alerts, automations, plugins and the last backup, then the House and System sections, each with a line on how things stand."
+/>
+
 House: Devices · Devices over MQTT · Rooms · Scenes · Rotations · Modes · Helpers · Automations · Alerts · Displays · Asking first · Pictures · Look
 
 System: Plugins · Extensions · People & access · Configuration · Notifications · Data & backups · Logs · Events · Audit · System
@@ -238,7 +245,7 @@ System: Plugins · Extensions · People & access · Configuration · Notificatio
 | Alerts | Your time rules, such as a door left open at night, then every plugin's kinds of alert by plugin: alert, quiet or off, the channel, and an automation to run. |
 | Asking first | Which commands ask for confirmation before they go. |
 | Look | The house's [look](./looks.md), the look editor, the house's theme and the household's phone bar. |
-| Plugins | Installed plugins with Start, Stop, Restart, Update and **Update all**. Each plugin's [page](#plugin-pages) has an Overview, its devices, its settings in a form the plugin describes, its actions, its log level and its live log. **Catalog** installs new plugins from the [signed registry](../plugins/overview.md) and has a UI extensions tab. **Plugin runtimes** adds and manages [runtimes](../plugins/runtimes.md) for Python and Node.js plugins. |
+| Plugins | Installed plugins with Start, Stop, Restart, Update and **Update all**. Each plugin's [page](#plugin-pages) has an Overview, its devices, its settings in a form the plugin describes, its actions, its log level and its live log. **Add a plugin** opens the Catalog, which installs new plugins from the [signed registry](../plugins/overview.md) and has a UI extensions tab. **Runtimes** adds and manages [runtimes](../plugins/runtimes.md) for Python and Node.js plugins. |
 | Extensions | The [UI extensions](./extensions.md) installed, where each came from, and Remove. |
 | People & access | A card for each person, what each role allows, and API keys. |
 | Configuration | `homecore.toml` as a form, with the raw TOML and a restart button. |
@@ -252,6 +259,14 @@ System: Plugins · Extensions · People & access · Configuration · Notificatio
 ### A plugin's page {#plugin-pages}
 
 Each plugin's page in **Settings › Plugins** has the tabs Overview, Devices, Settings, Log and About. Nothing is on both Overview and Devices.
+
+<Shot
+  src="/img/screens/settings-plugins.webp"
+  width={2720}
+  height={2000}
+  alt="Settings › Plugins: a card for each plugin with its version, whether it is running, a dot for each device colored by how it is, and counts of devices, scenes and trouble."
+  caption="Settings › Plugins"
+/>
 
 **Overview** answers "is it working, and what needs me?":
 

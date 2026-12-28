@@ -5,6 +5,8 @@ sidebar_label: Overview
 sidebar_position: 1
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Rules Overview
 
 Rules, which the app calls automations, decide what homeCore does when something happens. Each rule is a RON (Rusty Object Notation) file in the rules directory. That is `rules/` under the homeCore home directory, unless `[rules] dir` in `homecore.toml` points somewhere else. homeCore watches the directory and reloads a rule as soon as its file changes, so you never need to restart.
@@ -15,6 +17,14 @@ There are four ways to make or change a rule, and they all end up as the same RO
 - The Assistant, if it is installed: ask it in the chat. It shows the rule before saving it. See [The automation editor](./editor.md#the-assistant).
 - A text editor, writing the `.ron` file yourself.
 - The REST API, under `/api/v1/automations`.
+
+<Shot
+  src="/img/screens/settings-automations.webp"
+  width={2720}
+  height={1800}
+  alt="Settings › Automations: a search box and filters, a chart of runs over the last 14 days, sets you turn on and off together, and automations grouped by tag with All on and All off."
+  caption="Settings › Automations"
+/>
 
 ## Device references
 

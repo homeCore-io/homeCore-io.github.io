@@ -31,7 +31,7 @@ homeCore/
 │                                  python-release.yml, node-ci.yml, …)
 │
 ├── core/                       ← the monorepo (git repo: homeCore-io/homeCore)
-│   ├── Cargo.toml              ← virtual workspace: server + 17 crates + SDK + runtime host + 17 plugins
+│   ├── Cargo.toml              ← virtual workspace: server + 17 crates + SDK + runtime host + 18 plugins
 │   ├── Cargo.lock              ← one lockfile for all of it
 │   ├── config/
 │   │   ├── homecore.toml.example   ← reference config
@@ -80,21 +80,20 @@ homeCore/
 │       ├── hc-weather/         ← Open-Meteo weather + national weather service warnings
 │       ├── hc-mysa/            ← Mysa thermostats (Mysa cloud API)
 │       ├── hc-reolink/         ← Reolink cameras, NVRs and Home Hubs (live video through go2rtc)
+│       ├── hc-espresense/      ← ESPresense room presence (who is in which room)
 │       ├── hc-captest/         ← capability-spec conformance test plugin
 │       └── hc-plugin-template/ ← the starting point for a new plugin
 │
 ├── plugins/                    ← plugins that are NOT Rust, so not members above
-│   └── hc-matter/              ← Matter bridge (TypeScript, matter.js)
-├── plugins-py/                 ← every Python plugin, one repo (homeCore-io/hc-plugins-py)
+│   ├── hc-matter/              ← Matter bridge (TypeScript, matter.js)
+│   └── hc-zigbee/              ← Zigbee through Zigbee2MQTT (TypeScript)
+├── plugins-py/                 ← every Python plugin, one repo (homeCore-io/hc-plugins-py): hc-esphome
 ├── extensions/                 ← UI extensions for the web app (homeCore-io/hc-extensions)
 │
 ├── clients/                    ← UI and API consumers
 │   ├── hc-web-svelte/          ← the web app (SvelteKit) and its UI server
 │   ├── hc-tui/                 ← Terminal UI (ratatui)
-│   ├── hc-mcp/                 ← MCP server and the Assistant plugin (Python)
-│   ├── hc-web-flutter/         ← retired Flutter app, kept for reference
-│   ├── hc-web-lit/             ← retired, kept for reference
-│   └── hc-web-leptos/          ← retired Leptos/WASM admin, kept for reference
+│   └── hc-mcp/                 ← MCP server and the Assistant plugin (Python)
 │
 ├── sdks/                       ← the non-Rust plugin SDKs
 │   ├── hc-plugin-sdk-py/       ← Python SDK
@@ -155,7 +154,7 @@ The design and history are in
 ### The non-Rust components
 
 These stay separate repos because cargo cannot absorb them:
-`plugins/hc-matter` (TypeScript), `plugins-py` (Python plugins),
+`plugins/hc-matter` and `plugins/hc-zigbee` (TypeScript), `plugins-py` (Python plugins),
 `clients/hc-web-svelte` (SvelteKit), `clients/hc-mcp` (Python),
 `extensions` (the UI extensions homeCore makes, built with `pack.sh`) and
 the three non-Rust SDKs. `skills` holds the
@@ -164,7 +163,6 @@ copy of them.
 
 `clients/hc-tui` is Rust but a separate repo too, with its own lockfile.
 The workspace `Justfile` builds and checks it on its own.
-`clients/hc-web-leptos` is Rust as well, and retired.
 
 A Python, Node.js or .NET plugin points at its SDK's checkout directly:
 
@@ -193,11 +191,10 @@ publish `ghcr.io/homecore-io/hc-web-svelte`. See
 [Architecture](./architecture.md#the-ui-server) for how it sits beside
 core.
 
-The other directories under `clients/hc-web-*` are retired.
-`hc-web-flutter` stopped working with core v0.1.94, when core dropped the
-dashboards its pages came from. `hc-web-leptos` is the Leptos/WASM admin
-that core used to bake into its own binary; nothing ships it now. See the
-[Web UI overview](../web-ui/overview.md).
+It is the only web UI. The earlier ones (a Flutter app, a Lit app and the
+Leptos/WASM admin core once baked into its own binary) are retired: their
+repos are archived on GitHub and are no longer part of the workspace. See
+the [Web UI overview](../web-ui/overview.md).
 
 ## Crate dependency order
 

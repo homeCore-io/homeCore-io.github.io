@@ -79,6 +79,14 @@
   border-right: 0;
 }
 
+/* The kinds of device: a row of their own, so a long list wraps between
+   names and never in the middle of one. */
+.grid > .wide {
+  grid-column: 1 / -1;
+  border-right: 0;
+  border-top: 1px solid var(--hc-line-soft);
+}
+
 .grid dt {
   font: 600 0.68rem/1 var(--ifm-font-family-monospace);
   letter-spacing: 0.08em;

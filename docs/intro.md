@@ -78,7 +78,7 @@ Web app (hc-web-svelte), hc-tui, the Assistant, your scripts
 - Everything goes through the API. The [web app](./web-ui/overview.md) is one client of it, with its own repository and container. [hc-tui](./tools/hc-tui.md) and [hc-mcp](./tools/hc-mcp.md) use the same API, and so can your own scripts.
 - Sunrise and sunset come from the latitude and longitude in your config, so time rules work offline.
 - Rule conditions only read state, so a dry run or test of a rule is safe.
-- Each plugin can have its own broker login in `[[broker.clients]]`. The embedded broker checks logins when a client connects, but it does not enforce the per-topic `allow_pub` and `allow_sub` lists. If you need that, run Mosquitto instead; the [broker guide](./administration/broker.md#external-mosquitto-deployment) explains how.
+- homeCore gives each plugin, runtime and MQTT device its own broker login, and the embedded broker holds each one to its own topics. Logins you write yourself in `[[broker.clients]]` are checked for the password only; if you need topic rules for those, run Mosquitto. The [broker guide](./administration/broker.md) explains both.
 
 ## License
 

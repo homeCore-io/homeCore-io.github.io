@@ -5,6 +5,8 @@ sidebar_label: Sonos
 sidebar_position: 7
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # Sonos (`hc-sonos`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["media_player"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-sonos"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-sonos.webp"
+  width={2108}
+  height={1116}
+  alt="The Sonos plugin's Overview: speakers answering, what is playing now, favorites as tiles to play on a chosen speaker, and when the network was last searched."
+  caption="The Sonos plugin's Overview (the favorites here are made up)"
 />
 
 The Sonos plugin finds the Sonos speakers on your network and makes each one a

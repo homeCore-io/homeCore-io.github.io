@@ -71,7 +71,7 @@ export default function PluginFacts(p: Props): ReactNode {
           <dt>Account</dt>
           <dd>{p.account}</dd>
         </div>
-        <div>
+        <div className={styles.wide}>
           <dt>Devices</dt>
           <dd className={styles.mono}>{p.devices.join(', ')}</dd>
         </div>
