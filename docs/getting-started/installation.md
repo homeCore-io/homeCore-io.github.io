@@ -187,7 +187,7 @@ Check that the API is up:
 
 ```bash
 curl http://localhost:8080/api/v1/health
-# {"status":"ok","version":"0.3.20"}
+# {"status":"ok","version":"0.3.21"}
 ```
 
 ## Override paths with environment variables

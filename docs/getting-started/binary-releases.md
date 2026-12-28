@@ -48,7 +48,7 @@ The tag says which component a release is for:
 
 | Tag | Component |
 |---|---|
-| `v0.3.20` | Core |
+| `v0.3.21` | Core |
 | `hc-hue-v0.3.12`, `hc-yolink-v0.2.11`, … | That plugin |
 | `hc-cli-v0.1.5` | [hc-cli](../tools/hc-cli.md) on its own, for machines that run no core |
 
@@ -76,8 +76,8 @@ gh run download -R homeCore-io/homeCore <run-id> -n linux-x86_64
 ## Checking the download
 
 ```bash
-sha256sum -c homecore-core-v0.3.20-linux-x86_64.tar.gz.sha256
-# homecore-core-v0.3.20-linux-x86_64.tar.gz: OK
+sha256sum -c homecore-core-v0.3.21-linux-x86_64.tar.gz.sha256
+# homecore-core-v0.3.21-linux-x86_64.tar.gz: OK
 ```
 
 If the check fails, don't extract the archive.
@@ -131,12 +131,12 @@ mkdir -p ~/homecore-install
 cd ~/homecore-install
 
 # Download the core archive for x86_64.
-curl -fsSLO https://github.com/homeCore-io/homeCore/releases/download/v0.3.20/homecore-core-v0.3.20-linux-x86_64.tar.gz
-curl -fsSLO https://github.com/homeCore-io/homeCore/releases/download/v0.3.20/homecore-core-v0.3.20-linux-x86_64.tar.gz.sha256
-sha256sum -c homecore-core-v0.3.20-linux-x86_64.tar.gz.sha256
+curl -fsSLO https://github.com/homeCore-io/homeCore/releases/download/v0.3.21/homecore-core-v0.3.21-linux-x86_64.tar.gz
+curl -fsSLO https://github.com/homeCore-io/homeCore/releases/download/v0.3.21/homecore-core-v0.3.21-linux-x86_64.tar.gz.sha256
+sha256sum -c homecore-core-v0.3.21-linux-x86_64.tar.gz.sha256
 
 # Extract. Produces ./homecore/
-tar -xzf homecore-core-v0.3.20-linux-x86_64.tar.gz
+tar -xzf homecore-core-v0.3.21-linux-x86_64.tar.gz
 
 # Copy the example config and start core.
 cd homecore
@@ -176,7 +176,7 @@ and run from a path you control. Order doesn't matter; each one lands under
 
 ```bash
 # Core only
-tar -xzf homecore-core-v0.3.20-linux-x86_64.tar.gz
+tar -xzf homecore-core-v0.3.21-linux-x86_64.tar.gz
 
 # Add a couple of plugins later
 tar -xzf hc-hue-v0.3.12-linux-x86_64.tar.gz
