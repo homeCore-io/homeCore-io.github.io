@@ -47,12 +47,12 @@ repository's `cargo fmt`, `clippy` and `test` cover homeCore, the SDK and
 every plugin together, so a change that breaks a plugin fails at once.
 
 For a Rust plugin outside the homeCore repository, pin a core release tag,
-the newest when you start (v0.1.130 at the time of writing, with SDK 0.6.5).
+the newest when you start (v0.3.20 at the time of writing, with SDK 0.6.20).
 The SDK re-exports `hc-types`, the types plugins and homeCore share, so the
 tag keeps them from changing under you:
 
 ```toml
-plugin-sdk-rs = { git = "https://github.com/homeCore-io/homeCore", tag = "v0.1.130" }
+plugin-sdk-rs = { git = "https://github.com/homeCore-io/homeCore", tag = "v0.3.20" }
 ```
 
 No `path` key is needed. Cargo finds `plugin-sdk-rs` by package name among
@@ -76,9 +76,9 @@ To pin a release instead:
 
 | | |
 |---|---|
-| Python | `pip install git+https://github.com/homeCore-io/hc-plugin-sdk-py@v0.5.6` |
-| Node.js | `npm install github:homeCore-io/hc-plugin-sdk-js#v0.4.7` |
-| .NET | clone at `v0.4.6` beside your project, then `dotnet add reference …/HomeCoreSdk.csproj` |
+| Python | `pip install git+https://github.com/homeCore-io/hc-plugin-sdk-py@v0.5.18` |
+| Node.js | `npm install github:homeCore-io/hc-plugin-sdk-js#v0.4.18` |
+| .NET | clone at `v0.4.17` beside your project, then `dotnet add reference …/HomeCoreSdk.csproj` |
 
 These were the newest tags at the time of writing; each SDK's releases list
 the current one. NuGet can't install from git, which is why .NET clones. Keep
@@ -89,10 +89,10 @@ In a `pyproject.toml`, depend on `homecore-plugin-sdk` and tell uv where it is:
 
 ```toml
 [project]
-dependencies = ["homecore-plugin-sdk>=0.5.6"]
+dependencies = ["homecore-plugin-sdk>=0.5.18"]
 
 [tool.uv.sources]
-homecore-plugin-sdk = { git = "https://github.com/homeCore-io/hc-plugin-sdk-py", tag = "v0.5.6" }
+homecore-plugin-sdk = { git = "https://github.com/homeCore-io/hc-plugin-sdk-py", tag = "v0.5.18" }
 ```
 
 ## Startup, in the order it has to happen
@@ -383,8 +383,9 @@ still shows it after the devices arrive. Every SDK has notices.
 
 ### Saying how a command went
 
-homeCore counts a command as confirmed when the device's state changes
-within 5 seconds. Two cases need the plugin to say so itself: a command
+homeCore counts a command as confirmed when the device reports the change
+within 5 seconds (longer when commands to your plugin are already waiting,
+30 seconds at most). Two cases need the plugin to say so itself: a command
 that **failed**, and one that worked but **changed nothing** (pressing a
 remote button, say). For those, publish a command result once you've acted
 on the command:
@@ -392,29 +393,47 @@ on the command:
 ```rust
 use plugin_sdk_rs::CommandResult;
 
-publisher.publish_command_result(&device_id, &CommandResult::ok()).await?;
+publisher
+    .publish_command_result(&device_id, &CommandResult::ok().for_command(&payload))
+    .await?;
 publisher
     .publish_command_result(
         &device_id,
-        &CommandResult::failed("unreachable", "The bridge didn't answer"),
+        &CommandResult::failed("unreachable", "The bridge didn't answer").for_command(&payload),
     )
     .await?;
 ```
 
 | SDK | Call |
 |---|---|
-| Rust | `publisher.publish_command_result(id, &CommandResult::ok())` |
-| Python | `client.publish_command_result(id, ok, code=None, message=None)` |
-| Node.js | `client.publishCommandResult(id, ok, { code, message })` |
-| .NET | `client.PublishCommandResultAsync(id, ok, code, message)` |
+| Rust | `publisher.publish_command_result(id, &CommandResult::ok().for_command(&cmd))` |
+| Python | `client.publish_command_result(id, ok, code=None, message=None, command=cmd)` |
+| Node.js | `client.publishCommandResult(id, ok, { code, message, command: cmd })` |
+| .NET | `client.PublishCommandResultAsync(id, ok, code, message, commandId: PluginClient.CommandId(cmd))` |
 
 It goes to the device's `cmd/result` topic as
-`{"ok": bool, "code"?: string, "message"?: string}`. A failure's message
+`{"ok": bool, "code"?: string, "message"?: string, "command_id"?: string}`. A failure's message
 shows on the rule run that sent the command, on the Events page, and in
 [Diagnostics](../administration/troubleshooting#commands-that-didnt-work),
 so write it for the person running the house. Sending a result is
 optional, but without one homeCore can't tell a failed command from one
 that's slow to show.
+
+**Name the command you answer.** homeCore stamps every command with an ID
+of its own, `_hc.command_id`. A result that carries it settles exactly that
+command. A result without one settles the device's oldest waiting command,
+so a late answer can settle the next command by mistake. Passing the
+command, as above, copies the ID over. If a queue takes the payload first,
+read the ID before that with `command_id(&cmd)` (`command_id(cmd)` in
+Python, `commandId(cmd)` in Node.js, `PluginClient.CommandId(cmd)` in .NET).
+State published with `publish_state_for_command` or
+`publish_state_partial_for_command` carries the ID too, and confirms the
+command the same way.
+
+`_hc` and `correlation_id` are homeCore's own keys, not device attributes.
+A plugin that passes a command on to a device, or refuses keys it doesn't
+know, works from `command_fields(&cmd)` (`command_fields`, `commandFields`,
+`PluginClient.CommandFields`), which is the command without them.
 
 Each SDK also refuses to connect twice with one plugin id in one process.
 It reports how often the plugin was pushed off the broker, and how many
@@ -713,8 +732,7 @@ To put one in the Catalog, see
 
 ## .NET SDK (`hc-plugin-sdk-dotnet`)
 
-[Install it](#installing-an-sdk) first. Release v0.4.6 targets .NET 8; the SDK's
-`develop` branch has moved to .NET 10, since .NET 8's support ended. Like Node.js,
+[Install it](#installing-an-sdk) first. It targets .NET 10. Like Node.js,
 it has no config loader; the SDK's README reads `[homecore]` with Tomlyn and
 fills `PluginOptions` from it.
 
@@ -1080,8 +1098,8 @@ list each time; one you stop sending has cleared. See
 ## Its own screens and cards
 
 A plugin can carry web components for the Overview and Devices tabs of its
-page, its devices' panel, the
-automation editor's form for a step on its devices, its devices' cards, cards
+page, tabs and a settings screen of its own, its devices' panel or a
+section on their page, the automation editor's form for a step on its devices, its devices' cards, cards
 of its own that a household adds to a page, drawings for the looks, and a
 helper anyone can open from the app's top bar. It serves them itself with
 `with_ui_dir`. Pictures it fetches while running (channel icons, say) are
@@ -1634,7 +1652,8 @@ Its screens, if it has any:
 - [ ] Its page follows
       [Overview and Devices](./plugin-screens#the-plugins-page-overview-and-devices):
       no device list on Overview, every device once on Devices, under the
-      app's `<hc-list-tools>`.
+      app's `<hc-list-tools>`. Overview shows how things stand with a
+      picture, not only panels of text.
 - [ ] Cards list the `forms` they support, use `hc-tile`, and look right at
       half a phone's width.
 - [ ] Checked in light and dark, on a test homeCore, never the real house.
@@ -1786,10 +1805,10 @@ is:
 name = "hc-mything"
 version = "0.1.0"
 description = "One line for its card in the Catalog"
-dependencies = ["homecore-plugin-sdk>=0.5.6"]
+dependencies = ["homecore-plugin-sdk>=0.5.18"]
 
 [tool.uv.sources]
-homecore-plugin-sdk = { git = "https://github.com/homeCore-io/hc-plugin-sdk-py", tag = "v0.5.6" }
+homecore-plugin-sdk = { git = "https://github.com/homeCore-io/hc-plugin-sdk-py", tag = "v0.5.18" }
 
 [tool.homecore]
 id = "plugin.mything"            # required
@@ -1810,7 +1829,7 @@ jobs:
     uses: homeCore-io/hc-scripts/.github/workflows/python-release.yml@main
     with:
       plugin_dir: .
-      sdk_ref: v0.5.6   # the SDK tag built into the package
+      sdk_ref: v0.5.18  # the SDK tag built into the package
       python_version: '3.13'   # optional; the newest (3.15) if left out
     secrets: inherit
 ```
@@ -1854,7 +1873,7 @@ says what it is:
   "main": "out/main.js",
   "files": ["out/**/*.js", "ui/dist/**"],
   "dependencies": {
-    "homecore-plugin-sdk": "git+https://github.com/homeCore-io/hc-plugin-sdk-js.git#v0.4.7"
+    "homecore-plugin-sdk": "git+https://github.com/homeCore-io/hc-plugin-sdk-js.git#v0.4.18"
   },
   "homecore": {
     "id": "plugin.mything",

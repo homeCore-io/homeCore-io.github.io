@@ -265,8 +265,7 @@ In automations, a Roku step can open a channel (picked by its icon from that
 Roku's own channels, with an optional content id and media type for a deep
 link), play a YouTube video from its link, switch input, turn the Roku on or off, or press a
 button a number of times. A [rotation](../rules/rotations.md) can also
-choose among a Roku's channels and inputs. Rotations need homeCore v0.1.130
-and app v0.1.93.
+choose among a Roku's channels and inputs.
 
 Channel icons are each channel's own. The plugin reads them once from the
 Roku and keeps them in `.roku-files/icons/` beside its config, by channel and

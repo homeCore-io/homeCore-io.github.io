@@ -79,8 +79,8 @@ never in the config file, so restarts don't sign it out.
 
 ## Settings
 
-All settings are in the generic form below the plugin's page. A normal setup
-leaves the account section empty.
+These are on the plugin's **Settings** tab. A normal setup leaves the
+account section empty.
 
 | Setting | Key | Default | What it does |
 |---|---|---|---|
@@ -184,8 +184,10 @@ The plugin also shows notices on its page:
 
 ## Screens and cards
 
-The plugin's Overview shows whether it is signed in, the account and when it
-signed in, how many thermostats there are and which are heating. It has
+The plugin's Overview draws a dial per floor, with the temperature now and
+the target, lit while it heats, over its last 24 hours. It shows whether it
+is signed in, the account and when it signed in, how many thermostats there
+are and which are heating. It has
 **Link NuHeat account** (**Sign in again** once linked), the
 copy-the-address fallback, and under **Upkeep**, **Refresh now** and **Sign
 out**. The Devices tab lists each thermostat with its room, reading, target,

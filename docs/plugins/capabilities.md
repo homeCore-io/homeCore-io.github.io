@@ -149,8 +149,8 @@ homeCore makes the plugin an API key with those scopes and sends it with the
 
 - Only a plugin homeCore knows gets a key: one listed in `homecore.toml`,
   installed from the Catalog or placed on a runtime, or given its own
-  `[[broker.clients]]` login. A manifest from any other id gets nothing
-  (since v0.1.129). Run a plugin by hand with a `[[broker.clients]]` entry
+  `[[broker.clients]]` login. A manifest from any other id gets nothing.
+  Run a plugin by hand with a `[[broker.clients]]` entry
   if it needs REST access.
 - `url` is homeCore's REST base as the plugin reaches it, ending in
   `/api/v1`: loopback for a plugin homeCore runs, or the address its
@@ -170,7 +170,7 @@ grant, with its key kept out of logs:
 
 | SDK | Ask for scopes | Read the grant | Wait for it | Hear each new one |
 |---|---|---|---|---|
-| Rust (0.6.5, core v0.1.113 and later) | `Capabilities { api_scopes, .. }` | `mgmt.api_access()` | `mgmt.wait_for_api_access(timeout)` | `with_api_access_handler`, `api_access_updates()` |
+| Rust | `Capabilities { api_scopes, .. }` | `mgmt.api_access()` | `mgmt.wait_for_api_access(timeout)` | `with_api_access_handler`, `api_access_updates()` |
 | Python | `Capabilities(api_scopes=[...])` | `self.api_access` | `wait_for_api_access(timeout)` | override `on_api_access(url, key, scopes)` |
 | Node.js | `new Capabilities({ apiScopes })` | `this.apiAccess` | `waitForApiAccess(timeoutMs)` | override `onApiAccess(url, key, scopes)` |
 | .NET | `Capabilities.ApiScopes` | `client.ApiAccess` | `WaitForApiAccessAsync(...)` | `OnApiAccess` |
@@ -353,8 +353,8 @@ interview finished during the inclusion window. When the person presses
 ## In the web app
 
 The Overview tab of the plugin's page in Settings › Plugins lists its actions
-under **Actions**, built from the manifest. The list appears for people who may change plugins
-(`plugins:write`). `admin` actions are left out for everyone else, and
+under **Actions**, built from the manifest. People who may change plugins
+(`plugins:write`) see the list. `admin` actions are left out for everyone else, and
 `signed_in` actions are never on the list. A plugin that brings
 [its own Overview](./plugin-screens) shows that instead.
 
