@@ -248,7 +248,7 @@ Tick the favorites and playlists it chooses among (and an input, on a speaker
 that has one), and a rule's **Play from a rotation** step plays one. A
 favorite or playlist removed in the Sonos app is skipped until it is back.
 While a speaker is starting up and its lists are still empty, every choice
-counts as there. Rotations need homeCore v0.1.130 and app v0.1.93.
+counts as there.
 
 ## Actions
 
@@ -341,7 +341,7 @@ Bathroom at volume 20".
 
 The plugin asks every speaker for its full state once a minute. A speaker
 that misses two of these in a row is marked offline and grayed out, but it
-stays registered with the same ID, room, automations and dashboards. It comes
+stays registered with the same ID, room and automations. It comes
 back online as soon as it answers, and the plugin subscribes to its events
 again in case it restarted. A speaker is never removed for going quiet; only
 Forget removes one.

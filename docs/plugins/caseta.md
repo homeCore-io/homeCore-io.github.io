@@ -262,7 +262,7 @@ and filter:
 
 A Pico's detail panel draws the remote with the last button pressed lit. Its
 card is a small Pico that does the same. The **Caséta scenes** card can go on
-any dashboard and holds the scenes you pick, in your order. In the
+any page and holds the scenes you pick, in your order. In the
 automation editor, a step on a Caséta scene or Pico can run a bridge scene or
 press a Pico button. Lights, switches, fans and shades use the app's standard
 cards.

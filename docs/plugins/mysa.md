@@ -90,8 +90,8 @@ config file, so restarts don't sign it out.
 
 ## Settings
 
-All settings are in the generic form below the plugin's page. A normal setup
-leaves the account section empty.
+These are on the plugin's **Settings** tab. A normal setup leaves the
+account section empty.
 
 | Setting | Key | Default | What it does |
 |---|---|---|---|
@@ -192,8 +192,10 @@ The plugin raises no alerts. It shows notices on its page instead:
 
 ## Screens and cards
 
-The plugin's Overview shows whether it is signed in, when the sign-in ends,
-how many thermostats there are and which are heating. It has **Link Mysa
+The plugin's Overview draws a dial per thermostat, with the temperature
+now and the target, over its last 24 hours. It shows whether it is signed
+in, when the sign-in ends and how many thermostats there are. Mysa doesn't
+say whether a thermostat is heating, so the page doesn't either. It has **Link Mysa
 account** (**Sign in again** once linked), the copy-the-address fallback,
 and under **Upkeep**, **Refresh now** and **Sign out**. The Devices tab
 lists each thermostat with its room, temperature, target, what it is doing,

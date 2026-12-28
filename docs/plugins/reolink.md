@@ -255,7 +255,8 @@ no go2rtc address is set (`no_live_video`).
   isn't set up, with its spotlight and what it last saw.
 - A camera's panel adds the detections, the spotlight with brightness, the
   siren, PTZ and presets, and infrared.
-- In Lit, cameras have a Cameras section of their own in each room.
+- In a room, cameras sit under the room's **Cameras** tab, and the
+  [Cameras page](../web-ui/everywhere.md) shows every camera in the house.
 - The **Cameras** card (Add › Cards › Cameras) shows several cameras in one
   card. Its settings choose which, and whether they play live. At its large
   size the first four play live and the rest show snapshots. A tile opens that

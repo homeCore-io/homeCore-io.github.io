@@ -351,5 +351,3 @@ Rules and screens that read the old names need a change:
 - Targets are kept in °C, from -40 to 45.
 - The sensor reading, and the switch's on and off payloads, can be changed
   only in the settings file.
-- If homeCore is killed or crashes, the plugin exits within a few seconds
-  only with core v0.1.107 or later.
