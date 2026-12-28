@@ -32,7 +32,7 @@ saved. **Try it** carries on past a device that fails and says which. A
 device removed from homeCore can be taken out of a scene, and an off light
 is captured as off, without its color. Saving goes back to the list.
 
-Since app v0.1.93 a speaker joins a scene as a step that plays one of its favorites or playlists, not as its volume and mute, so one scene can set the lights and start the music. Saving or trying a scene with a step left unfinished says which step. To play something different each time, use a [rotation](../rules/rotations.md) from a rule instead.
+A speaker joins a scene as a step that plays one of its favorites or playlists, not as its volume and mute, so one scene can set the lights and start the music. Saving or trying a scene with a step left unfinished says which step. To play something different each time, use a [rotation](../rules/rotations.md) from a rule instead.
 
 ## Native scenes
 
@@ -43,9 +43,9 @@ A native scene has an `id`, a `name`, and `states`: a map from device ID to the 
   "id": "550e8400-e29b-41d4-a716-446655440001",
   "name": "Movie night",
   "states": {
-    "light_living_room_main": {"on": true, "brightness_pct": 12, "color_temp": 2700},
-    "hue.light_kitchen": {"on": false},
-    "hue.light_hallway": {"on": true, "brightness_pct": 4}
+    "lutron.21": {"on": true, "brightness_pct": 12, "color_temp": 2700},
+    "hue.001788fffe6841b3_3c1f…": {"on": false},
+    "zwave.23": {"on": true, "brightness_pct": 4}
   }
 }
 ```
@@ -68,9 +68,9 @@ SCENE_ID=$(curl -s -X POST http://localhost:8080/api/v1/scenes \
   -d '{
     "name": "Movie night",
     "states": {
-      "light_living_room_main": {"on": true, "brightness_pct": 12, "color_temp": 2700},
-      "hue.light_kitchen": {"on": false},
-      "hue.light_hallway": {"on": true, "brightness_pct": 4}
+      "lutron.21": {"on": true, "brightness_pct": 12, "color_temp": 2700},
+      "hue.001788fffe6841b3_3c1f…": {"on": false},
+      "zwave.23": {"on": true, "brightness_pct": 4}
     }
   }' | jq -r .id)
 ```

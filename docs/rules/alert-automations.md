@@ -69,7 +69,7 @@ trigger: AlertActiveFor(
 
 | Field | Matches |
 |---|---|
-| `kind` | `wet`, `smoke`, `carbon_monoxide`, `offline`, `jammed`, `low_battery`, `rule` (an alert rule's) or `plugin` (a plugin's). |
+| `kind` | `wet`, `smoke`, `carbon_monoxide`, `offline`, `jammed`, `low_battery`, `rule` (an alert rule's), `plugin` (a plugin's), `automation` (an automation turned off because a device it used was removed), `refused` (a plugin kept being refused something that isn't its own) or `config` (an entry in one of homeCore's own files was left out). |
 | `plugin_id` | That plugin's alerts and homeCore's own alerts about its devices. `wet` with `plugin.yolink` means any YoLink leak sensor. A filter with only `plugin_id` also matches that plugin's devices going offline or wet. |
 | `topic` | A plugin's kind of alert, such as `firmware_update`. |
 | `key` | What one plugin alert is about, such as a version (`17.0.0`). |

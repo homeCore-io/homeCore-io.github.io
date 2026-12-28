@@ -24,8 +24,6 @@ With `Restart`, the earlier run's cancelable delays are cut short so it reaches 
 
 With `Queued`, each run waits for the one before it to finish. A waiting run's conditions were checked when it was triggered, but its actions see device states as they are when its turn comes.
 
-Before v0.1.97 these two modes behaved differently. `Restart` only cut the earlier run's cancelable delays short, and that run then carried on with the steps after the delay, so "off in 5 minutes" turned the light off at once. `Queued` started runs alongside each other, as `Parallel` does, and only capped how many ran at once.
-
 For a motion light that stays on until the room has been quiet for five minutes, `Restart` with a cancelable delay does the job in one rule:
 
 ```ron
@@ -167,7 +165,7 @@ Rule(
 )
 ```
 
-The chain stops as soon as the higher rule fires, wherever `StopRuleChain` sits in its action list. Only a top-level step that is switched on counts. A `StopRuleChain` nested inside a `Conditional` or `Parallel` does not stop the chain, and neither does one with `enabled: false` (before v0.1.97 a switched-off step still stopped it). If the disarm rule's condition fails, it doesn't fire, and the wrong-code rule runs as usual.
+The chain stops as soon as the higher rule fires, wherever `StopRuleChain` sits in its action list. Only a top-level step that is switched on counts. A `StopRuleChain` nested inside a `Conditional` or `Parallel` does not stop the chain, and neither does one with `enabled: false`. If the disarm rule's condition fails, it doesn't fire, and the wrong-code rule runs as usual.
 
 ---
 
@@ -244,7 +242,7 @@ actions: [
 
 ## Hub variables
 
-Hub variables are shared by all rules. Use them for counters, flags and other state that several rules read or write. Like rule variables they live in memory, so a restart clears them. `GET /api/v1/automations/variables` lists the current values, and the app shows them under **House values rules keep** on the Automations page.
+Hub variables are shared by all rules. Use them for counters, flags and other state that several rules read or write. Like rule variables they live in memory, so a restart clears them. `GET /api/v1/automations/variables` lists the current values, and the app shows them under **House values automations keep** on the Automations page.
 
 Write one with `SetHubVariable`:
 

@@ -15,8 +15,13 @@ directly, with no plugin: point them at homeCore's broker, turn on the
 matching **ecosystem**, and each one becomes a homeCore device you can put in
 a room, see in the app and use in automations. All of it is done in
 **Settings › Devices over MQTT**, which is for admins. Every change there
-applies at once: nothing restarts. It needs homeCore v0.1.126 and the app
-v0.1.89 or later.
+applies at once: nothing restarts.
+
+For Zigbee there is also the [Zigbee plugin](../plugins/zigbee.md), which
+runs Zigbee2MQTT for you or joins one of your own and adds pairing, a network
+map, firmware updates and its settings to the app. Use the ecosystem here
+when you only want a Zigbee2MQTT you already run to show up as devices. Use
+one or the other, not both: both put their devices under `zigbee.`.
 
 <Shot
   src="/img/screens/settings-mqtt.webp"
@@ -60,13 +65,13 @@ Logins are kept in `logins.toml` in the profiles folder, each password
 hashed. Logins in `homecore.toml`'s `[[broker.clients]]` still work as well;
 see [`[broker]`](../getting-started/configuration.md#broker).
 
-homeCore's own broker checks each login, not which topics it uses: a device
-login can publish and read anything on the broker, as a plugin can. Keep the
-broker on a network you trust, and treat a device's password as a key to the
-house. A login can't connect with homeCore's or a plugin's client id. For
-logins limited to their own topics, use an external Mosquitto, which enforces
-them. Mosquitto doesn't see the logins made here, so add each device to its
-password file yourself. See [MQTT Broker](../administration/broker.md#device-logins).
+A device login may use any topic except homeCore's own (`homecore/…`), so a
+device can't pose as a plugin or command another plugin's devices. It can
+still read and publish what other devices put on the broker, so treat each
+password with care. A login can't connect with a client id that homeCore, a
+plugin or a `[[broker.clients]]` entry uses. With an external Mosquitto,
+homeCore adds the login there when it is made. See
+[MQTT Broker](../administration/broker.md#device-logins).
 
 ## 2. Turn on the ecosystem
 

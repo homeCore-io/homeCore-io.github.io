@@ -526,7 +526,7 @@ action: Parallel(
     actions: [
         Notify(channel: "telegram", message: "Alert!"),
         Notify(channel: "pushover", message: "Alert!"),
-        SetDeviceState(device_id: "hue.light_alarm", state: { "on": true, "color": "red" }),
+        SetDeviceState(device_id: "hue.light_alarm", state: { "on": true, "color_rgb": { "r": 255, "g": 0, "b": 0 } }),
     ],
 ),
 ```
@@ -633,9 +633,9 @@ action: RepeatUntil(
 ),
 ```
 
-`max_iterations` defaults to 100 and `interval_ms` (the pause after each pass) to 0. The actions run first and the expression is checked after each pass, so the actions run at least once and at most `max_iterations` times, even when the expression is already `true` at the start. Before v0.1.97 the expression was checked before each pass: the actions didn't run at all if it was already `true`, and ran at most `max_iterations - 1` times.
+`max_iterations` defaults to 100 and `interval_ms` (the pause after each pass) to 0. The actions run first and the expression is checked after each pass, so the actions run at least once and at most `max_iterations` times, even when the expression is already `true` at the start.
 
-The expressions in `RepeatWhile` and `RepeatUntil` see device states as they are at each check, and so do the actions inside the loop. A loop can wait for a device to change, for example for a door to close. Before v0.1.97 both loops saw device states as they were when the rule fired, so a loop waiting for a change ran to its limit.
+The expressions in `RepeatWhile` and `RepeatUntil` see device states as they are at each check, and so do the actions inside the loop. A loop can wait for a device to change, for example for a door to close.
 
 ---
 
@@ -713,7 +713,7 @@ Stops homeCore from evaluating the remaining rules for the current event. Rules 
 action: StopRuleChain,
 ```
 
-It takes effect when the rule fires, wherever it sits in the top-level `actions` list. Inside a container action it does nothing, and a step switched off with `enabled: false` doesn't stop the chain (before v0.1.97 it still did). It usually goes on a high-priority rule that should be exclusive. See [Advanced: StopRuleChain](./advanced.md#stoprulechain).
+It takes effect when the rule fires, wherever it sits in the top-level `actions` list. Inside a container action it does nothing, and a step switched off with `enabled: false` doesn't stop the chain. It usually goes on a high-priority rule that should be exclusive. See [Advanced: StopRuleChain](./advanced.md#stoprulechain).
 
 ---
 
@@ -843,7 +843,7 @@ action: RunRuleActions(
 
 The other rule's own `enabled` flags on its actions are respected. Its actions don't appear in this rule's fire history.
 
-`RunRuleActions` can nest up to 10 levels deep, counted across every rule in the chain. Past that, the step is skipped and homeCore logs a warning (`max call depth reached`), so rules that run each other stop there. Before v0.1.97 the count started again at 0 in each called rule, and two rules that ran each other never stopped.
+`RunRuleActions` can nest up to 10 levels deep, counted across every rule in the chain. Past that, the step is skipped and homeCore logs a warning (`max call depth reached`), so rules that run each other stop there.
 
 ---
 
@@ -889,14 +889,117 @@ action: ForEachAlert(
 ),
 ```
 
-| Action | Fields | What it does |
+### `ForEachAlert`
+
+Runs `actions` once for each active alert matching `filter`, one after another, oldest first. Inside, "the alert" is the one the loop is on, so `PressAlert()` and `{alert.device}` need no ID.
+
+```ron
+action: ForEachAlert(
+    filter: AlertFilter(kind: Some(low_battery)),
+    actions: [
+        Notify(channel: "telegram", message: "{alert.device}: {alert.message}"),
+        AcknowledgeAlert(),
+    ],
+),
+```
+
+| Field | Required | Description |
 |---|---|---|
-| `ForEachAlert` | `filter`, `actions` | Runs `actions` once for each active alert matching `filter`, oldest first. |
-| `PressAlert` | `alert_id` (optional) | Presses the alert's button, such as "Update…". Does nothing if the alert has no button. |
-| `WaitAlertCleared` | `alert_id` (optional), `timeout_secs`, `otherwise` (optional) | Waits up to `timeout_secs` for the alert to clear. If it hasn't, runs `otherwise`. Add `ExitRule` there to stop the rule. |
-| `AcknowledgeAlert` | `alert_id` (optional) | Marks the alert seen. |
-| `SkipAlert` | `alert_id` (optional) | Stops showing a plugin's alert about this one thing (this version, for example) while the next of its kind still shows. Only works on plugin alerts that have a key. |
-| `IgnoreAlerts` | `filter`, `minutes` (optional), `note` (optional) | Doesn't raise alerts matching `filter` for `minutes`, or for good when `minutes` is left out. A `min_severity` in the filter is ignored here. |
+| `filter` | no | Which alerts to go through. Left out, it is every active alert. |
+| `actions` | yes | The steps to run for each one. They are written bare, without `RuleAction`. |
+
+The list is read once, when the step starts. An `ExitRule` inside ends the loop and the rule. A step that fails inside ends both too.
+
+---
+
+### `PressAlert`
+
+Presses the alert's button, such as **Update…** on a firmware alert. homeCore sends the button's command to the device or plugin and moves on without waiting for an answer. Follow it with `WaitAlertCleared` to wait for the result.
+
+```ron
+action: PressAlert(),
+```
+
+```ron
+// A particular alert, by its ID (from GET /api/v1/alerts)
+action: PressAlert(
+    alert_id: Some("plugin:plugin.wled:firmware_update:wled.1:17.0.0"),
+),
+```
+
+Nothing is sent, and a warning is logged, when the alert isn't active any more or has no button.
+
+---
+
+### `WaitAlertCleared`
+
+Waits for the alert to clear, for at most `timeout_secs`. If it clears in time, the rule carries on with the next step. If it doesn't, `otherwise` runs first, and then the rule carries on unless `otherwise` ends with `ExitRule`.
+
+```ron
+action: WaitAlertCleared(
+    timeout_secs: 600,
+    otherwise: [
+        Notify(channel: "all", message: "{alert.device} is still reporting: {alert.message}"),
+        ExitRule,
+    ],
+),
+```
+
+| Field | Required | Description |
+|---|---|---|
+| `alert_id` | no | The alert to wait on. Left out, it is "the alert". |
+| `timeout_secs` | yes | The longest to wait. |
+| `otherwise` | no | Steps to run if the alert is still active when the time is up. |
+
+An alert that has already cleared counts as cleared at once. `CancelDelays` and `CancelRuleTimers` don't cut this wait short.
+
+---
+
+### `AcknowledgeAlert`
+
+Marks the alert seen, the same as pressing **Seen** in the app. The alert stays active until what caused it is over. It is recorded as seen by the automation, by name, and rules with an `AlertAcknowledged` trigger fire.
+
+```ron
+action: AcknowledgeAlert(),
+```
+
+---
+
+### `SkipAlert`
+
+Stops showing a plugin's alert about one particular thing while the next of its kind still shows. Skip the alert for firmware 17.0.0 and the one for 17.0.1 is raised as usual.
+
+```ron
+action: SkipAlert(),
+```
+
+It only works on a plugin's alert that has a `key` (the version, in the firmware example). On any other alert the step logs a warning and the alert stays. The skip is saved with the automation's name and listed with the other ignored alerts under **Settings › Alerts**, where it can be removed.
+
+---
+
+### `IgnoreAlerts`
+
+Stops alerts matching `filter` from being raised, for `minutes` or for good. Use it to keep the house quiet during maintenance.
+
+```ron
+// No offline alerts from the garage opener for the next two hours
+action: IgnoreAlerts(
+    filter: AlertFilter(
+        kind: Some(offline),
+        device_ids: ["garage.door_opener"],
+    ),
+    minutes: Some(120),
+    note: Some("replacing the opener"),
+),
+```
+
+| Field | Required | Description |
+|---|---|---|
+| `filter` | yes | Which alerts not to raise. It has to name a kind, a device, a rule or a plugin, and a `topic` or `key` needs its `plugin_id`. |
+| `minutes` | no | How long. Left out, the ignore stays until someone removes it. |
+| `note` | no | Shown beside the ignore in the app. Defaults to the automation's name. |
+
+A `min_severity` in the filter is dropped with a warning, because homeCore can't ignore by severity. With several `device_ids`, one ignore is saved per device. A filter homeCore can't use is logged as a warning, nothing is saved, and the rule carries on.
 
 ## Action trace in fire history
 

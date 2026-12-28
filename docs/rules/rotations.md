@@ -32,8 +32,6 @@ in the bathroom.
   caption="One rotation"
 />
 
-Rotations need homeCore v0.1.130 and app v0.1.93.
-
 ## Making one
 
 **Settings › Rotations › New rotation**, or **make a rotation** on the page
