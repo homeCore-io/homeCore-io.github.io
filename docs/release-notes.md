@@ -30,6 +30,21 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.131: plugin updates you can't miss, 2026-12-28
+
+Update the app image. homeCore is unchanged.
+
+**Settings › Plugins** now raises an amber banner whenever an update is
+ready, for one plugin as much as for several. It names what is ready
+and carries the button: **Update** for one, **Update all** for more.
+Before, a single update showed only as a small chip on its card.
+
+While updating, the banner names the plugin being installed, counts it
+off and shows a bar, and that plugin's card is outlined with a spinner.
+The result stays until you dismiss it: green when everything updated,
+red with the reason when something did not. A plugin's own page lights
+its update notice the same way and shows a spinner while it installs.
+
 ## hc-ecowitt 0.2.7: sensors go offline when readings stop, 2026-12-28
 
 Update the Ecowitt plugin from Settings › Plugins. Nothing to change.
