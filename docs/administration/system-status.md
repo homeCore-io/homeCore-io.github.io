@@ -5,6 +5,8 @@ sidebar_label: System status
 sidebar_position: 6
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # System Status
 
 In the web app, **Settings › System** shows the version, health and
@@ -12,6 +14,14 @@ storage, with tiles for homeCore, plugins, devices, alerts, the last backup
 and storage. It also has the log level, **Units and region**, links to
 **Logs**, **Events** and **Audit**, and **Restart homeCore…**. The
 endpoints below are what it reads.
+
+<Shot
+  src="/img/screens/settings-system.webp"
+  width={2720}
+  height={1720}
+  alt="Settings › System: tiles for plugins running, devices, alerts, memory and the last backup, storage free, how much homeCore writes to its log, and Units and region."
+  caption="Settings › System"
+/>
 
 ## GET /api/v1/system/status
 

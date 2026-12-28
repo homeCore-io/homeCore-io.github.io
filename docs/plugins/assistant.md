@@ -5,6 +5,8 @@ sidebar_label: Assistant
 sidebar_position: 17
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Assistant (`hc-mcp`)
 
 The Assistant adds an **Ask** button to every page of the homeCore app. It
@@ -16,6 +18,14 @@ tools as the [hc-mcp MCP server](../tools/hc-mcp.md).
 
 Its plugin id is `plugin.mcp`. The latest version is 0.2.8. It has no devices
 of its own.
+
+<Shot
+  src="/img/screens/plugin-assistant.webp"
+  width={2108}
+  height={1687}
+  alt="The Assistant's page: the model, what it may do as switches, how long chats are kept and admin access, with fields for a Claude API key and an admin API key, and how to use the same tools from Claude Desktop or Claude Code."
+  caption="The Assistant's page before a Claude API key is added"
+/>
 
 ## Before you start
 

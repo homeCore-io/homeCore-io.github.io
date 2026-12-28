@@ -62,6 +62,13 @@ Leak sensors aren't in Security; they have the Water view.
 **Media** shows a card for every player, with its artwork (or a drawn screen or speaker), what's playing, its volume and play or pause. **Pause everything** stops them all.
 
 <Shot
+  src="/img/screens/everywhere-media.webp"
+  width={2720}
+  height={1400}
+  alt="Everywhere › Media: a card for each TV and speaker with what it is playing, its volume and a play or pause button, one speaker playing, and Pause everything."
+/>
+
+<Shot
   src="/img/screens/everywhere-water.webp"
   width={2720}
   height={1720}
@@ -71,6 +78,14 @@ Leak sensors aren't in Security; they have the Water view.
 **Water** puts any wet sensor first, then valves and leak sensors, each drawn as it is. Tap a sensor to open it. **Shut off water** on a valve acts at once, because a leak can't wait; **Turn water on** asks first.
 
 **Cameras** shows one camera large and live, with a rail of snapshots of the others that refreshes every 8 seconds. **Grid** shows them all as equal snapshots. The day's camera events run along the bottom. Cameras appear in the sidebar only when the house has some.
+
+<Shot
+  src="/img/screens/cameras.webp"
+  width={2720}
+  height={1720}
+  alt="Cameras: one camera large with HD, Grid and full-screen buttons, a rail of snapshots of the others with the offline ones marked, the camera's spotlight and siren, and the day's events."
+  caption="The pictures here are stand-in drawings, not a real camera's view"
+/>
 
 ## On a phone
 

@@ -5,6 +5,8 @@ sidebar_label: ESPresense
 sidebar_position: 8
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # ESPresense room presence (`hc-espresense`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["presence_node", "occupancy_sensor", "presence_sensor", "sensor"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-espresense"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-espresense.webp"
+  width={2108}
+  height={1288}
+  alt="The ESPresense plugin's Overview: who is home, rooms in use, nodes online, the time of day now, a node that needs a look, and the day drawn as a band of Night, Morning, Day and Evening."
+  caption="The ESPresense plugin's Overview"
 />
 
 [ESPresense](https://espresense.com/) nodes are small ESP32 boards, one per
