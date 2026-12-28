@@ -47,12 +47,12 @@ repository's `cargo fmt`, `clippy` and `test` cover homeCore, the SDK and
 every plugin together, so a change that breaks a plugin fails at once.
 
 For a Rust plugin outside the homeCore repository, pin a core release tag,
-the newest when you start (v0.3.20 at the time of writing, with SDK 0.6.20).
+the newest when you start (v0.3.21 at the time of writing, with SDK 0.6.20).
 The SDK re-exports `hc-types`, the types plugins and homeCore share, so the
 tag keeps them from changing under you:
 
 ```toml
-plugin-sdk-rs = { git = "https://github.com/homeCore-io/homeCore", tag = "v0.3.20" }
+plugin-sdk-rs = { git = "https://github.com/homeCore-io/homeCore", tag = "v0.3.21" }
 ```
 
 No `path` key is needed. Cargo finds `plugin-sdk-rs` by package name among

@@ -337,7 +337,7 @@ settings.
 | Tag | Meaning |
 |---|---|
 | `:latest` | Most recent tagged release. What `compose.yml` tracks. |
-| `:0.3.20` | A specific release, which never changes. Image tags drop the `v`. |
+| `:0.3.21` | A specific release, which never changes. Image tags drop the `v`. |
 | `:dev` | The latest build from a hand run of the release workflow on `develop`. Changes. |
 | `:dev-<sha7>` | A specific develop build, which never changes. |
 
@@ -429,7 +429,7 @@ docker compose ps            # all three services running, homecore healthy
 
 curl http://localhost:3001/api/v1/health     # through the app's proxy
 curl http://localhost:8080/api/v1/health     # core directly
-# {"status":"ok","version":"0.3.20"}
+# {"status":"ok","version":"0.3.21"}
 ```
 
 Check both. If core answers and the proxied call doesn't, the problem is

@@ -30,6 +30,42 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## homeCore v0.3.21: stopping has a limit, 2026-12-28
+
+Update the homeCore image. Nothing to change in your settings.
+
+- **A stop always ends.** homeCore gives its plugins 7 seconds to stop
+  and its last saves 10 seconds. Past that it logs which limit was
+  reached and exits, instead of waiting until something kills it. The
+  log now says what it is waiting on at each step.
+- **A second stop signal ends it at once.** It used to be ignored, so a
+  stuck stop could only be ended with a hard kill. The log says what may
+  not have been saved.
+- **Nothing a plugin started is left behind.** If a plugin starts other
+  programs (a wrapper script, an engine) and they outlive it, homeCore
+  asks them to stop, then ends them after 2 seconds. To do this each
+  plugin now runs in its own process group. If you run homeCore in a
+  terminal, Ctrl-C now reaches homeCore alone, which then stops its
+  plugins itself.
+
+## App v0.1.130: pages no longer stall after several reloads, 2026-12-28
+
+Update the app image. homeCore is unchanged for this, and there is
+nothing to change.
+
+- **The stall.** Over plain http a browser allows six connections to
+  one address. A page you left by reloading or typing an address was
+  kept by the browser for the Back button, still holding its live
+  connection. After five of those the next page had none left: it sat on
+  "Reading from the plugin", or did not load, for about 30 seconds. A
+  page now lets go of its connections when you leave it and picks up
+  what it missed if you come back. Plugin pages reached on the app's
+  plain http port were the ones most affected; https through hc-proxy
+  never had the limit.
+- **A slow plugin screen says so.** A plugin's screen that has not
+  appeared after 5 seconds says it is still loading, and a load that
+  failed is tried again by itself.
+
 ## App v0.1.129: modes are in System, 2026-12-27
 
 Update the app image. homeCore is unchanged, and so is hc-proxy: this
