@@ -30,6 +30,27 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## hc-ecowitt 0.2.7: sensors go offline when readings stop, 2026-12-28
+
+Update the Ecowitt plugin from Settings › Plugins. Nothing to change.
+
+When a gateway dropped off the network, the plugin raised a notice and
+marked the gateway offline, but its sensors kept showing as available
+with readings from hours before. A sensor that misses three reports in
+a row is now marked offline, and comes back with its next reading. With
+the gateway's usual 60 second uploads that is about three minutes; the
+plugin measures the pace from the reports themselves, and never waits
+less than 90 seconds. This also catches one sensor whose battery has
+died while the rest keep reporting.
+
+The "gateway is silent" notice appears after three minutes instead of
+ten. After a restart, the notice says no upload has arrived since the
+plugin started, where it used to say none had ever arrived.
+
+Expect this on upgrade: if a gateway is down, its sensors go offline a
+few minutes after the plugin starts, and alerts or automations that
+watch for offline devices will see that.
+
 ## homeCore v0.3.21: stopping has a limit, 2026-12-28
 
 Update the homeCore image. Nothing to change in your settings.
