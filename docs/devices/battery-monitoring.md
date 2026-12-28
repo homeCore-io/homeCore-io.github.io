@@ -5,9 +5,19 @@ sidebar_label: Battery monitoring
 sidebar_position: 4
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Battery monitoring
 
 Door sensors, motion sensors, leak detectors, thermostats and locks stop working without warning when their batteries run out. homeCore's battery watcher turns the battery levels plugins report into a low-battery event. It uses hysteresis, so you hear about each drop below the line once. You can react with a notification, a rule, or just the alert in the app.
+
+<Shot
+  src="/img/screens/batteries.webp"
+  width={2720}
+  height={1720}
+  alt="All batteries: every battery in the house, lowest first, each with a bar and its level, and the low one marked in red."
+  caption="Alerts › All batteries, lowest first"
+/>
 
 ## How it works
 

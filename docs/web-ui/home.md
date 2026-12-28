@@ -12,21 +12,21 @@ import Shot from '@site/src/components/Shot';
 Home is the first screen in the Console, the app's default look. It sums up the house in one view: what needs attention, the weather, your scenes, every room lit as it is now, and what's playing.
 
 <Shot
-  src="/img/screens/console-home.png"
-  width={1395}
-  height={1228}
-  alt="The Console's Home: the sidebar with Everywhere views and rooms, a greeting, two attention pills, the weather band, the scenes row, a tile for each room and the playing bar."
+  src="/img/screens/console-home.webp"
+  width={2720}
+  height={1720}
+  alt="The Console's Home: the sidebar with Everywhere views and rooms, a greeting, an alerts pill, the weather band, the scenes row, a tile for each room lit by its lights, and the playing bar."
   pins={[
-    [1, 1.5, 12],
-    [2, 18.9, 16.5],
-    [3, 20.5, 24],
-    [4, 18.9, 35],
-    [5, 61, 48.5],
-    [6, 18, 96.5],
+    [1, 1.5, 13.5],
+    [2, 19.3, 23.5],
+    [3, 19.3, 31],
+    [4, 19.3, 48],
+    [5, 19.3, 60],
+    [6, 18.8, 95.5],
   ]}
   legend={[
     ['Everywhere and Rooms.', 'The sidebar. Each Everywhere view shows a short status, such as "27 on" or "2 to check", and each room shows its temperature and a dot when its lights are on.'],
-    ['What needs attention.', 'Up to four pills, such as an open door or an unlocked lock, each with a button that fixes it or shows it.'],
+    ['What needs attention.', 'Up to four pills, such as an open door or an unlocked lock, each with a button that fixes it or shows it, then a count of the other alerts.'],
     ['The weather.', 'Now, the next 24 hours and the next few days, when a weather source is set up.'],
     ['Every light off and Scenes.', 'One button for the whole house, then the scenes you put on Home.'],
     ['Room tiles.', 'Each room\'s picture, lit live by its lights, with what is going on there.'],
@@ -76,6 +76,15 @@ Tap a tile to open the [room](./rooms.md).
 The bar along the bottom shows up to two things playing in the house, each with its artwork. Tap one to open its room's Media tab. The count on the right opens [Everywhere › Media](./everywhere.md).
 
 ## On a phone
+
+
+<Shot
+  src="/img/screens/phone-home.webp"
+  width={780}
+  height={1688}
+  alt="Home on a phone: the greeting, the weather, Every light off and Scenes, room tiles two across, and a bar along the bottom with Home, Rooms, Everywhere and Cameras."
+  phone
+/>
 
 A phone has a bar along the bottom with **Home**, **Rooms**, **Everywhere** and, when the house has cameras, **Cameras**. Home is the same screen in one column: scenes sit two across, and the weather's details open with **Next 24 hours and 7 days** (**Show less** folds them again).
 

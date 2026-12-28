@@ -20,9 +20,12 @@ const PLUGINS: Array<[string, string, string, string, string]> = [
   ['Lu', 'Lutron RadioRA2', 'Lights and keypads', '#1f5f8b', 'lutron'],
   ['Ca', 'Lutron Caséta', 'Lights and shades', '#1f5f8b', 'caseta'],
   ['Zw', 'Z-Wave JS', 'Z-Wave devices', '#3f6b3a', 'zwave'],
+  ['Zb', 'Zigbee', 'Zigbee devices', '#3f6b3a', 'zigbee'],
   ['MT', 'Matter', 'Matter devices', '#3f6b3a', 'matter'],
   ['Yo', 'YoLink', 'Sensors, locks, plugs', '#3f6b3a', 'yolink'],
   ['IS', 'ISY / IoX', 'Insteon, Z-Wave, Zigbee', '#3f6b3a', 'isy'],
+  ['ES', 'ESPHome', 'Boards you build', '#3f6b3a', 'esphome'],
+  ['EP', 'ESPresense', 'Who is in which room', '#3f6b3a', 'espresense'],
   ['So', 'Sonos', 'Speakers', '#7a3b74', 'sonos'],
   ['Ro', 'Roku', 'Players and TVs', '#7a3b74', 'roku'],
   ['WL', 'WLED', 'LED strips', '#9a4a07', 'wled'],
@@ -61,8 +64,8 @@ export default function Home(): ReactNode {
         <section className={styles.hero}>
           <div className={styles.wrap}>
             <div className={styles.heroText}>
-              <Link to="/docs/rules/rotations" className={styles.news}>
-                <span>New</span>Rotations: presets and playlists that change on their own
+              <Link to="/docs/plugins/overview" className={styles.news}>
+                <span>New</span>Zigbee, and plugin pages that draw what they run
               </Link>
               <h1>
                 Home automation that runs on <em>your own hardware</em>.
@@ -79,14 +82,14 @@ export default function Home(): ReactNode {
                   Take the tour
                 </Link>
               </div>
-              <p className={styles.meta}>Free and open source · MIT or Apache-2.0 · 15 plugins</p>
+              <p className={styles.meta}>Free and open source · MIT or Apache-2.0 · {PLUGINS.length} plugins</p>
             </div>
             <div className={styles.heroShot}>
               <img
                 className={styles.shot}
-                src={useBaseUrl('/img/screens/console-home.png')}
-                width={1395}
-                height={1228}
+                src={useBaseUrl('/img/screens/console-home.webp')}
+                width={2720}
+                height={1720}
                 alt="homeCore's Console: the Everywhere views and every room down the side, a greeting with what needs attention, the weather, scenes, and a tile for each room lit by its lights"
               />
             </div>
@@ -111,7 +114,7 @@ export default function Home(): ReactNode {
                 <h2>The whole house at a glance.</h2>
                 <p className={styles.lead}>
                   Every room has its own picture, lit by its lights. Room on and Room off switch it all; tabs open
-                  the lights, media, climate and doors inside.
+                  the lights, media, climate and doors inside when a room is too big for one page.
                 </p>
                 <Ticks
                   items={[
@@ -126,11 +129,11 @@ export default function Home(): ReactNode {
               <div className={styles.fPic}>
                 <img
                   className={styles.shot}
-                  src={useBaseUrl('/img/screens/console-room.png')}
-                  width={1395}
-                  height={1228}
+                  src={useBaseUrl('/img/screens/room-living.webp')}
+                  width={2720}
+                  height={1720}
                   loading="lazy"
-                  alt="A room in the Console: its picture, Room on and Room off, a tab for each kind of device, light faders grouped by Hue and Lutron with the group's scenes, and the room's audio along the bottom"
+                  alt="A room in the Console: its picture, Room on and Room off, Hue faders with the group's scenes, switches, and a Lutron keypad"
                 />
               </div>
             </div>

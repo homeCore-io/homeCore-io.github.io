@@ -5,9 +5,27 @@ sidebar_label: Automation editor
 sidebar_position: 2
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # The automation editor
 
 The web app keeps rules under **Settings › Automations**. It shows each rule as a sentence ("When the front door opens, only if it's between 08:00 and 22:00, tell telegram...") and saves to the same RON files described in the [Rules Overview](./overview.md). This page maps the app's words to the rule fields used everywhere else in these docs.
+
+<Shot
+  src="/img/screens/rule-edit.webp"
+  width={2720}
+  height={1720}
+  alt="The automation editor: the rule's name, the rule written as one sentence, then its When, Only if and Do parts as rows you can change."
+  caption="Changing an automation"
+/>
+
+<Shot
+  src="/img/screens/rule-view.webp"
+  width={2720}
+  height={1720}
+  alt="An automation's page: its When, Only if and Do, Test it and Run it now on the right, and its recent runs with why each ran or was skipped."
+  caption="An automation's page, with its recent runs"
+/>
 
 | In the app | In a rule file |
 |---|---|

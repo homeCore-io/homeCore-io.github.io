@@ -5,9 +5,19 @@ sidebar_label: Notifications
 sidebar_position: 3
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Notifications (`hc-notify`)
 
 homeCore sends notifications by Telegram, Pushover and email. Channels are set in `homecore.toml`. In the web app, **Settings › Notifications** edits them, sends a test, and shows the automations that use each channel. homeCore reads channels when it starts, so a new or changed channel takes effect after a restart.
+
+<Shot
+  src="/img/screens/settings-notifications.webp"
+  width={2720}
+  height={1720}
+  alt="Settings › Notifications: the channels on the left, and the chosen email channel's server, login, sender and recipients with Send a test."
+  caption="Settings › Notifications"
+/>
 
 These send notifications:
 

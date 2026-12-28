@@ -5,9 +5,32 @@ sidebar_label: A tour of the app
 sidebar_position: 1
 ---
 
+import Gallery from '@site/src/components/Gallery';
+
+import Shot from '@site/src/components/Shot';
+
 # Web UI overview
 
 hc-web-svelte is homeCore's web app. It is built with Svelte 5 and SvelteKit and published as the `ghcr.io/homecore-io/hc-web-svelte` image. It works on phones, tablets, desktops and wall displays, in a light and a dark theme. The household uses it to run lights, scenes and rooms. Admins use the same app for devices, automations, plugins, people and backups.
+
+<Shot
+  src="/img/screens/console-home.webp"
+  width={2720}
+  height={1720}
+  alt="The Console's Home: the Everywhere views and rooms down the side, the weather, the scenes row, and a tile for each room lit by its lights."
+  caption="Home in the Console, the look a new house starts with"
+/>
+
+<Gallery
+  tiles={[
+    {src: '/img/screens/room-living.webp', alt: 'A room with faders, scenes, switches and a keypad', title: 'Rooms', text: 'Each room lit by its lights, with everything in it.', to: '/docs/web-ui/rooms'},
+    {src: '/img/screens/everywhere-security.webp', alt: 'Every lock and door in the house as drawn tiles', title: 'Everywhere', text: 'One kind of thing across the whole house.', to: '/docs/web-ui/everywhere'},
+    {src: '/img/screens/settings-scenes.webp', alt: 'Scenes as cards showing their colors', title: 'Scenes', text: 'Yours and every plugin\'s, drawn in their colors.', to: '/docs/devices/scenes'},
+    {src: '/img/screens/rule-view.webp', alt: 'An automation written as When, Only if and Do', title: 'Automations', text: 'Rules you can read, test and watch run.', to: '/docs/rules/editor'},
+    {src: '/img/screens/settings-devices.webp', alt: 'Devices drawn by kind and by plugin', title: 'Devices', text: 'What the house has, and what needs a look.', to: '/docs/devices/overview'},
+    {src: '/img/screens/plugin-hue.webp', alt: 'The Hue plugin drawing each room and its lamps', title: 'Plugin pages', text: 'Each plugin draws what it runs.', to: '/docs/plugins/overview'},
+  ]}
+/>
 
 Core serves the API and nothing else, so the app runs in its own container. That container runs a small Node server (the UI server) that:
 
@@ -139,7 +162,7 @@ Pages (in Classic and Lit) lists the house's pages, then your own. A new page st
 
 **Scenes** runs scenes grouped by room, with the modes beside them. **Settings › Scenes** lists every scene, homeCore's own and every plugin's (Hue, Lutron, Caséta), with what provides each one. There you pick which scenes go on Home's scenes row.
 
-**Alerts** lists what needs attention: something open, wet or offline, a low battery, or an alert from a plugin or one of your time rules. Mark one Seen, or Mark all seen. An admin can also ignore a kind of alert for a while or for good.
+**Alerts** lists what needs attention: something open, wet or offline, a low battery, or an alert from a plugin or one of your time rules. A picture at the top shows them by kind, by where they come from and by age. Alerts with one cause are grouped into one row. Mark one Seen, a group with **Seen, all of them**, or Mark all seen. An admin can also ignore a kind of alert for a while or for good.
 
 ## Pictures
 
@@ -153,6 +176,14 @@ When the [Assistant](../plugins/assistant.md) plugin is installed, an **Ask** bu
 
 A display is a screen of its own, such as a kitchen panel or a hall tablet, that isn't signed in as a person. Nothing is typed on the tablet to add one:
 
+<Shot
+  src="/img/screens/display-add.webp"
+  width={2720}
+  height={1720}
+  alt="Add a display: the three steps, the tablet's address as a QR code, and Use this screen with a name and the pages it shows."
+  caption="Settings › Displays › Add a display"
+/>
+
 1. On the tablet, open the app's `/display` page (the sign-in page links to it: **Set this screen up as a display**). It shows a six character code such as `K7M 4QX` and a QR code. A code is good for ten minutes; **Get a new code** makes another.
 2. On your phone or computer, signed in as an admin, open **Settings › Displays**, or scan the tablet's QR code to go straight there. The tablet appears under **A screen is waiting** with its code, browser and address.
 3. Check the code matches, give the display a name, choose its pages and press **Add this display**. **Not mine** turns away a screen you don't recognize.
@@ -165,6 +196,14 @@ The tablet becomes the display by itself a few seconds later and opens on the pa
 - **Other ways**: make a key (shown once, Copy the key) and paste it on the tablet under **Other ways › Display key**. This is how displays were added before, and it still works.
 
 Codes are held by the app's server in memory, so restarting the app ends any that are waiting. One address can ask for six codes in ten minutes, and twenty screens can wait at once.
+
+<Shot
+  src="/img/screens/settings-displays.webp"
+  width={2720}
+  height={1720}
+  alt="Settings › Displays: a card for a display with a small drawing of the tablet and its pages, Set up and Delete."
+  caption="A display's card"
+/>
 
 Each display has its own settings:
 
@@ -181,7 +220,7 @@ A person can unlock the full app on a display for five minutes with a PIN they s
 
 ## Settings
 
-Settings has two groups. You see only the sections your role can use.
+Settings opens on the house in figures: devices and how many are offline, alerts, automations, plugins running and the last backup, each opening its page. Settings has two groups. You see only the sections your role can use.
 
 House: Devices · Devices over MQTT · Rooms · Scenes · Rotations · Modes · Helpers · Automations · Alerts · Displays · Asking first · Pictures · Look
 
@@ -189,19 +228,19 @@ System: Plugins · Extensions · People & access · Configuration · Notificatio
 
 | Section | What it is |
 |---|---|
-| Devices | Every device with its state, history and settings: name, room, name in rules, Security, how it's shown, button names, the hardware, which device it sits behind, and what uses it. Filters for problems such as no room, battery low and offline, and bulk actions. |
+| Devices | A band of the house's devices by kind and by plugin (press a kind to list only that kind), then every device with its state, history and settings: name, room, name in rules, Security, how it's shown, button names, the hardware, which device it sits behind, and what uses it. Filters for problems such as no room, battery low and offline, and bulk actions. A mode reads **System** where a room would be. |
 | Devices over MQTT | Tasmota, Shelly, Zigbee2MQTT and other devices that talk MQTT, with no plugin: whether the broker is open to them, each ecosystem and its devices, device logins, and the profiles' files. Admins only. See [Devices that speak MQTT](../devices/mqtt-devices.md). |
-| Rooms | Room names, order, icons and photos. |
-| Scenes | Every scene and what provides it, which are on Home, new scenes, and import and export. |
+| Rooms | Each room with its picture, what is in it, and its place on Home; names, order, icons and photos. |
+| Scenes | A card for every scene, drawn in its colors, with what provides it; which are on Home, new scenes, and import and export. |
 | Rotations | Lists of WLED presets or Sonos playlists and favorites that a rule plays one at a time, so what plays changes on its own. A device's page links to its rotations. See [Rotations](../rules/rotations.md). |
-| Helpers | Timers, switches, counters and other [virtual devices](../devices/virtual-devices.md). |
+| Helpers | Timers as rings with the time left, switches as rockers, counters and other [virtual devices](../devices/virtual-devices.md). |
 | Automations | Rules written out in words, with when each last ran, groups by tag, dry runs and history. The editor builds a rule as sentences in three parts (When, Only if, Do). Its advanced mode edits the rule as JSON. |
-| Alerts | Time rules, such as a door left open at night. |
+| Alerts | Your time rules, such as a door left open at night, then every plugin's kinds of alert by plugin: alert, quiet or off, the channel, and an automation to run. |
 | Asking first | Which commands ask for confirmation before they go. |
 | Look | The house's [look](./looks.md), the look editor, the house's theme and the household's phone bar. |
 | Plugins | Installed plugins with Start, Stop, Restart, Update and **Update all**. Each plugin's [page](#plugin-pages) has an Overview, its devices, its settings in a form the plugin describes, its actions, its log level and its live log. **Catalog** installs new plugins from the [signed registry](../plugins/overview.md) and has a UI extensions tab. **Plugin runtimes** adds and manages [runtimes](../plugins/runtimes.md) for Python and Node.js plugins. |
 | Extensions | The [UI extensions](./extensions.md) installed, where each came from, and Remove. |
-| People & access | Accounts, roles, what each role allows, and API keys. |
+| People & access | A card for each person, what each role allows, and API keys. |
 | Configuration | `homecore.toml` as a form, with the raw TOML and a restart button. |
 | Notifications | Notification channels, a test send, and the automations that use each. |
 | Data & backups | Back up now, kept backups, Restore, rules and scenes on their own, calendars, and the app's own data. |

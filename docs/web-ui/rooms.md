@@ -12,27 +12,27 @@ import Shot from '@site/src/components/Shot';
 Each room has a page of its own, with its picture lit by its lights and a tab for each kind of thing in it: lights, media, climate, doors, water and sensors. Open a room from its tile on [Home](./home.md) or from the sidebar, and use the ‹ › arrows beside its name to step through the house.
 
 <Shot
-  src="/img/screens/room-main.png"
-  width={1145}
-  height={1228}
-  alt="The Family Room in the Console: its picture with Room on and Room off, chips and a door pill, tabs for Lights, Doors, Media, Climate and Sensors, Hue and Lutron faders, Hue scenes, a switch, and the room's audio bar."
+  src="/img/screens/room-living.webp"
+  width={2720}
+  height={1720}
+  alt="The Living Room in the Console: its picture with Room on and Room off, a chip for the lights on, Hue faders with the group's scenes, switches, and a Lutron keypad, all on one page."
   pins={[
-    [1, 83, 11.5],
-    [2, 45, 17],
-    [3, 1.3, 22.3],
-    [4, 1.3, 36],
-    [5, 1.3, 44.6],
-    [6, 66, 29.9],
-    [7, 50, 95.5],
+    [1, 91.5, 18],
+    [2, 19.3, 24],
+    [3, 20.2, 35.6],
+    [4, 20.2, 72.5],
+    [5, 56.4, 35.6],
+    [6, 74.2, 35.6],
+    [7, 81, 18],
   ]}
   legend={[
     ['Room on and Room off.', 'Switch every light in the room, and bring them back the way they were.'],
     ['Chips and pills.', 'The temperature, how many lights are on and what\'s playing, then the room\'s locks and doors: green when locked or closed, red when not.'],
-    ['Tabs.', 'One for each kind of device in the room, with a count. A tab shows only when the room has something for it.'],
     ['Light faders.', 'One column per lighting system, starting with an All fader for the group. Drag a fader to dim.'],
     ['Scenes.', 'A Hue group\'s scenes sit under its faders. All shows the rest.'],
     ['Switches.', 'Lights and plugs that only switch on and off.'],
-    ['Room audio.', 'What the room\'s screen or speaker is playing, which device it plays through, and its volume.'],
+    ['Keypads.', 'A Lutron keypad drawn with its buttons. Press one here as you would on the wall.'],
+    ['Customize.', 'Favorites, what shows and in what order, and whether the room is one page or tabs.'],
   ]}
 />
 
@@ -56,6 +56,28 @@ Under the room's name, chips show the temperature, how many lights are on and ho
 ## One page or tabs
 
 A room shows everything on one page where it all fits the screen: a panel for each kind of device, with lights and switches together. A room too big for the screen shows one kind at a time behind tabs instead, so the same room can be one page on a desktop and tabbed on a tablet. Customize has **Show the room as** to keep a room one way: Fit the screen (the default), One page, or Tabs. Phones have their own room layout.
+
+### A room with very little in it
+
+A room with one or two things, such as an attic with a light and a sensor, would leave most of the screen empty. It gets a taller picture instead, and an **In this room** panel that lists everything the room has, each row opening its device. On a tablet it stays one page, and a phone gets the same taller picture and list.
+
+<Shot
+  src="/img/screens/room-sparse.webp"
+  width={2720}
+  height={1720}
+  alt="The Attic in the Console: a tall picture of the room, its one light as a fader with its scenes, a temperature and humidity reading, and an In this room panel listing everything it has."
+  caption="A room with little in it shows a taller picture and lists what it has"
+/>
+
+On a phone a room is one column: its picture, Room on and Room off, then a tab for each kind of thing.
+
+<Shot
+  src="/img/screens/phone-room.webp"
+  width={780}
+  height={1688}
+  alt="A room on a phone: its picture, Room on and Room off, a Lights tab, four faders, and the group's scenes as chips."
+  phone
+/>
 
 ## The tabs
 

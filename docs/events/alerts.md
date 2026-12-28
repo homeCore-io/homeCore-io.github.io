@@ -5,11 +5,35 @@ sidebar_label: Alerts
 sidebar_position: 2
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Alerts
 
 An alert is something in the house that needs attention: a leak, smoke, carbon monoxide, a jammed lock, a device or plugin that is offline, a low battery, or a condition you defined yourself. homeCore works out the alerts itself, so every screen shows the same list and nothing depends on a screen being open. The web app shows them on the **Alerts** page, and you set up your own under **Settings › Alerts**.
 
 homeCore recalculates the whole set whenever something relevant changes and every 30 seconds, then announces the difference. A new alert, or one whose wording changed, is an `alert_raised` event. One whose condition ended is `alert_cleared`. Because the set is worked out whole each time, a missed event or a restart can't leave a stale alert behind.
+
+## In the app
+
+**Alerts** opens with a picture of the house's alerts: how many of each kind, where they come from, and how long they have been open. Under it, alerts that share a cause are grouped, so nine devices that stopped answering are one row with **Show all** and **Seen, all of them**, not nine.
+
+<Shot
+  src="/img/screens/alerts-picture.webp"
+  width={1752}
+  height={484}
+  alt="The top of the Alerts page: bars for alerts by kind, bars for where they come from, and columns for how long they have been open."
+  caption="Alerts by kind, by source and by age"
+/>
+
+**Settings › Alerts** holds the rules. Your own time rules come first. Below them, every kind of alert a plugin can raise is listed under its plugin, with a mark for its severity. For each you choose whether it alerts, stays quiet or is off, the channel it is sent on, and **Do something**, which starts an [automation](../rules/alert-automations.md) for it.
+
+<Shot
+  src="/img/screens/alert-rules.webp"
+  width={2108}
+  height={1600}
+  alt="Settings › Alerts: plugin alert kinds grouped under Hue, NuHeat and Reolink, each with Alert, Quiet or Off, a channel, and Do something."
+  caption="Settings › Alerts, by plugin"
+/>
 
 ## Kinds of alert
 

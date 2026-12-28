@@ -5,6 +5,8 @@ sidebar_label: Audit log
 sidebar_position: 5
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Audit log
 
 This page covers homeCore's audit log: what it records, where it is kept,
@@ -13,6 +15,14 @@ and how to read it.
 homeCore records administrative actions taken through its REST API: who
 acted, what they changed, and when. Use it to find out who turned the
 porch rule off, or whether anyone has been guessing passwords.
+
+<Shot
+  src="/img/screens/settings-audit.webp"
+  width={2720}
+  height={1720}
+  alt="Settings › Audit: a chart of the last 14 days, chips for changes, sign-ins and refusals, and each action written as a sentence."
+  caption="Settings › Audit"
+/>
 
 ## What gets recorded
 

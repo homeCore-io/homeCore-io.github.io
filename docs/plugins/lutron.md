@@ -5,6 +5,8 @@ sidebar_label: Lutron
 sidebar_position: 6
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # Lutron RadioRA 2 (`hc-lutron`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["light", "switch", "cover", "keypad", "scene"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-lutron"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-lutron.webp"
+  width={2108}
+  height={1816}
+  alt="The Lutron plugin's Overview: every room with its lights, fans and loads drawn as bulbs, switches and fans, lit when on, and rooms where someone is marked."
+  caption="The house now, on the Lutron plugin's Overview"
 />
 
 hc-lutron connects a Lutron RadioRA 2 main repeater to homeCore. It logs in

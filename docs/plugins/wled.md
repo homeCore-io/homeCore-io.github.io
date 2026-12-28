@@ -5,6 +5,8 @@ sidebar_label: WLED
 sidebar_position: 8
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # WLED (`hc-wled`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["light"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-wled"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-wled.webp"
+  width={2108}
+  height={754}
+  alt="The WLED plugin's Overview: each controller drawn as its LED strip in the colors it shows now, with its effect, brightness and LED count."
+  caption="The lights now, on the WLED plugin's Overview"
 />
 
 The WLED plugin connects [WLED](https://kno.wled.ge) LED controllers to

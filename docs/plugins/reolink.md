@@ -5,6 +5,8 @@ sidebar_label: Reolink
 sidebar_position: 16
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # Reolink (`hc-reolink`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["camera", "light", "siren"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-reolink"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-reolink.webp"
+  width={2108}
+  height={1040}
+  alt="The Reolink plugin's Overview: a line for each camera across the last 24 hours with a mark for each person, vehicle, animal or motion it saw, and the newest sightings listed."
+  caption="What the cameras saw, on the Reolink plugin's Overview"
 />
 
 This plugin connects Reolink cameras, NVRs and Home Hubs on your home network.

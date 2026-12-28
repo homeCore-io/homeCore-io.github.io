@@ -5,6 +5,8 @@ sidebar_label: Roku
 sidebar_position: 12
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # Roku players and TVs (`hc-roku`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["media_player"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-roku"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-roku.webp"
+  width={2108}
+  height={850}
+  alt="The Roku plugin's Overview: each Roku drawn as its screen showing what is on, with counts underneath."
+  caption="On the screens, on the Roku plugin's Overview"
 />
 
 The Roku plugin brings Roku streaming players, Roku TVs and Roku soundbars

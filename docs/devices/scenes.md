@@ -5,9 +5,19 @@ sidebar_label: Scenes
 sidebar_position: 3
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Scenes
 
 A scene is a saved set of device states that you apply in one step, from the API, a rule, or the web app's **Scenes** page.
+
+<Shot
+  src="/img/screens/settings-scenes.webp"
+  width={2720}
+  height={1720}
+  alt="Settings › Scenes: a card for each scene. Hue scenes show their colors as a band, Lutron scenes show a keypad button with its number, and each has Run and a star that puts it on Home."
+  caption="Settings › Scenes"
+/>
 
 homeCore has two kinds:
 

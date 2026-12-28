@@ -5,6 +5,8 @@ sidebar_label: Philips Hue
 sidebar_position: 4
 ---
 
+import Shot from '@site/src/components/Shot';
+
 import PluginFacts from '@site/src/components/PluginFacts';
 
 # Philips Hue (`hc-hue`)
@@ -20,6 +22,14 @@ import PluginFacts from '@site/src/components/PluginFacts';
   devices={["light", "group", "scene", "motion_sensor", "button"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-hue"
   setup="#install-and-set-up"
+/>
+
+<Shot
+  src="/img/screens/plugin-hue.webp"
+  width={2108}
+  height={1410}
+  alt="The Hue plugin's Overview: how many lights are on with a bar for each, counts of bridges, lights, sensors and scenes, and each room with its lamps lit and its scenes as dots of color."
+  caption="The Hue plugin's Overview"
 />
 
 The Hue plugin connects homeCore to Philips Hue bridges on your network. Each

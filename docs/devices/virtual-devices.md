@@ -5,11 +5,21 @@ sidebar_label: Helpers
 sidebar_position: 2
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Virtual Devices
 
 homeCore has two families of software-only devices for building automations: helpers (timers, switches, counters and more) and modes. They use the same MQTT topics as real devices, appear in `GET /api/v1/devices`, emit `device_state_changed` events, and work in rules like anything else.
 
 In the web app, helpers are under **Settings › Helpers** and modes under **Settings › Modes**.
+
+<Shot
+  src="/img/screens/settings-helpers.webp"
+  width={2720}
+  height={1720}
+  alt="Settings › Helpers: switches drawn as rockers and timers as rings with the time left, with the chosen helper's settings beside the list."
+  caption="Settings › Helpers"
+/>
 
 ## Helpers
 
@@ -337,6 +347,16 @@ Rule(
 ```
 
 ## Modes
+
+<Shot
+  src="/img/screens/settings-modes.webp"
+  width={2720}
+  height={1720}
+  alt="Settings › Modes: Night Mode on, with today drawn as a bar from sunset to sunrise, and when it turns on and off."
+  caption="Settings › Modes"
+/>
+
+A mode belongs to the house, not to a room. In the app it reads **System** where a room would be, and it is never counted as a device missing a room.
 
 A mode is a named on/off device owned by homeCore (`plugin_id = "core.mode"`). The mode manager keeps modes in `config/modes.toml` and watches the file, so an edit there applies without a restart. Modes created through the API are written to the same file.
 

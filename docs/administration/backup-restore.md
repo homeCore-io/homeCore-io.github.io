@@ -5,6 +5,8 @@ sidebar_label: Backup & Restore
 sidebar_position: 4
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Backup & Restore
 
 This page covers what a homeCore backup holds and leaves out, how to make
@@ -14,6 +16,14 @@ A homeCore backup is one zip file. You can make one when you like,
 homeCore also makes them on a schedule, and either kind can be checked
 and restored over the API or in the web app under **Settings › Data &
 backups**.
+
+<Shot
+  src="/img/screens/backups.webp"
+  width={2108}
+  height={840}
+  alt="Backups on the house: a tile for each of the last seven days, then each backup with its size, Download and Put back."
+  caption="Settings › Data and backups"
+/>
 
 Every backup and restore endpoint is for admins: a person with the
 `admin` role, or an API key that carries `users:write`.

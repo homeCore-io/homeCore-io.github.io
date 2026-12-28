@@ -5,6 +5,8 @@ sidebar_label: Rotations
 sidebar_position: 9
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Rotations
 
 A rotation is a list of things one device can play: WLED presets, playlists,
@@ -13,6 +15,22 @@ inputs. A rule plays it with one step, and homeCore picks the choice, so what
 plays changes on its own. Use one in place
 of a rule that always starts the same preset at sunset, or the same favorite
 in the bathroom.
+
+<Shot
+  src="/img/screens/settings-rotations.webp"
+  width={2720}
+  height={1720}
+  alt="Settings › Rotations: each rotation drawn as a strip of its choices with the one playing now and the next one marked, and Play and Skip."
+  caption="Settings › Rotations"
+/>
+
+<Shot
+  src="/img/screens/rotation.webp"
+  width={2720}
+  height={1720}
+  alt="One rotation: its device, its choices in order with when each may play, and how it moves on."
+  caption="One rotation"
+/>
 
 Rotations need homeCore v0.1.130 and app v0.1.93.
 
