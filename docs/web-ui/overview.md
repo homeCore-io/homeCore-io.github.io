@@ -65,7 +65,7 @@ docker run -d --name hc-web-svelte --restart unless-stopped \
   ghcr.io/homecore-io/hc-web-svelte:latest
 ```
 
-Keep `/data` on a volume. homeCore's own backup doesn't include it; save it from **Settings › Data & backups** (the "save them too" link under Back up). `GET /ui/health` answers `{"ok":true}`.
+Keep `/data` on a volume. homeCore's own backup doesn't include it; save it with **Save a copy** in **Settings › Data & backups**, under "This app's pages, Homes and pictures". `GET /ui/health` answers `{"ok":true}`.
 
 ### UI server settings
 
@@ -258,7 +258,7 @@ System: Plugins · Extensions · People & access · Configuration · Notificatio
 
 ### A plugin's page {#plugin-pages}
 
-Each plugin's page in **Settings › Plugins** has the tabs Overview, Devices, Settings, Log and About. Nothing is on both Overview and Devices.
+Each plugin's page in **Settings › Plugins** has the tabs Overview, Devices, any tabs the plugin adds, Settings, Log and About. Settings shows to people who may change plugins and Log to admins. Nothing is on both Overview and Devices.
 
 <Shot
   src="/img/screens/settings-plugins.webp"
@@ -283,8 +283,8 @@ It never lists devices.
 Every Devices tab has the same toolbar:
 
 - **Search** looks at the name, room, kind and model, and often more (an address, a serial number). Every word you type must match.
-- **Sort** starts at Trouble first: not answering, then alerts, then low batteries. Name, Room and Last heard are always there, and a plugin adds its own, such as Battery, Signal or Group. In a table, pressing a column heading sorts by it too.
-- **Chips** filter the list, each with its count: the plugin's kinds of device first, then trouble in red, such as Not answering and Low battery. A chip with nothing in it is left out.
+- **Sort** starts at Trouble first: not answering, then alerts, then low batteries. Name, Kind, Room and Last heard are always there, and a plugin adds its own, such as Battery, Signal or Group. In a table, pressing a column heading sorts by it too.
+- **Chips** filter the list, each with its count: the plugin's kinds of device first, then trouble in red: Offline and Low battery. A chip with nothing in it is left out.
 
 What you searched, the chip and the sort are kept in the page's address, so a link or a bookmark opens the same list. Your browser also remembers the sort you last chose.
 

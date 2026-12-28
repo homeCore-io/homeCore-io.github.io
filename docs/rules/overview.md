@@ -240,7 +240,7 @@ Subdirectories are not loaded, so a folder such as `rules/archive/` can hold fil
 run_mode: Queued(max_queue: 3),   // or Single, Restart, Parallel
 ```
 
-In JSON these are `"run_mode": "Single"` and `"run_mode": {"Queued": {"max_queue": 3}}`. [Advanced Patterns](./advanced.md#run-modes) explains each mode in more detail, including how `Restart` and `Queued` behaved before v0.1.97.
+In JSON these are `"run_mode": "Single"` and `"run_mode": {"Queued": {"max_queue": 3}}`. [Advanced Patterns](./advanced.md#run-modes) explains each mode in more detail.
 
 ## Priority
 

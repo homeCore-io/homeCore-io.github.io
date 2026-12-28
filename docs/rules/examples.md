@@ -129,7 +129,7 @@ Rule(
 
 The expression is a Rhai script, so it uses the motion sensor's raw device ID (`zwave.motion_hallway` here) rather than its canonical name. It is checked every 500 ms by default and has to stay true for the whole `hold_duration_ms`; motion resets the count.
 
-A pair of rules with a cancelable `Delay` and `CancelDelays` does not work for this: delay keys are private to the rule that set them, and canceling a delay makes the run skip ahead to the "off" step instead of stopping. See [Cancelable delays](./advanced.md#cancelable-delays). One rule with `run_mode: Restart` and a cancelable `Delay` does work from v0.1.97, counting the five minutes from the last motion; see [Run modes](./advanced.md#run-modes). A [timer helper](../devices/virtual-devices.md) is another reliable way to do it.
+A pair of rules with a cancelable `Delay` and `CancelDelays` does not work for this: delay keys are private to the rule that set them, and canceling a delay makes the run skip ahead to the "off" step instead of stopping. See [Cancelable delays](./advanced.md#cancelable-delays). One rule with `run_mode: Restart` and a cancelable `Delay` does work, counting the five minutes from the last motion; see [Run modes](./advanced.md#run-modes). A [timer helper](../devices/virtual-devices.md) is another reliable way to do it.
 
 ---
 

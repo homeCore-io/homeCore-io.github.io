@@ -91,7 +91,7 @@ Without `attribute`, the trigger fires on every state update from the device, an
 
 `to`, `from`, `not_to` and `not_from` compare JSON values exactly, so `21` and `21.0` are different values. Write the value the way the device reports it.
 
-About `for_duration_secs`: homeCore waits the full time and then looks at the device's current value once. It does not watch the value in between, so a value that changes away and comes back during the wait still counts. With `device_ids`, it looks at the device that changed (from homeCore v0.1.131; before, it looked at `device_id` whichever device changed). When a rule fires this way, the `trigger_*()` Rhai functions return empty values.
+About `for_duration_secs`: homeCore waits the full time and then looks at the device's current value once. It does not watch the value in between, so a value that changes away and comes back during the wait still counts. With `device_ids`, it looks at the device that changed. When a rule fires this way, the `trigger_*()` Rhai functions return empty values.
 
 Examples:
 
@@ -399,7 +399,7 @@ trigger: DeviceAvailabilityChanged(
 | `to` | no | `true` for online only, `false` for offline only. Leave it out for both. |
 | `for_duration_secs` | no | Wait this many seconds, then fire only if the device still has the availability it changed to. |
 
-With `for_duration_secs`, a device that drops off and comes back within the time doesn't fire the rule. Before v0.1.97 homeCore didn't check availability again when the time was up, so it fired anyway; on those versions, add a condition that checks the device's current state.
+With `for_duration_secs`, a device that drops off and comes back within the time doesn't fire the rule.
 
 In Rhai, `trigger_value()` returns `true` or `false` (the new availability).
 
@@ -415,7 +415,7 @@ trigger: MqttMessage(
 ),
 ```
 
-homeCore hears every topic on its broker (since v0.1.126), so a pattern outside `homecore/` matches too. Before that, it heard topics outside `homecore/` only while an ecosystem profile was loaded.
+homeCore hears every topic on its broker, so a pattern outside `homecore/` matches too.
 
 | Field | Required | Description |
 |---|---|---|
