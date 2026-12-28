@@ -90,10 +90,10 @@ Add `publish_registry: false` under `with:`. Notifying the registry needs a secr
 Keep the plugin in its own repository and depend on the SDK by a homeCore tag:
 
 ```toml
-plugin-sdk-rs = { git = "https://github.com/homeCore-io/homeCore", tag = "v0.1.130" }
+plugin-sdk-rs = { git = "https://github.com/homeCore-io/homeCore", tag = "v0.3.20" }
 ```
 
-Use the newest tag, and move to newer ones as homeCore releases. The SDK has its own version number (0.6.5 at v0.1.130), but it ships inside homeCore's repository, so you pin it by a homeCore tag. Build a static binary for `x86_64-unknown-linux-musl`, then pack it into the package core installs, a `.tar.zst` named `plugin.<name>-<version>-linux-x86_64.tar.zst` that holds:
+Use the newest tag, and move to newer ones as homeCore releases. The SDK has its own version number (0.6.20 at v0.3.20), but it ships inside homeCore's repository, so you pin it by a homeCore tag. Build a static binary for `x86_64-unknown-linux-musl`, then pack it into the package core installs, a `.tar.zst` named `plugin.<name>-<version>-linux-x86_64.tar.zst` that holds:
 
 | File | What it is |
 |---|---|

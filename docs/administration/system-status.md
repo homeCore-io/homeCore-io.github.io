@@ -28,7 +28,7 @@ Example response:
 
 ```json
 {
-  "version": "0.1.130",
+  "version": "0.3.20",
   "uptime_seconds": 86400,
   "started_at": "2026-11-27T08:00:00Z",
   "rules_total": 67,

@@ -9,7 +9,7 @@ sidebar_position: 1
 
 This page explains how hc-mcp works and how to run it as an MCP server on your own machine.
 
-`hc-mcp` is the [Model Context Protocol](https://modelcontextprotocol.io) server for homeCore. It gives an MCP client (Claude Desktop, Claude Code and others) typed tools to inspect a running homeCore, command devices, edit automations and run plugin actions. It is written in Python and lives at [homeCore-io/hc-mcp](https://github.com/homeCore-io/hc-mcp). The current release is v0.1.7.
+`hc-mcp` is the [Model Context Protocol](https://modelcontextprotocol.io) server for homeCore. It gives an MCP client (Claude Desktop, Claude Code and others) typed tools to inspect a running homeCore, command devices, edit automations and run plugin actions. It is written in Python and lives at [homeCore-io/hc-mcp](https://github.com/homeCore-io/hc-mcp). The current release is v0.2.8.
 
 The same package runs two ways:
 
@@ -22,9 +22,9 @@ Both serve tools from one list (`hc_mcp/registry.py`), so a tool added there sho
 
 ## Tools
 
-The MCP server has 53 tools: 36 that only read, and 17 that change things. Each write tool belongs to a category that you switch on with `HC_MCP_ALLOW_WRITE`. The server also serves homeCore's skills as prompts and resources (see [Skills](#skills)).
+The MCP server has 82 tools: 48 that only read, and 34 that change things. Each write tool belongs to a category that you switch on with `HC_MCP_ALLOW_WRITE`. The server also serves homeCore's skills as prompts and resources (see [Skills](#skills)).
 
-### Read-only (always on, 36 tools)
+### Read-only (always on, 48 tools)
 
 | Tool | Endpoint | Purpose |
 |---|---|---|
@@ -47,6 +47,10 @@ The MCP server has 53 tools: 36 that only read, and 17 that change things. Each 
 | `core_logs` | `GET /logs` | The newest lines of homeCore's log, by level, target, time or text (admin) |
 | `plugin_logs(plugin_id, ...)` | `GET /logs` | The same, for one plugin (admin) |
 | `find_recent_errors` | `GET /logs` | WARN and ERROR lines from core and every plugin (admin) |
+| `log_summary(since_secs, level)` | `GET /logs`, grouped here | What the log keeps saying: lines from the last hour (or up to a week) at a level or worse, grouped by message with a count (admin) |
+| `whats_wrong` | aggregated | Everything homeCore knows is wrong right now, in one call, most important first. The place to start |
+| `broker_connections(client_id, recent)` | `GET /broker/connections` | Who is connected to homeCore's broker, and from where (admin) |
+| `broker_deny(action, ...)` | `/broker/deny` | The broker's deny list: read it, refuse a login for a while, or lift a refusal (admin) |
 | `query_plugin_action` | `POST /plugins/:id/query` | Run a plugin action that only reads |
 | `plugin_health` | `GET /plugins` | Every plugin's health and notices, the ones needing attention first |
 | `list_alerts` | `GET /alerts` | What needs attention now |
@@ -62,6 +66,14 @@ The MCP server has 53 tools: 36 that only read, and 17 that change things. Each 
 | `list_scenes` | `GET /scenes` | The house's scenes, by id and name |
 | `list_rooms` | `GET /areas` | The house's rooms, by id and name |
 | `list_rotations` | `GET /rotations` | The house's [rotations](../rules/rotations), with what plays now and next and any choice that's missing |
+| `get_scene(scene_id)` | `GET /scenes/:id` | One scene with what it sets, each device by id and name |
+| `list_modes` | `GET /modes` | Every mode, whether it is on, and its kind (follows the sun, or a switch) |
+| `list_helpers` | `GET /glue` | homeCore's own virtual devices (switches, timers, counters and the rest) with their settings |
+| `calendar_events(days, calendar_id)` | `GET /calendars` | What is coming up in the house's calendars |
+| `list_alert_rules` | `GET /alert-rules` and `/alert-ignores` | What raises and hides alerts: the time rules and the ignores |
+| `list_rule_groups` | `GET /automations/groups` | Automation groups and the automations in each |
+| `removed_devices` | `GET /devices/removed` | Devices someone removed, which homeCore keeps out |
+| `notify_channels` | `GET /notify/channels` | The notification channels automations and alert rules can send to |
 | `list_skills` | none (shipped with hc-mcp) | The skills hc-mcp carries and their files |
 | `read_skill(name, file)` | none (shipped with hc-mcp) | One file of a skill; `file` defaults to `SKILL.md` |
 
@@ -84,6 +96,8 @@ The MCP server has 53 tools: 36 that only read, and 17 that change things. Each 
 | `acknowledge_alert(alert_id)` | `POST /alerts/:id/acknowledge` | Mark an alert seen; it stays until it clears |
 | `play_rotation(rotation_id, device_id)` | `POST /rotations/:id/play` | Play a rotation's choice for now, on its device or another of the same kind |
 | `skip_rotation(rotation_id)` | `POST /rotations/:id/advance` | Move a rotation on without playing |
+| `set_mode(mode_id, on)` | `PATCH /devices/:id/state` | Turn a mode on or off |
+| `timer(timer_id, command, duration_secs)` | `PATCH /devices/:id/state` | Start, pause, resume, cancel, restart or extend a timer helper |
 
 ### Rule changes (category `rule_mutations`)
 
@@ -95,6 +109,26 @@ The MCP server has 53 tools: 36 that only read, and 17 that change things. Each 
 | `create_rule(rule)` | `POST /automations` | Add a rule from a full body |
 | `update_rule(rule_id, rule)` | `PUT /automations/:id` | Replace an existing rule entirely |
 | `resume_rule(rule_id)` | `DELETE /automations/:id/pause` | Undo another automation's pause |
+| `run_rule(rule_id, checks)` | `POST /automations/:id/run` | Run an automation now, with its conditions still checked unless told otherwise |
+| `set_rule_group(group_id, enabled)` | `PATCH /automations/groups/:id` | Turn every automation in a group on or off |
+
+### House setup (category `house_setup`)
+
+| Tool | Effect |
+|---|---|
+| `update_device(device_id, name, room)` | Rename a device or move it to another room |
+| `bring_back_device(device_id)` | Stop keeping out a device someone removed |
+| `save_scene(name, states, scene_id)` | Make a scene, or replace one |
+| `delete_scene(scene_id)` | Delete a scene |
+| `save_rotation(rotation, rotation_id)` | Make a rotation, or replace one |
+| `delete_rotation(rotation_id)` | Delete a rotation |
+| `create_helper(type, name, config)` | Make a helper: a switch, timer, counter, number, select, text, button, date, group, threshold or schedule |
+| `update_helper(helper_id, config)` | Change a helper's settings |
+| `delete_helper(helper_id)` | Delete a helper. Automations that use it are turned off, with an alert |
+| `save_alert_rule(rule, rule_id)` | Make an alert time rule ("the garage door is open after 22:00 for 10 minutes"), or replace one |
+| `delete_alert_rule(rule_id)` | Delete an alert time rule |
+| `ignore_alerts(ignore)` | Stop showing some alerts, by kind, device or plugin |
+| `unignore_alerts(ignore_id)` | Show them again |
 
 ### Plugin actions (category `plugin_actions`)
 
@@ -109,7 +143,7 @@ The MCP server has 53 tools: 36 that only read, and 17 that change things. Each 
 
 ### Tools only the Assistant has
 
-The chat leaves out `list_skills` (it already knows the skills by name) and the admin tools (the three log tools, `plugin_runtimes` and `list_backups`), because the plugin's own key is never an admin's. It adds two tools of its own:
+The chat leaves out `list_skills` (it already knows the skills by name). It offers the admin tools (the four log tools, `broker_connections`, `broker_deny`, `plugin_runtimes` and `list_backups`) only in an admin's chat, and only when an admin API key is saved in its settings, because the plugin's own key is never an admin's. It adds two tools of its own:
 
 | Tool | Category | What it does |
 |---|---|---|
@@ -183,7 +217,7 @@ Each write category is switched on separately. For example, `device_commands` le
 ```jsonc
 "env": {
   // any subset; add "security" for locks and doors; "all" enables everything
-  "HC_MCP_ALLOW_WRITE": "device_commands,rule_mutations,plugin_actions"
+  "HC_MCP_ALLOW_WRITE": "device_commands,rule_mutations,house_setup,plugin_actions"
 }
 ```
 
@@ -285,7 +319,7 @@ hc-scripts/build-python-artifact.sh --plugin clients/hc-mcp --sdk sdks/hc-plugin
 
 ## Skills
 
-hc-mcp ships a copy of homeCore's [skills](./skills.md) from [homeCore-io/skills](https://github.com/homeCore-io/skills): `dev-environment`, `install-and-setup` and `plugin-development` (v0.1.3 and later).
+hc-mcp ships a copy of homeCore's [skills](./skills.md) from [homeCore-io/skills](https://github.com/homeCore-io/skills): `dev-environment`, `install-and-setup`, `plugin-development` and `espresense-tuning` (v0.1.3 and later; the fourth from v0.2.5).
 
 - An MCP client sees each skill as a prompt, to start a conversation with.
 - Every file of a skill can be read as a `homecore-skill://<skill>/<file>` resource, for example `homecore-skill://plugin-development/references/python.md`.

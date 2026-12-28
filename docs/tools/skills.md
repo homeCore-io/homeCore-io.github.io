@@ -18,6 +18,7 @@ to; they link to these docs for the rest.
 | `dev-environment` | Setting up to work on homeCore: the toolchain, the workspace, building and running core and the app, a safe sandbox, tests and CI |
 | `install-and-setup` | Installing and setting up homeCore: Docker or a binary, configuration, plugins from the Catalog, plugin runtimes, people and access, backups and upgrades |
 | `plugin-development` | Writing a plugin in Rust, Python, JavaScript or .NET: devices, actions, settings, screens, testing and releasing |
+| `espresense-tuning` | Tuning [ESPresense](../plugins/espresense.md) room presence: reading what each node hears, placing nodes, and setting each node's and each phone's calibration |
 
 ## In Claude Code
 

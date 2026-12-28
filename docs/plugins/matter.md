@@ -141,7 +141,7 @@ the first time the new version starts.
 
 | Matter device | homeCore type | Reports | Takes |
 |---|---|---|---|
-| Lights (on/off, dimmable, white, colour); dimmable plugs | `light` | on, brightness, colour temperature, colour | the same, an RGB colour, a fade time, toggle |
+| Lights (on/off, dimmable, white, color); dimmable plugs | `light` | on, brightness, color temperature, color | the same, an RGB color, a fade time, toggle |
 | Plugs and wall switches | `switch` | on | on, toggle |
 | Door locks | `lock` | locked, jammed, door open (with a door sensor) | locked |
 | Blinds and shades | `cover` | position (100 is open), tilt | the same; open, close, stop |

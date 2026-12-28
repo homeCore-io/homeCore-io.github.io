@@ -64,9 +64,10 @@ port = 1883
 # external_url = "mqtt://192.168.1.20:1883"
 
 # With [[broker.clients]] entries, the embedded broker asks every client for
-# a login. The `allow_pub` / `allow_sub` patterns are NOT enforced by the
-# embedded broker. `hc-cli broker generate-mosquitto-config` turns them into
-# a Mosquitto ACL file; see Administration › Broker.
+# a login. It holds the logins homeCore makes (plugins, runtimes, devices) to
+# their own topics, but the `allow_pub` / `allow_sub` patterns of the entries
+# here are NOT enforced by it. `hc-cli broker generate-mosquitto-config` turns
+# them into a Mosquitto ACL file; see Administration › Broker.
 [[broker.clients]]
 id       = "internal.core"
 password = "a-strong-random-password"
@@ -350,7 +351,7 @@ each installed plugin's settings, and the device logins made in
 the [profiles folder](#profiles).
 
 :::warning
-The embedded broker checks logins but does not enforce per-topic access: it records `allow_pub` and `allow_sub` and ignores them. `hc-cli broker generate-mosquitto-config` turns them into a Mosquitto ACL file; see [the broker deployment guide](../administration/broker.md#external-mosquitto-deployment).
+The embedded broker does not enforce `allow_pub` and `allow_sub` on these entries: it checks their password and records the patterns. (The logins homeCore makes for plugins, runtimes and devices are held to their own topics; see [the broker guide](../administration/broker.md).) `hc-cli broker generate-mosquitto-config` turns the patterns into a Mosquitto ACL file; see [External Mosquitto deployment](../administration/broker.md#external-mosquitto-deployment).
 :::
 
 ### `[storage]`

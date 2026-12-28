@@ -257,7 +257,7 @@ an `esphome_event` event. The same press twice in a row leaves `press`
 unchanged, so to catch every press, start the automation on `press_at`
 changing, or on the `homecore/events/esphome_event` message.
 
-**Colours.** A colour keeps its own dimness: setting a dim red leaves it dim
+**Colors.** A color keeps its own dimness: setting a dim red leaves it dim
 red, separate from the light's brightness.
 
 When a board goes offline its devices show as unavailable, and come back by

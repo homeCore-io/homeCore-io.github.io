@@ -176,7 +176,7 @@ own:
 
 homeCore picks the copy's id, the next number not used before. A removed
 copy's number isn't used again, just as a removed device's id isn't. Give
-each copy a name you'll recognise ("Z-Wave upstairs") under **Name** on its
+each copy a name you'll recognize ("Z-Wave upstairs") under **Name** on its
 **Settings** tab. Each copy updates on its own, and **Update all** updates
 every copy.
 
