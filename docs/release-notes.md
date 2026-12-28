@@ -30,6 +30,22 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## App v0.1.129: modes are in System, 2026-12-27
+
+Update the app image. homeCore is unchanged, and so is hc-proxy: this
+is the first app release that does not publish a new proxy with it.
+
+A mode is homeCore's own and belongs to the house, but Settings listed
+it as a device missing a room. A mode now reads **System** where a room
+would be: in the Devices list, on its own page, and in the device
+pickers on Alert rules, Asking first and Helpers. Modes no longer count
+under the **No room** chip or appear on the No room page, a mode's page
+no longer offers a room, and moving several devices to a room skips any
+modes among them and says so.
+
+Timers and switches made on the Helpers page can still be given a
+room, so one without a room still says No room.
+
 ## hc-proxy keeps its own version, 2026-12-27
 
 Nothing to update. The https proxy (`ghcr.io/homecore-io/hc-proxy`) used
