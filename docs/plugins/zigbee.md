@@ -15,7 +15,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="ZB"
   kind="hub"
   summary="Zigbee lights, plugs, sensors, remotes, locks and covers in homeCore, through Zigbee2MQTT: one homeCore runs for you, or one of your own."
-  version="0.1.1"
+  version="0.1.2"
   runs="In a Node.js plugin runtime"
   talks="Zigbee2MQTT, and through it your Zigbee adapter"
   account="None"
@@ -105,6 +105,25 @@ uses is marked. Firmware, modes and network settings are changed on the
 adapter's own page, which Overview links to.
 
 One Zigbee network per house: homeCore runs one copy of this plugin.
+
+## A second Zigbee network
+
+One copy of the plugin runs one adapter and one network. For another network
+(a second building, a second adapter), add the plugin again from
+**Settings › Plugins › Add a plugin**. homeCore 0.3.22 or later installs it as
+its own copy, "Zigbee 2", with:
+
+- its own page, settings, log and backups;
+- its own devices, with ids such as `zigbee-2.0x00124b00…`;
+- its own Zigbee2MQTT data and MQTT topics (`zigbee2mqtt-2`);
+- its own page port when you open Zigbee2MQTT's page: 8486 by default, one up
+  from the first copy's. If another program holds the port, Zigbee still
+  runs: the page stays closed and a notice names the port to change.
+
+Give each copy a different adapter. An adapter serves one Zigbee2MQTT at a
+time, so a copy pointed at an adapter that is already in use cannot start,
+and its page says so. Groups and bindings stay inside one network: that is
+how Zigbee works, not a homeCore limit.
 
 ## The plugin's pages
 

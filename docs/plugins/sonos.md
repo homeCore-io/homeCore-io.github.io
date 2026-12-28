@@ -15,7 +15,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="So"
   kind="media"
   summary="Finds the Sonos speakers on your network and makes each one a homeCore media player."
-  version="0.2.6"
+  version="0.2.7"
   runs="Under core (Rust)"
   talks="Your network"
   account="None"
@@ -101,7 +101,7 @@ These are under **Settings › Plugins › Sonos › Settings**.
 | Manual hosts | `sonos.manual_hosts` | empty | Speaker addresses to probe directly, for example `192.168.1.50` or `192.168.1.50:1400`. Port 1400 if none is given. |
 | Enable HTTP API | `api.enabled` | on | The plugin's own HTTP API. It also receives the speakers' events, so turning it off leaves state only as fresh as the one-minute check. |
 | Bind address | `api.host` | `0.0.0.0` | Where the API listens. Speakers deliver their events here, so keep it reachable from the LAN. |
-| Port | `api.port` | 5005 | The API's port, where the speakers also send their events. A second copy of the plugin needs another; if the port is taken, the plugin raises a notice saying so. |
+| Port | `api.port` | 5005 | The API's port, where the speakers also send their events. If another program has the port, the plugin raises a notice saying so; choose another here. |
 | Callback host | `api.callback_host` | none | The LAN address speakers call back to with events. Required when the API listens on `0.0.0.0`; without it speakers are told 127.0.0.1, which is themselves. |
 | Allow control from other machines | `api.allow_remote_control` | off | Off, the web page and the control routes answer only requests from this machine; other machines get `403 Forbidden`. On, anyone who can reach the port can control the speakers. The speakers' event callbacks are accepted from the network either way. See [The plugin's own HTTP API](#the-plugins-own-http-api). |
 | Speakers | `devices` | | Each speaker's name and room in homeCore. |
