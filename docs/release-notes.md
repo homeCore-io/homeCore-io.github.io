@@ -30,6 +30,54 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## A full Weather page, with live radar, 2026-12-29
+
+Update the app to **0.1.134** and the Weather plugin to **0.2.7** (from
+**Settings › Plugins**). homeCore itself does not change.
+
+**Everywhere has a Weather page.** With the Weather plugin installed,
+**Weather** appears in the sidebar under Everywhere, and in the Everywhere
+switcher on a phone. It shows one place at a time, chosen at the top from the
+places in the plugin's settings:
+
+- warnings in force, with the full text behind **Read it**
+- the weather now as a moving sky, with how it feels, the high, the low and
+  the chance of rain
+- a map you can pan and zoom, with live radar or satellite clouds over the
+  streets, and a play button and slider for the last two hours
+- the next 24 hours as a temperature curve over rain chance, and seven days
+- wind, air quality, humidity, UV, pressure and its trend, rain and snow,
+  and the sun's path with sunrise and sunset
+
+**Displays can show it.** Weather is one of the pages a display can be given,
+in **Settings › Displays**.
+
+**What to know before you rely on the map.** Radar is NOAA's and covers the
+continental United States; clouds are NASA's, cover the Americas and run
+about an hour behind. A place outside them gets its weather and a line saying
+there is no picture for it. The plugin fetches the pictures itself (about
+6 MB a place, old ones deleted) and asks those services for the area around
+each place. **Radar and clouds for the Weather page** in the plugin's
+settings turns that off. The streets under the pictures come to your browser
+from OpenFreeMap; with no way out to the internet the pictures still show, on
+a plain ground.
+
+**New readings.** Each place's device now carries `sunrise` and `sunset`.
+
+**For plugin authors.** A plugin can add a page under Everywhere (the
+`app.page` slot) and can use the app's map in its screens (`<hc-map>`). Both
+are in the [plugin guide](https://github.com/homeCore-io/homeCore/blob/develop/docs/plugin-development.md).
+
+**Not in this release.** Temperature and wind layers on the map, and radar
+outside the United States.
+
+| Component | Version |
+|---|---|
+| App (`hc-web-svelte`) | v0.1.134 |
+| Weather (`hc-weather`) | 0.2.7 |
+
+---
+
 ## ESPresense: quicker room changes, and no detours through rooms you walk past, 2026-12-29
 
 Update ESPresense to **0.1.23** from **Settings › Plugins**. Nothing else
