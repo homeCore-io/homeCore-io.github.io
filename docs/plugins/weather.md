@@ -15,7 +15,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="We"
   kind="weather"
   summary="Turns the weather for a place into a homeCore device, with forecasts, air quality and warnings."
-  version="0.2.7"
+  version="0.2.8"
   runs="Under core (Rust)"
   talks="Open-Meteo, NOAA and NASA, online"
   account="None"
@@ -201,7 +201,9 @@ The plugin also shows notices on its page:
 The plugin adds **Weather** to the app's sidebar, under Everywhere: one
 place's weather in full, with warnings, the next 24 hours, seven days and a
 map with live radar or clouds. [Everywhere › Weather](../web-ui/everywhere.md#weather)
-describes it. It needs app 0.1.134 or later.
+describes it. It needs app 0.1.134 or later. Its **Refresh** button reads
+everything now, and the page shows when the plugin is asking a service and
+how many of the map's pictures have arrived.
 
 For the map, the plugin fetches a picture every ten minutes for the last two
 hours, for each place, and keeps them in its own folder (about 6 MB a place),
