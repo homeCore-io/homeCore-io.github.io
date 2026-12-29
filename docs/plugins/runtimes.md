@@ -115,6 +115,11 @@ The runtime downloads the plugin from homeCore, installs it offline into its
 own environment and starts it, usually within seconds. You edit its settings
 in homeCore, the same as any plugin's; homeCore sends them to the runtime.
 
+While it installs, the Catalog lists the steps (the interpreter, any engine
+such as Zigbee2MQTT, the plugin, setting up, starting) with the size and
+time left of the download under way, and the reason if a step fails; the
+runtime then tries again. This needs homeCore 0.3.23 and runtime 0.2.12.
+
 An update goes to the runtime the plugin already runs on, even when that
 runtime is full. The plugin's page shows that it is updating until the new
 version is running.

@@ -30,6 +30,54 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## Installs you can watch, and pairing that says what is happening, 2026-12-28
+
+Update homeCore to **v0.3.23** and the app to **v0.1.133**, pull the runtime
+image again (runtime 0.2.12), then update Zigbee to **0.1.3** from
+**Settings › Plugins**.
+
+**Installing on a runtime shows its steps.** Installing a plugin that runs
+in a runtime, such as Zigbee or Matter, used to show "Waiting for…" until
+it was running, which with a first download of Node.js and Zigbee2MQTT can
+be minutes. The Catalog now lists the steps: sent to the runtime, the
+interpreter, the engine (Zigbee2MQTT), the plugin, setting up, starting.
+The download under way shows its size, how much has arrived and about how
+long is left.
+
+- A step that fails is marked, with the reason, and the runtime tries
+  again at its next check-in. Before, the reason was only in the runtime's
+  log and the page waited without saying anything.
+- On **Settings › Plugins**, an update on its way to a runtime names its
+  step ("Updating to 0.1.3 · Zigbee2MQTT 2.14.4, 6.2 MB of 11.5 MB").
+- The time left is for the download under way, not the whole install.
+- This needs all three: homeCore 0.3.23, the app 0.1.133 and runtime
+  0.2.12. With an older runtime the install works as before and the page
+  keeps its old wording, so **pull the runtime image and restart its
+  container** to see the steps.
+- Plugins that run in homeCore itself are a few megabytes and are
+  unchanged.
+
+**Zigbee: pairing as it happens.** The Overview and Devices pages share a
+pairing panel. While pairing is open it shows the time left and says
+plainly when no device has tried to join yet. Each device that does gets a
+row with three steps, Found, Read and Added, and a line about what is
+happening: that Zigbee2MQTT is reading it, that it has gone quiet and
+needs its button pressed, that it could not be read, or what it was added
+to homeCore as. The rows stay for five minutes after pairing closes, with a
+count of what was added. The pages refresh every 1.5 seconds while pairing
+is open.
+
+**Zigbee: signal figures that add up.** The Signal tile on the Overview
+counted only "good" devices, so three devices with one fair link read
+"2 good". It now counts good, fair and weak, says how many devices it
+covers and how many have sent no reading yet. The chart's bars now match
+those words; before, a fair device could sit in a red bar.
+
+Unchanged: how installs, pairing and signal readings themselves work.
+Nothing to change in any config file.
+
+---
+
 ## A second Zigbee network, and rooms that read their thermostat, 2026-12-28
 
 Update homeCore to **v0.3.22** and the app to **v0.1.132**, then update the
