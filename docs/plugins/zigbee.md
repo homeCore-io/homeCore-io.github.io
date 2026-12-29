@@ -15,7 +15,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="ZB"
   kind="hub"
   summary="Zigbee lights, plugs, sensors, remotes, locks and covers in homeCore, through Zigbee2MQTT: one homeCore runs for you, or one of your own."
-  version="0.1.2"
+  version="0.1.3"
   runs="In a Node.js plugin runtime"
   talks="Zigbee2MQTT, and through it your Zigbee adapter"
   account="None"
@@ -68,8 +68,12 @@ Zigbee2MQTT runs in one of two places, and Settings chooses which:
      minute.
    - **Use my own:** give the address you open Zigbee2MQTT's page at, and
      the token if it has one. Save.
-3. On the **Devices** tab, choose **Add a device**, and put the device
-   in pairing mode. It appears as it joins.
+3. On the **Devices** tab, choose **Add a device** (or **Start pairing**
+   on the Overview), and put the device in pairing mode. A panel shows
+   the time left and each device that tries to join, step by step:
+   Found, Read, Added. If a device goes quiet while it is read, press its
+   button to keep it awake; if it could not be read, pair it again close
+   to the adapter.
 
 Switching from your own Zigbee2MQTT to Run it here starts a new network:
 devices paired to the other one stay there until they are paired again.
