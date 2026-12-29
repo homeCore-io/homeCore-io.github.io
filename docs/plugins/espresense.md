@@ -15,7 +15,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="EP"
   kind="sensors"
   summary="Knows who is in which room from ESPresense nodes, and runs each room's scene for whoever has it."
-  version="0.1.22"
+  version="0.1.23"
   runs="Under core (Rust)"
   talks="Your network (nodes sign in to homeCore's broker)"
   account="None"
@@ -114,9 +114,13 @@ near a wall doesn't flicker between rooms. Distances are each node's median
 over the last 6 s, since a still phone's signal jumps a meter or so.
 
 Someone leaves a room when its node hasn't heard them for 30 s and another
-node has. It is quicker when they walk out: a node that reported them every
-couple of seconds and goes quiet for four of those gaps has lost them, and a
-last reading at 80 % or more of a node's reach counts for only 5 s.
+node has. It is quicker when they walk out: a node that goes quiet for half
+as long again as its longest recent gap between readings (6 s at least) has
+lost them, and a last reading at 80 % or more of a node's reach counts for
+only 5 s.
+
+Walking past a room doesn't put someone in it. A node that hears them once
+near the edge of its reach moves nobody until it hears them a second time.
 
 A phone lying still can go quiet for a minute or more, so someone no node
 hears stays in their last room for 120 s. After 300 s unheard they are away.
