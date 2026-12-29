@@ -30,6 +30,30 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## Weather page: a Refresh button, and it shows when it is fetching, 2026-12-29
+
+Update the Weather plugin to **0.2.8** from **Settings › Plugins**. The app
+and homeCore do not change.
+
+**Refresh from the page.** The Weather page has a **Refresh** button beside
+the places. It reads the weather, the warnings and the map's pictures now
+instead of on their next turn.
+
+**You can see it working.** While the plugin is asking a service, the
+"updated 3 min ago" line becomes a spinner with "Refreshing" or "Fetching
+map pictures". While map pictures are arriving, a line across the top of the
+map fills and the count is under it ("Fetching pictures, 5 of 13"), so a map
+that is still filling after an install or a restart says so.
+
+**Fixed.** The Clouds button was missing until the radar pictures had all
+arrived. Both are there from the start.
+
+| Component | Version |
+|---|---|
+| Weather (`hc-weather`) | 0.2.8 |
+
+---
+
 ## A full Weather page, with live radar, 2026-12-29
 
 Update the app to **0.1.134** and the Weather plugin to **0.2.7** (from

@@ -118,6 +118,8 @@ The same views sit behind tabs along the top, with the whole-house button under 
 - the **next 24 hours** as a temperature curve over bars of rain chance, and **seven days** as bars from each day's low to its high
 - wind, air quality, humidity, UV, pressure with its trend, rain and snow, and the sun's path with sunrise and sunset
 
+**Refresh** reads everything now. While the plugin is fetching, the header says so and the map shows how many of its pictures have arrived.
+
 Times are the place's own, with a note when its clock differs from yours. A display can be given Weather as one of its pages.
 
 Radar covers the continental United States, and the cloud pictures cover the Americas and run about an hour behind. A place outside them says so on its map.
