@@ -21,6 +21,7 @@ Each view has one button that reaches the whole house, and each asks before it a
 | **Security** | What needs attention first, then each room's locks and doors | **Lock everything** (asks first) |
 | **Water** | Wet sensors first, then valves and leak sensors | **Shut off all water** (asks first) |
 | **Cameras** | Every camera, one large and live | |
+| **Weather** | One place's weather in full, with a radar and cloud map (with the [Weather plugin](../plugins/weather.md)) | |
 
 ## Lights
 
@@ -98,3 +99,25 @@ The same views sit behind tabs along the top, with the whole-house button under 
   alt="Everywhere › Security on a phone: tabs for Lights, Media, Climate, Security and Water, attention pills, Lock everything, and the locks by room."
   phone
 />
+
+## Weather
+
+<Shot
+  src="/img/screens/everywhere-weather.webp"
+  width={2720}
+  height={1720}
+  alt="The Weather page: a place's weather now as an animated sky, beside a street map with live radar over it, a time slider under the map, and the next 24 hours as a temperature curve below."
+  caption="Everywhere › Weather"
+/>
+
+**Weather** appears once the [Weather plugin](../plugins/weather.md) is installed; the page is the plugin's own. Pick a place at the top, and the page shows it in full:
+
+- any **warnings** in force, with the service's full text behind **Read it**
+- the weather **now** as a moving sky, with how it feels, today's high and low and the chance of rain
+- a **map** you can pan and zoom, with live **radar** or satellite **clouds** over the streets. Press play to run the last two hours, or drag the slider
+- the **next 24 hours** as a temperature curve over bars of rain chance, and **seven days** as bars from each day's low to its high
+- wind, air quality, humidity, UV, pressure with its trend, rain and snow, and the sun's path with sunrise and sunset
+
+Times are the place's own, with a note when its clock differs from yours. A display can be given Weather as one of its pages.
+
+Radar covers the continental United States, and the cloud pictures cover the Americas and run about an hour behind. A place outside them says so on its map.

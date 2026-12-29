@@ -15,9 +15,9 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="We"
   kind="weather"
   summary="Turns the weather for a place into a homeCore device, with forecasts, air quality and warnings."
-  version="0.2.6"
+  version="0.2.7"
   runs="Under core (Rust)"
-  talks="Open-Meteo, online"
+  talks="Open-Meteo, NOAA and NASA, online"
   account="None"
   devices={["weather"]}
   source="https://github.com/homeCore-io/homeCore/tree/develop/plugins/hc-weather"
@@ -36,7 +36,8 @@ This plugin turns the weather for a place into a homeCore device. From
 [Open-Meteo](https://open-meteo.com/) it gets the current conditions, today's
 figures, a seven day forecast, the next 24 hours and air quality. From the US
 National Weather Service or MeteoAlarm in Europe it gets warnings, which
-become homeCore alerts.
+become homeCore alerts. It also adds a full [**Weather** page](../web-ui/everywhere.md#weather)
+under Everywhere, with a radar and cloud map for each place.
 
 ## Before you start
 
@@ -80,6 +81,11 @@ never removes a working device.
 | The forecast | `weather.forecast_interval_secs` | `1800` | Seconds between forecast reads. Minimum 600. |
 | Air quality | `weather.air_quality_interval_secs` | `900` | Seconds between air quality reads. Minimum 600. |
 | Warnings | `weather.alerts_interval_secs` | `120` | Seconds between warning checks. Minimum 60. |
+| Radar and clouds for the Weather page | `weather.maps` | on | Fetches the map's pictures. Off, the Weather page has no map and the plugin fetches none. |
+| Map area, km across | `weather.map_span_km` | `900` | How much the pictures cover around each place, 200 to 2000. |
+| Radar | `weather.radar_url` | NOAA's radar service | |
+| Radar, second source | `weather.radar_fallback_url` | Iowa State's radar service | Used when NOAA doesn't answer. |
+| Clouds | `weather.clouds_url` | NASA GIBS | |
 | Open-Meteo forecast | `weather.forecast_url` | `https://api.open-meteo.com/v1/forecast` | Change it only for your own Open-Meteo server. |
 | Open-Meteo air quality | `weather.air_quality_url` | `https://air-quality-api.open-meteo.com/v1/air-quality` | |
 | Open-Meteo places | `weather.geocoding_url` | `https://geocoding-api.open-meteo.com/v1/search` | Used to look up postal codes and names. |
@@ -157,6 +163,7 @@ reaching 3. The device accepts no commands.
 |---|---|---|---|
 | `status` | read only users and up | 5 s | Each place, where it is, whose warnings it gets, and when each reading was last fetched or why it failed. |
 | `refresh` | any user | 5 s | Reads every place's weather and warnings now instead of waiting for the next turn. The page's **Refresh now** button runs it. |
+| `map` | read only users and up | 5 s | Each place's map area, the radar and cloud pictures it has, and the outlines of warnings in force. The Weather page reads it. |
 
 ## Alerts
 
@@ -187,8 +194,21 @@ The plugin also shows notices on its page:
 | `place_not_found_<id>` | A place's postal code or name couldn't be looked up. |
 | `warnings_off_<id>` | A place asked for MeteoAlarm without a country MeteoAlarm covers, or without a region. |
 | `unreachable_open_meteo_<source>`, `unreachable_warnings_<source>` | A read keeps failing. The notice names the place and the reason. |
+| `unreachable_map_<layer>_<id>` | A place's radar or cloud pictures can't be fetched. The plugin tries again every minute and the page keeps showing the ones it has. |
 
 ## Screens and cards
+
+The plugin adds **Weather** to the app's sidebar, under Everywhere: one
+place's weather in full, with warnings, the next 24 hours, seven days and a
+map with live radar or clouds. [Everywhere › Weather](../web-ui/everywhere.md#weather)
+describes it. It needs app 0.1.134 or later.
+
+For the map, the plugin fetches a picture every ten minutes for the last two
+hours, for each place, and keeps them in its own folder (about 6 MB a place),
+deleting each as it ages out. Your browser gets the pictures from homeCore
+and the streets under them from OpenFreeMap. The radar and cloud services are
+asked for the area around each place, so they see roughly where it is; turn
+**Radar and clouds for the Weather page** off to stop that.
 
 The plugin's page (**Settings › Plugins › Weather**) has two tabs of its
 own. **Overview** shows each place's weather now and its next 24 hours, with
@@ -237,8 +257,23 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/), under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Warnings come from
 the US National Weather Service and [MeteoAlarm](https://meteoalarm.org/).
 
+Radar comes from NOAA's National Weather Service, with the Iowa Environmental
+Mesonet of Iowa State University as a second source. Cloud pictures: we
+acknowledge the use of imagery provided by services from NASA's Global
+Imagery Browse Services (GIBS), part of NASA's Earth Science Data and
+Information System (ESDIS). The street map is
+[OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://www.openmaptiles.org/),
+data from [OpenStreetMap](https://www.openstreetmap.org/copyright). None of
+these services promises to be up; when one is not, the page says so and
+shows what it has.
+
 ## Known limits
 
 - Warnings cover the US and Puerto Rico (National Weather Service) and the
   countries MeteoAlarm covers. Other places get weather but no warnings.
 - Open-Meteo's free service is for non-commercial use.
+- Radar covers the continental United States only, and cloud pictures the
+  Americas only. They run about an hour behind.
+- The map has no temperature or wind layers yet.
+- The map needs a browser that can draw with WebGL. Without it, the page
+  shows the newest picture alone.
