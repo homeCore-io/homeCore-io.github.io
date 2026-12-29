@@ -30,6 +30,38 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## ESPresense: quicker room changes, and no detours through rooms you walk past, 2026-12-29
+
+Update ESPresense to **0.1.23** from **Settings › Plugins**. Nothing else
+changes, and there is nothing to set.
+
+**Leaving a room is noticed sooner.** When a node stops hearing someone
+while another node hears them, the plugin now gives the room up after one
+and a half of that node's longest recent gaps between readings, and never
+sooner than 6 seconds. It used to wait four of its usual gaps: 8 seconds for
+a node that reports every 2, and 16 or more for a slower one. In a replay of
+a walk out of a bathroom, the wait fell from 17 seconds to 6.
+
+**Walking past a room no longer puts you in it.** A node that hears someone
+once, near the edge of its reach, moves nobody until it hears them a second
+time. Before, one such reading could take someone for several seconds, and
+the room they were walking to then had to wait its turn.
+
+**What it costs.** Walking into a room whose first reading lands at the edge
+of the node's reach waits for the second reading, about 2 seconds. And a
+node that misses two reports in a row while another node hears the same
+phone can now lose that person for a moment.
+
+**Unchanged:** the settings and their values, how rooms are compared (0.5 m
+nearer, held, median over 6 s), and how long someone stays in a room no node
+hears them in.
+
+| Component | Version |
+|---|---|
+| hc-espresense | 0.1.23 |
+
+---
+
 ## Installs you can watch, and pairing that says what is happening, 2026-12-28
 
 Update homeCore to **v0.3.23** and the app to **v0.1.133**, pull the runtime
