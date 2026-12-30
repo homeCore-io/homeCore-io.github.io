@@ -15,7 +15,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Zw"
   kind="hub"
   summary="Brings a Z-Wave network into homeCore through a Z-Wave JS server."
-  version="0.2.9"
+  version="0.2.10"
   runs="Under core (Rust)"
   talks="A Z-Wave JS server"
   account="None"

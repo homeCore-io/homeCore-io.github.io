@@ -101,7 +101,8 @@ A profile is an instance of its own, as an installed plugin is. Its devices
 are `<instance>.<local id>` and their topics are in its branch,
 `homecore/devices/<instance>/…`. `instance` defaults to `name`; set it when
 the name isn't a usable instance or you want a shorter one (the Zigbee2MQTT
-profile is `name = "zigbee2mqtt"`, `instance = "zigbee"`). An instance is
+profile is `name = "zigbee2mqtt"`, `instance = "z2m"`, which keeps it out of
+the Zigbee plugin's `zigbee`). An instance is
 `a-z`, `0-9` and `-`, starts with a letter, and can't be `core`.
 
 A profile from before device IDs carried an instance set `prefix` (such as
@@ -496,8 +497,8 @@ The [Zigbee plugin](../plugins/zigbee.md) does much more: it can run
 Zigbee2MQTT for you, types every device by itself, and brings pairing,
 the network map and Zigbee2MQTT's settings into homeCore.
 
-Device IDs: `zigbee.{z2m_friendly_name}` (the profile's instance is
-`zigbee`). Use lower-case, underscored names in Z2M for clean IDs. Every kind of device shares one topic, so give each device its type
+Device IDs: `z2m.{z2m_friendly_name}` (the profile's instance is
+`z2m`). Use lower-case, underscored names in Z2M for clean IDs. Every kind of device shares one topic, so give each device its type
 under `[ecosystem.devices]`; the profile's end has an example.
 
 ---

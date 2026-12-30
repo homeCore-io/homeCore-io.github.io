@@ -95,6 +95,10 @@ audit_retention_days      = 365
 # warning.
 # whitelist = ["127.0.0.1"]
 
+# The web app's server and any reverse proxy people sign in through, so
+# sign-in tries are counted per person instead of per proxy. Grants no access.
+# trusted_proxies = ["127.0.0.1"]
+
 # The replacement: an admin-only Unix socket for same-host tools (hc-cli),
 # allowed by file permissions instead of network address.
 # [auth.admin_uds]
@@ -387,6 +391,7 @@ Topic maps belong in these profile files. A `[[topic_map]]` block in
 | `refresh_token_expiry_days` | integer | `30` | Refresh token lifetime. Each `/auth/refresh` replaces the token, and reusing an old one ends the whole session. |
 | `audit_retention_days` | integer | `365` | Days of audit history to keep. Older entries are removed every 6 hours. |
 | `whitelist` | array of strings | `[]` | **Deprecated.** Source addresses that skip sign-in and get admin access. IPv4 and IPv6, written bare (`"192.168.1.20"`) or as a single-host prefix (`"192.168.1.20/32"`, `"::1/128"`). An entry covering a range is skipped with a warning. Use `[auth.admin_uds]` for same-host tools instead. |
+| `trusted_proxies` | array of strings | `[]` | Addresses or CIDR ranges of the web app's server and any reverse proxy people sign in through. Only from these does homeCore read `X-Forwarded-For`, and only to count sign-in tries per caller instead of per proxy (see [Signing in](../administration/users-auth.md#signing-in)). It grants no access and doesn't affect `whitelist`. Empty: everyone behind one proxy shares its five tries a minute. An entry covering every address is skipped with a warning. Takes effect after a restart. |
 | `initial_admin_password_file` | string | `<base_dir>/INITIAL_ADMIN_PASSWORD` | Where the first-boot admin password is written, `0600`. A relative path is resolved against the base directory. Set `""` to only log the password. Written only when no users exist. |
 
 `[auth.admin_uds]` is a Unix socket for admin tools on the same host. It

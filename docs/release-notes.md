@@ -30,6 +30,99 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## A reliability round: a full review of homeCore, and its fixes, 2026-12-30
+
+Update homeCore to **0.3.24**, the app to **0.1.135**, and every plugin from
+**Settings › Plugins** (**Update all**). Nothing new to learn: this round
+makes what is there behave.
+
+**Automations**
+
+- A **Restart** automation whose second firing did not pass its conditions
+  no longer cuts the first run short. That could drop a motion rule's
+  "off" step and leave lights on.
+- 20 and 20.0 are the same number in conditions and triggers.
+- A quick restart of homeCore no longer runs a time trigger a second time,
+  and a late clock tick still fires the times it passed.
+- One automation with a script error no longer stops the others that the
+  same event starts. The failure is in that automation's history.
+- A script that waits reads devices as they are after the wait, not before.
+- An automation held off because a device is missing shows why in the list,
+  and runs once the device is there. **Turn on** for several at once turns
+  on what can run and names what cannot.
+- Alerts that were standing before a restart do not run their automations
+  again or notify again. A "for 30 minutes" count that was running carries
+  on from when it began.
+
+**Devices and plugins**
+
+- When a plugin stops, its devices go offline at once and come back when it
+  does. They used to keep their last state and look alive.
+- One device that does not answer is no longer reported as its plugin
+  failing.
+- Renaming a device while it reports no longer loses the name or the
+  report.
+- A plugin whose program is missing after a restore says **install it
+  again from the Catalog** on its page, instead of quietly retrying.
+- Commands a plugin could not send while its connection was down are sent
+  when it is back.
+- A profile under **Settings › Devices over MQTT** that uses the same name
+  as an installed plugin is refused, with the plugin named. It used to mix
+  the two sets of devices and send commands twice.
+
+**Backup and restore**
+
+- A restore is all or nothing. If it fails or homeCore stops partway,
+  everything is put back as it was, and the archive is kept as
+  `restore-failed.zip`.
+- A backup now carries each plugin's settings file, the device groups and
+  the MQTT profiles.
+
+**Security**
+
+- The address whitelist no longer lets a page from another website use
+  homeCore through your browser.
+- PIN changes are limited to five tries in 15 minutes.
+- Someone who is not an admin cannot save an automation that reaches an
+  admin-only device action.
+- Sign-in tries can be counted per person rather than for everyone behind
+  the web app. See the upgrade notes.
+
+**Logs**
+
+- `hc-cli logs -f` no longer misses lines that arrive together. The Logs
+  page and the terminal app say "312 lines skipped" when they fall behind.
+
+### Upgrade notes
+
+- **Sign-in limit behind the web app.** homeCore sees every sign-in as
+  coming from the app's server, so one person's wrong passwords could lock
+  out the house. To count per person, set
+  [`[auth] trusted_proxies`](/docs/administration/users-auth) to the address
+  homeCore sees the app connect from. Nothing changes until you do.
+- **Zigbee2MQTT profile users.** The example profile's devices are now
+  `z2m.<name>`. A copy you already made keeps working, but if you also run
+  the Zigbee plugin, homeCore will warn that the two share a name: give the
+  profile another `instance`.
+- **Calendar addresses** are shown only to people who may edit automations.
+- **Going back to 0.3.23** is possible, but standing alerts may notify once
+  more: the older version cannot read the new record of them.
+- **Plugin authors.** Python needs paho-mqtt 2.2.0 or newer. A message over
+  256 KiB is refused (Python and .NET raise, Node.js returns false). All
+  four SDKs have a helper for a plugin that saves to its own config file;
+  see [Developing plugins](/docs/plugins/developing-plugins).
+
+| Component | Version |
+|---|---|
+| homeCore | 0.3.24 |
+| App | 0.1.135 |
+| `hc-cli` | 0.1.6 |
+| Terminal app (`hc-tui`) | 0.1.12 |
+| Plugin SDKs | Rust 0.6.21, Python 0.5.19, Node.js 0.4.19, .NET 0.4.18 |
+| Plugins | Caséta 0.2.8, Ecowitt 0.2.8, ESPresense 0.1.24, Hue 0.3.14, ISY 0.2.3, Lutron 0.2.8, Mysa 0.2.8, NuHeat 0.2.8, Reolink 0.2.9, Roku 0.2.9, Sonos 0.2.8, Thermostat 0.2.8, Weather 0.2.9, WLED 0.2.14, YoLink 0.2.12, Z-Wave 0.2.10 |
+
+---
+
 ## Weather page: a Refresh button, and it shows when it is fetching, 2026-12-29
 
 Update the Weather plugin to **0.2.8** from **Settings › Plugins**. The app
