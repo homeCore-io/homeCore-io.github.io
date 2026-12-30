@@ -15,7 +15,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Nu"
   kind="climate"
   summary="Connects NuHeat Signature floor heating thermostats to homeCore through NuHeat's cloud."
-  version="0.2.7"
+  version="0.2.8"
   runs="Under core (Rust)"
   talks="NuHeat's cloud"
   account="NuHeat account"

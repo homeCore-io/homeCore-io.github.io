@@ -954,6 +954,54 @@ objects, so a mistyped field kind shows up only as a field the app doesn't
 draw. Python's `on_set_config`, Node's `onSetConfig` and .NET's `OnSetConfig`
 let a plugin accept settings that arrive as an object over `set_config`.
 
+## A plugin that saves to its own config file
+
+homeCore saves that file too, when someone changes a setting. Two writers
+that each read the file, change it and write it whole lose one of the
+changes. So take the lock both sides use, from your read to your write, and
+write the file whole. Every SDK has the same two helpers:
+
+```rust
+let _held = plugin_sdk_rs::config_file::lock(path);
+let mut doc = read(path)?;
+// … change it …
+plugin_sdk_rs::config_file::write(path, doc.to_string().as_bytes())?;
+```
+
+```python
+from homecore_plugin_sdk import config_file
+with config_file.lock(path):
+    text = path.read_text()
+    config_file.write(path, change(text))
+```
+
+```js
+const { configFile } = require('homecore-plugin-sdk');
+await configFile.withLock(path, () => {
+  const text = fs.readFileSync(path, 'utf8');
+  configFile.write(path, change(text));
+});
+```
+
+```csharp
+using (ConfigFile.Lock(path, logger))
+{
+    var text = File.ReadAllText(path);
+    ConfigFile.Write(path, Change(text));
+}
+```
+
+The Rust SDK's `set_config` already does. `write` puts the text in a file
+beside the config and moves it into place, so nobody reads half a file; an
+existing file keeps its permissions and a new one is the owner's only
+(`0600`).
+
+The lock itself is a small file beside the config (`.config.toml.lock`), made
+with nothing but each language's standard library. A plugin in another
+language can take it the same way: the rules are in the guide that ships with
+homeCore's source (`docs/plugin-development.md`, "The lock, for anyone
+writing it again").
+
 ## Capability manifest
 
 A plugin declares its own actions on a manifest. The web app lists them on

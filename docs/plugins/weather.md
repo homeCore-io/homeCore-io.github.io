@@ -15,7 +15,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="We"
   kind="weather"
   summary="Turns the weather for a place into a homeCore device, with forecasts, air quality and warnings."
-  version="0.2.8"
+  version="0.2.9"
   runs="Under core (Rust)"
   talks="Open-Meteo, NOAA and NASA, online"
   account="None"
