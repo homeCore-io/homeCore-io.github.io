@@ -176,11 +176,31 @@ curl -s http://localhost:8080/api/v1/devices \
 carries. For an API key, those are the key's own scopes, which can be
 fewer than its owner's role allows.
 
-Login is limited per source IP to five requests in 60 seconds. After that
-it answers HTTP 429 with `Retry-After`. Behind a reverse proxy that hides
-the client's address, every request comes from the proxy and the limit
-applies to everyone at once. Pass the real IP through, or rate-limit at
-the proxy.
+Login is limited per caller to five requests in 60 seconds. After that
+it answers HTTP 429 with `Retry-After`. A caller is an IPv4 address or an
+IPv6 /64 network.
+
+Sign-ins through the web app, or any reverse proxy, all reach homeCore
+from that server's address. Unless homeCore is told to trust it, everyone
+behind it shares the five tries, and one person's wrong passwords lock
+everybody out for a minute. List the server in `[auth] trusted_proxies`:
+
+```toml
+[auth]
+trusted_proxies = ["127.0.0.1"]   # or the app's Docker network, "172.18.0.0/16"
+```
+
+homeCore then counts each sign-in under the address the proxy reports in
+`X-Forwarded-For`: the right-most entry that is not itself a trusted
+proxy. Entries to the left of it came from the caller and are ignored.
+The web app's server sends the header itself (the first app release after
+0.1.134). If another proxy sits between the app and homeCore, list it too.
+
+The list is used for counting sign-in tries and nothing else. It grants
+no access, and `[auth].whitelist` and an API key's address limit still go
+by the connection's own address. List only machines you run: a trusted
+proxy can report any address it likes. An entry covering every address
+(`0.0.0.0/0`) is skipped with a warning. Changes apply after a restart.
 
 ## Refreshing
 

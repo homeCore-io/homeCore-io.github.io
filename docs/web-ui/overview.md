@@ -88,6 +88,7 @@ Sign in with a username and password. The UI server holds the session in cookies
 
 - Changing a password ends every session that user has, in every browser (see [Users & authentication](../administration/users-auth.md)). Changing your own password signs out your other tabs and devices too.
 - The UI server never passes on a request that carries no credential, except for signing in, refreshing a session, `/api/v1/health`, and a `POST` to a webhook. The rule is there because homeCore treats whitelisted addresses as admin without a token, and every request through the UI server comes from the UI server's address.
+- homeCore allows each caller five sign-ins a minute, and every sign-in through the UI server comes from the UI server's address. The UI server tells homeCore the address each request came from (`X-Forwarded-For`), and homeCore counts by it once the UI server's address is in [`[auth] trusted_proxies`](../getting-started/configuration.md#auth). Without that, one person's wrong passwords lock everyone out for a minute.
 - **Me › Signed in** lists where you are signed in and can end those sessions.
 
 ## Looks and frames
