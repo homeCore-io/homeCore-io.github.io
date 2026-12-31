@@ -235,8 +235,8 @@ Every plugin from homeCore community plugins runs
 [contained](./sources#containment): kept to its own folder, free to use the
 network. Two things have to be asked for, and at most eight of each:
 
-- **`listen`**: TCP ports the plugin accepts connections on. `0` is a free
-  port the system picks.
+- **`listen`**: TCP ports the plugin accepts connections on, each by its
+  number, 1 to 65535. "Any free port" (port 0) cannot be asked for.
 - **`devices`**: device files under `/dev`, each named in full, such as
   `/dev/ttyUSB0`.
 
@@ -262,7 +262,9 @@ What does not work while contained:
 - Reading or writing anywhere else: `/tmp`, the home folder, `/proc`, `/sys`,
   homeCore's own files, or another plugin's. You get "permission denied".
 - Changing your own program.
-- Listening on a port, or opening a device, you did not ask for.
+- Listening on a port, or opening a device, you did not ask for. That covers
+  every TCP `bind`, port 0 included: see
+  [Binding a port](#binding-a-port).
 - Reading homeCore's environment. You get `PATH`, the time zone, the locale
   and the certificate settings, and nothing else: no keys, tokens or proxy
   settings.
@@ -274,6 +276,31 @@ in the homeCore repository runs the template contained with no homeCore and
 no broker; copy it. The
 [development guide](https://github.com/homeCore-io/homeCore/blob/main/docs/plugin-development.md)
 shows how to run any program contained by hand.
+
+### Binding a port
+
+A contained plugin cannot bind a TCP socket to any port it did not ask for,
+and "any free port" (port 0) is a port it did not ask for. The bind fails
+with "permission denied" (`EACCES`), and a plugin that does not expect that
+exits at start.
+
+Your own code rarely does this by accident. Libraries do:
+
+- A client library that binds its socket before connecting out. paho-mqtt
+  does (`bind(("", 0))`), which is why the Python SDK connects another way
+  from 0.5.20 on; build against that or later.
+- A library that makes a wake-up pair by listening on `127.0.0.1:0` and
+  connecting to itself. Use `socket.socketpair()` or a pipe.
+- A web server or debug port opened "on any free port" for a callback or a
+  health check. Ask for a numbered port, or do without.
+
+Connecting out needs no bind and is not limited. UDP is not limited either.
+
+When it happens on a plugin runtime, the plugin's page in homeCore says it
+keeps exiting, with its last lines of output, and that a plugin kept to its
+own folder cannot open a port it did not ask for; its full output is on the
+runtime's page, under Logs. On homeCore's own computer the page says it
+keeps stopping, and the error is in the plugin's log.
 
 ### Caches
 
