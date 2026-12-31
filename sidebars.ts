@@ -62,6 +62,7 @@ const sidebars = {
         'devices/battery-monitoring',
         'plugins/overview',
         'plugins/runtimes',
+        'plugins/sources',
         'plugins/assistant',
         {
           type: 'category',
@@ -124,6 +125,7 @@ const sidebars = {
         'plugins/capabilities',
         'plugins/plugin-screens',
         'plugins/plugin-alerts',
+        'plugins/community-plugins',
         'web-ui/making-extensions',
         'events/event-stream',
         {

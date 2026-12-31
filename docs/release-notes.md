@@ -30,6 +30,58 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## Plugins from other sources, 2026-12-31
+
+Update homeCore to **0.3.26**, plugin runtimes to **0.2.13** and the app to
+**0.1.137**.
+
+- **Plugin sources.** **Settings › Plugins › Sources** adds a list of plugins
+  by its address. homeCore shows the fingerprint of the key the list is signed
+  with before you add it, and refuses the list if that key ever changes. See
+  [Plugin sources](/docs/plugins/sources).
+- **homeCore community plugins.** [plugins.homecore.io](https://plugins.homecore.io)
+  is a list anyone can register a plugin in. Its plugins are listed by their
+  authors, **not reviewed, tested or vouched for by homeCore**, and every
+  install says so and asks you to accept that.
+- **Containment.** A plugin from another source is kept to its own folder: it
+  cannot read homeCore's settings, database or other plugins, and can only
+  listen on a port or open a device its listing asked for. An admin can turn
+  this off for one plugin; its page then says who did and when.
+- **Node.js and Python plugins** from a source install onto a plugin runtime,
+  on homeCore's own interpreter, with nothing fetched from the internet by
+  the plugin's package, and are contained there too.
+- **One folder per plugin.** Every plugin's settings, logs and saved files now
+  live in its own folder.
+- **Small things.** A plugin installed on a runtime has its page from the
+  moment it is placed, and says why if it keeps exiting. A fresh install no
+  longer shows one restart. homeCore keeps a checked interpreter instead of
+  downloading it again for every install.
+
+### Upgrade notes
+
+- **Files move at the first start**, before any plugin runs, and homeCore
+  saves a backup first. Nothing to do; see
+  [One folder per plugin](/docs/plugins/sources#one-folder-per-plugin).
+- **Update plugin runtimes to 0.2.13.** An older runtime keeps running what it
+  has, but a plugin from another source cannot be installed on it.
+- **Containment needs Linux with Landlock.** Elsewhere a plugin from another
+  source is not started until an admin chooses to run it without.
+- Update homeCore before the app.
+- **Plugin authors.** [Listing a plugin](/docs/plugins/community-plugins) has
+  the steps and three small plugins to copy from. Python plugins need
+  **Python SDK 0.5.20** to run contained: earlier versions bind a port while
+  connecting, which containment refuses.
+- homeCore's own plugins and the official Catalog are unchanged.
+
+| Component | Version |
+|---|---|
+| homeCore | 0.3.26 |
+| Plugin runtimes | 0.2.13 |
+| App | 0.1.137 |
+| Python SDK | 0.5.20 |
+
+---
+
 ## Plugins can carry their own icon, 2026-12-31
 
 Update homeCore to **0.3.25** and the app to **0.1.136**.
