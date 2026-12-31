@@ -18,7 +18,7 @@ release in your repository is listed by itself, within the hour.
   src="/img/screens/community-plugins-list-your-plugin.png"
   width={1280}
   height={1000}
-  alt="homeCore community plugins's List your plugin page: four steps (build it, release it on GitHub, register once, keep releasing) beside the whole registration file for an example plugin."
+  alt="The List your plugin page of homeCore community plugins: four steps (build it, release it on GitHub, register once, keep releasing) beside the whole registration file for an example plugin."
   caption="The site's own page has the same steps, and is the reference for every key."
 />
 
@@ -92,7 +92,7 @@ contact     = "https://github.com/dana/hc-shelly/issues"
   width={1280}
   height={640}
   alt="A plugin's page in homeCore community plugins: its icon, name and author, a note that it is not made or reviewed by homeCore, its versions with their checksums, and a panel with its source, license, id, what it asks for and a contact."
-  caption="Your listing in the site. homeCore's Catalog shows the same facts."
+  caption="Your listing on the site. homeCore's Catalog shows the same facts."
 />
 
 ## Release workflows

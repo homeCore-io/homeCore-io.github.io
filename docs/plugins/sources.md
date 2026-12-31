@@ -22,20 +22,18 @@ install a plugin from it when you trust who made it.
   src="/img/screens/sources.png"
   width={1360}
   height={1000}
-  alt="Settings › Plugins › Sources: tiles counting sources, plugins from other sources, installed ones and sources that need a look, then a card for homeCore's own source, one for an added source with its address, signing key and buttons, and homeCore community plugins, not added."
+  alt="Settings › Plugins › Sources: tiles counting sources, plugins from other sources, installed ones and sources that need a look, then a card for homeCore's own source and one for homeCore community plugins, added, with its address, signing key and buttons."
   pins={[
     [1, 21.5, 35.8],
-    [2, 21.5, 45],
-    [3, 22.5, 57.2],
-    [4, 86.5, 68],
-    [5, 21.5, 75.8],
+    [2, 21.5, 44.8],
+    [3, 22.5, 55.2],
+    [4, 86.5, 65.9],
   ]}
   legend={[
     ['homeCore\'s own source.', 'Always on. It cannot be turned off or removed.'],
-    ['A source you added.', 'Its name, who runs it and its rules, in the source\'s own words. The tag on the right says whether its list is up to date.'],
+    ['A source you added.', 'Here, homeCore community plugins: its name and its rules, in the source\'s own words. The tag on the right says whether its list is up to date.'],
     ['Signing key.', 'The first part of the fingerprint of the key the source signs its list with. homeCore accepts only lists signed with it.'],
     ['Turn off and Remove.', 'Both keep the source\'s plugins installed and running. They stop getting updates.'],
-    ['homeCore community plugins.', 'Known to homeCore but not added until you add it.'],
   ]}
 />
 
@@ -82,7 +80,7 @@ checks the signature, then checks every package it downloads against the list.
   src="/img/screens/sources-add.png"
   width={1360}
   height={900}
-  alt="Add a source: the address field, the source's name with its plugin count and links to who runs it and its rules, its signing key fingerprint, a warning that homeCore does not run the source, and Add this source."
+  alt="Add a source: the address field, the source's name with its plugin count and links to who runs it and its rules, its signing key fingerprint, a warning that homeCore does not review what is listed there, and Add this source."
 />
 
 Adding a source pins its key. From then on homeCore accepts that source's list
@@ -114,16 +112,16 @@ what it can do, then asks once.
   src="/img/screens/sources-install.png"
   width={1360}
   height={1000}
-  alt="The Catalog with a plugin from another source selected: a warning that it is not made or reviewed by homeCore, where it comes from, what it can do, the Run without containment switch, and the Install button."
+  alt="The Catalog with a plugin from another source selected: a warning that it is listed by its author and not reviewed by homeCore, where it comes from, what it can do, the Run without containment switch, and the Install button."
   pins={[
-    [1, 57, 36.5],
-    [2, 57, 42.5],
-    [3, 57, 49.4],
-    [4, 57.5, 66],
-    [5, 57, 84.4],
+    [1, 56.2, 23.2],
+    [2, 56.2, 30.2],
+    [3, 56.2, 46.2],
+    [4, 56.5, 57.9],
+    [5, 56.2, 78.1],
   ]}
   legend={[
-    ['Not made or reviewed by homeCore.', 'Which source lists it. Install it only if you trust who made it.'],
+    ['Listed by its author.', 'homeCore has not reviewed, tested or vouched for it. Install it only if you trust who made it.'],
     ['Where it comes from.', 'The repository it was released from, the version, and whether the source is open or closed.'],
     ['What it can do.', 'Kept to its own folder, can reach your network and the internet, and anything more it asks for: a port to listen on, a device such as a USB stick.'],
     ['Run without containment.', 'Off unless you turn it on. Leave it off unless the author says the plugin needs it.'],
@@ -164,7 +162,7 @@ The plugin's **About** tab says what is in force.
   src="/img/screens/sources-plugin-contained.png"
   width={1360}
   height={1000}
-  alt="A plugin's About tab: under Where it comes from, the source that lists it, Contained with a Run without containment button, the port its package asks for, and Can reach your network and the internet."
+  alt="A plugin's About tab: under Where it comes from, the source that lists it, Contained with a Run without containment button, and Can reach your network and the internet."
 />
 
 Containment uses a feature of Linux called Landlock.
