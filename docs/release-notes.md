@@ -30,6 +30,34 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## Plugins can carry their own icon, 2026-12-31
+
+Update homeCore to **0.3.25** and the app to **0.1.136**.
+
+- A plugin's author can give it an icon. The Catalog shows it before you
+  install the plugin, and **Settings › Plugins** shows it after. A plugin
+  without one keeps its category's symbol.
+- homeCore checks every icon before showing it: a plain drawing or a small
+  picture, nothing that can run or load anything. A plugin whose icon fails
+  the check installs without it, and the install says why.
+- **No plugin ships an icon yet**, so the lists look the same today. Icons
+  for homeCore's own plugins come in a later round.
+
+### Upgrade notes
+
+- Nothing to change. Update homeCore before the app: the app asks homeCore
+  for the icons.
+- **Plugin authors.** Add `icon` (and `icon_dark` for dark themes) to the
+  plugin's metadata; the release workflows carry it from there. See
+  [Its icon](/docs/plugins/developing-plugins#its-icon).
+
+| Component | Version |
+|---|---|
+| homeCore | 0.3.25 |
+| App | 0.1.136 |
+
+---
+
 ## A reliability round: a full review of homeCore, and its fixes, 2026-12-30
 
 Update homeCore to **0.3.24**, the app to **0.1.135**, and every plugin from
