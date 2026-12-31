@@ -28,10 +28,12 @@ at homeCore reads, tests or approves your code, and every listing says so:
 "not reviewed by homeCore". What people running a house see is on
 [Plugin sources](./sources).
 
-:::warning The release workflows are drafts
-The three shared workflows on this page have not been run on GitHub yet. Until
-they have, expect to fix things, or write the manifest in your own release
-job. The site's
+:::note The Node.js and Python workflows are drafts
+The Rust workflow is proven:
+[homeCore-io/hc-example-plugin](https://github.com/homeCore-io/hc-example-plugin)
+is released with it, and is a small plugin to copy from. The Node.js and
+Python workflows have not run on GitHub yet. Until they have, expect to fix
+things, or write the manifest in your own release job. The site's
 [List your plugin](https://plugins.homecore.io/list-your-plugin/index.html) page
 has the manifest written out by hand.
 :::
