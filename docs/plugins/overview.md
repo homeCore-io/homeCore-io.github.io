@@ -151,6 +151,10 @@ Python and Node.js plugins, such as the Assistant and Matter, run in a
 [plugin runtime](./runtimes) instead of beside homeCore. Install them from the Catalog the same way once a
 runtime is added.
 
+The Catalog can also list plugins from other [stores](./stores), such as the
+homeCore community store, once an admin adds one. Those plugins are not
+reviewed by homeCore and run kept to their own folder.
+
 homeCore records each installed plugin in `config/plugins/managed.toml`, a
 file it owns. It never rewrites your `homecore.toml`. A `[[plugins]]` block
 there is for a plugin you built or unpacked yourself.
