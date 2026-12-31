@@ -91,7 +91,7 @@ contact     = "https://github.com/dana/hc-shelly/issues"
   src="/img/screens/community-plugins-plugin.png"
   width={1280}
   height={640}
-  alt="A plugin's page in homeCore community plugins: its icon, name and author, a note that it is not made or reviewed by homeCore, its versions with their checksums, and a panel with its source, license, id, what it asks for and a contact."
+  alt="A plugin's page in homeCore community plugins: its icon, name and author, a note that it is listed by its author and not reviewed by homeCore, its versions with their checksums, and a panel with its source, license, id, what it asks for and a contact."
   caption="Your listing on the site. homeCore's Catalog shows the same facts."
 />
 
