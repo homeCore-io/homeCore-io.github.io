@@ -1,38 +1,38 @@
 ---
-id: community-store
-title: Listing a Plugin in the Community Store
-sidebar_label: Listing in the community store
+id: community-plugins
+title: Listing a Plugin in homeCore Community Plugins
+sidebar_label: Listing in homeCore community plugins
 sidebar_position: 5
 ---
 
 import Shot from '@site/src/components/Shot';
 
-# Listing a Plugin in the Community Store
+# Listing a Plugin in homeCore Community Plugins
 
-The homeCore community store, [store.homecore.io](https://store.homecore.io),
+The homeCore community plugins, [plugins.homecore.io](https://plugins.homecore.io),
 is where authors outside the project list their plugins. You build the
 plugin, release it on GitHub, and register it once. After that every new
 release in your repository is listed by itself, within the hour.
 
 <Shot
-  src="/img/screens/community-store-list-your-plugin.png"
+  src="/img/screens/community-plugins-list-your-plugin.png"
   width={1280}
   height={1000}
-  alt="The community store's List your plugin page: four steps (build it, release it on GitHub, register once, keep releasing) beside the whole registration file for an example plugin."
-  caption="The store's own page has the same steps, and is the reference for every key."
+  alt="homeCore community plugins's List your plugin page: four steps (build it, release it on GitHub, register once, keep releasing) beside the whole registration file for an example plugin."
+  caption="The site's own page has the same steps, and is the reference for every key."
 />
 
-The store holds no packages. Yours stay on your repository's release page;
-the store lists where they are and their sha256, and signs that list. Nobody
+The site holds no packages. Yours stay on your repository's release page;
+the site lists where they are and their sha256, and signs that list. Nobody
 at homeCore reads, tests or approves your code, and every listing says so:
 "not reviewed by homeCore". What people running a house see is on
-[Plugin stores](./stores).
+[Plugin sources](./sources).
 
 :::warning The release workflows are drafts
 The three shared workflows on this page have not been run on GitHub yet. Until
 they have, expect to fix things, or write the manifest in your own release
-job. The store's
-[List your plugin](https://store.homecore.io/list-your-plugin/index.html) page
+job. The site's
+[List your plugin](https://plugins.homecore.io/list-your-plugin/index.html) page
 has the manifest written out by hand.
 :::
 
@@ -41,24 +41,24 @@ has the manifest written out by hand.
 1. **Build it.** Start from [Developing plugins](./developing-plugins) and the
    plugin template, in Rust, Node.js or Python. Choose an id of the form
    `plugin.<name>`: lowercase letters, digits and dashes, 32 characters at
-   most. It must not be an id homeCore's own store has, and neither the id
+   most. It must not be an id homeCore's own registry has, and neither the id
    nor the name may contain "homecore" or "official".
 2. **Release it on GitHub**, from a public repository (also when the plugin
    is closed source: every house downloads the packages from it). A release
    has the packages, a manifest named `homecore-plugin.json`, and your icon
    if you have one. The [workflows below](#release-workflows) make all three.
 3. **Register once.** Open a pull request on
-   [homeCore-io/community-store](https://github.com/homeCore-io/community-store)
+   [homeCore-io/community-plugins](https://github.com/homeCore-io/community-plugins)
    adding one file, [`plugins/<name>.toml`](#the-registration). Checks run by
    themselves; a maintainer approves that the listing is honest and follows
-   the [rules](https://store.homecore.io/rules/index.html).
-4. **Keep releasing.** Tag a new version. The store looks at every registered
+   the [rules](https://plugins.homecore.io/rules/index.html).
+4. **Keep releasing.** Tag a new version. The site looks at every registered
    repository once an hour. No pull request per version and no waiting
    period.
 
 A listed version is never replaced: if a package was wrong, release a new
-version. When a release is not listed, the store's
-[status page](https://store.homecore.io/status/index.html) says why and what
+version. When a release is not listed, the site's
+[status page](https://plugins.homecore.io/status/index.html) says why and what
 to do.
 
 ## The registration
@@ -86,11 +86,11 @@ contact     = "https://github.com/dana/hc-shelly/issues"
 | `contact` | An `https://` address or an email address, shown on your plugin's page |
 
 <Shot
-  src="/img/screens/community-store-plugin.png"
+  src="/img/screens/community-plugins-plugin.png"
   width={1280}
   height={640}
-  alt="A plugin's page in the community store: its icon, name and author, a note that it is not made or reviewed by homeCore, its versions with their checksums, and a panel with its source, license, id, what it asks for and a contact."
-  caption="Your listing in the store. homeCore's Catalog shows the same facts."
+  alt="A plugin's page in homeCore community plugins: its icon, name and author, a note that it is not made or reviewed by homeCore, its versions with their checksums, and a panel with its source, license, id, what it asks for and a contact."
+  caption="Your listing in the site. homeCore's Catalog shows the same facts."
 />
 
 ## Release workflows
@@ -188,7 +188,7 @@ icon_dark  = "icon-dark.svg"
 
 ## The manifest
 
-`homecore-plugin.json` tells the store what a release holds. The workflows
+`homecore-plugin.json` tells the site what a release holds. The workflows
 write it and upload it last, after the packages and icons.
 
 ```json
@@ -220,17 +220,17 @@ write it and upload it last, after the packages and icons.
 | `asks` | What the plugin needs beyond its own folder and the network; see [What a plugin asks for](#what-a-plugin-asks-for) |
 | `artifacts` | One entry per package: its file name on the release, sha256 and size. 128 MiB at most each |
 | `single_instance` | `true` for a plugin that can run only once per homeCore. Optional |
-| `engines` | For `node` and `python`, optional: programs from homeCore's own store the plugin runs beside itself |
+| `engines` | For `node` and `python`, optional: programs from homeCore's own registry the plugin runs beside itself |
 | `icon`, `icon_dark` | Optional; see [Icons](#icons) |
 
-The store downloads each package once to work out the sha256 itself, and
+The site downloads each package once to work out the sha256 itself, and
 lists the version only when it matches. It never unpacks or runs anything.
 Drafts and pre-releases are not listed.
 
 ## What a plugin asks for
 
-Every plugin from the community store runs
-[contained](./stores#containment): kept to its own folder, free to use the
+Every plugin from homeCore community plugins runs
+[contained](./sources#containment): kept to its own folder, free to use the
 network. Two things have to be asked for, and at most eight of each:
 
 - **`listen`**: TCP ports the plugin accepts connections on. `0` is a free
@@ -299,7 +299,7 @@ of yours.
   **wheels** in `wheelhouse/`. A dependency with no wheel for the platform
   cannot be used, and anything in `wheelhouse/` that is not a wheel (a source
   archive that would have to be built) refuses the install.
-- **The interpreter is homeCore's**, the one its own store has for the series
+- **The interpreter is homeCore's**, the one its own registry has for the series
   in your `abi`. A package cannot bring or name its own.
 - **Install steps run contained too**, with the same short environment.
 
@@ -337,6 +337,6 @@ stays listed.
 - **Another repository or a new owner**: register again under a new id.
   Installs are tied to the repository they came from, so houses are never
   moved to a new publisher without being asked.
-- **Withdrawing** a version or the plugin: ask through the store's
+- **Withdrawing** a version or the plugin: ask through the site's
   repository. Houses that have it see the reason; homeCore neither stops nor
   removes it there.
