@@ -42,9 +42,9 @@ install a plugin from it when you trust who made it.
 Stores are managed in **Settings › Plugins › Stores**, by an admin. Every
 change there is written to the [audit log](../administration/audit-log.md).
 
-:::note Needs homeCore 0.3.25
+:::note Needs homeCore 0.3.26
 Stores, containment and the one-folder-per-plugin layout all arrive with
-homeCore 0.3.25. Upgrading moves each plugin's files once; see
+homeCore 0.3.26. Upgrading moves each plugin's files once; see
 [One folder per plugin](#one-folder-per-plugin).
 :::
 
@@ -295,7 +295,7 @@ that file.
 
 ## One folder per plugin
 
-From homeCore 0.3.25 every plugin homeCore installs keeps everything in one
+From homeCore 0.3.26 every plugin homeCore installs keeps everything in one
 folder of its own, whichever store it came from:
 
 ```
@@ -311,7 +311,7 @@ Before, all plugins shared `config/plugins/` and `config/logs/`.
 
 ### The move at upgrade
 
-The first time homeCore 0.3.25 starts, it moves each installed plugin's files
+The first time homeCore 0.3.26 starts, it moves each installed plugin's files
 into its folder, before any plugin runs. You don't have to do anything.
 
 1. **A backup is made first**:

@@ -124,7 +124,7 @@ It builds a static binary for x86_64 and aarch64 Linux and packs each with
 [package.metadata.homecore]
 id        = "plugin.shelly"     # default: plugin.<binary name without hc->
 name      = "Shelly Dimmer"
-min_core  = "0.3.25"            # the oldest homeCore it runs on
+min_core  = "0.3.26"            # the oldest homeCore it runs on
 devices   = ["/dev/ttyUSB0"]    # device files it opens
 listen    = [8765]              # TCP ports it listens on
 icon      = "icon.svg"
@@ -151,7 +151,7 @@ the `"homecore"` block of `package.json`:
   "id": "plugin.shelly",
   "name": "Shelly Dimmer",
   "entrypoint": "dist/index.js",
-  "min_core": "0.3.25",
+  "min_core": "0.3.26",
   "listen": [8765],
   "devices": ["/dev/ttyUSB0"],
   "icon": "icon.svg",
@@ -179,7 +179,7 @@ details come from `pyproject.toml`:
 id         = "plugin.enphase"
 name       = "Enphase"
 entrypoint = "hc_enphase.main"   # the module a runtime runs
-min_core   = "0.3.25"
+min_core   = "0.3.26"
 listen     = [8765]
 devices    = ["/dev/ttyUSB0"]
 icon       = "icon.svg"
@@ -196,7 +196,7 @@ write it and upload it last, after the packages and icons.
   "manifest": 1,
   "id": "plugin.shelly",
   "version": "0.1.0",
-  "min_core": "0.3.25",
+  "min_core": "0.3.26",
   "runtime": "native",
   "asks": { "devices": [], "listen": [] },
   "artifacts": [
