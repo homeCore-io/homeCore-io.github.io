@@ -1171,6 +1171,39 @@ How the built screens reach an installed plugin depends on the language:
   `package.json` (see [Releasing a Node.js plugin](#releasing-a-nodejs-plugin)).
   The SDK's `ui.findDir(__dirname)` finds it.
 
+## Its icon
+
+A plugin can carry its own icon. The Catalog shows it before the plugin is
+installed and **Settings › Plugins** after. Without one, the plugin shows its
+category's symbol.
+
+Name the file in the plugin's metadata: `[package.metadata.homecore]` in
+`Cargo.toml` (Rust), `[tool.homecore]` in `pyproject.toml` (Python) or
+`"homecore"` in `package.json` (Node.js).
+
+```toml
+icon      = "icon.svg"
+icon_dark = "icon-dark.svg"   # optional, for dark themes
+```
+
+The release workflow packs the file beside `plugin.toml` and sends it to the
+registry. `hc-plugin-template` has a pair to start from.
+
+- **SVG or PNG.** A PNG is square, 128 to 512 px a side and at most 200 KB.
+  An SVG is at most 100 KB.
+- **An SVG is a drawing only.** No scripts, no `<foreignObject>`, no event
+  handlers, no `@import`, no DOCTYPE, and nothing loaded from outside the
+  file. Export "plain SVG" and convert text to paths.
+- **Design for a 40 px tile.** The app shows the icon 22 to 40 px wide on a
+  rounded tile, light or dark. Fill the canvas; the tile adds the margin. Add
+  `icon_dark` when the usual one disappears on a dark tile.
+- **A bad icon never stops a release or an install.** The plugin is listed
+  and installed without it, and the release run and the install both say
+  why.
+- **Trademarks.** Ship only an icon that is yours to use, or a mark used just
+  to name the product the plugin works with. It must not suggest the
+  product's maker made or endorses the plugin.
+
 ## Raw MQTT (any language)
 
 You can write a plugin in any language with any MQTT client by following the

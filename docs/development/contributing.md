@@ -100,6 +100,7 @@ Use the newest tag, and move to newer ones as homeCore releases. The SDK has its
 | `plugin.toml` | The manifest (below) |
 | `hc-<name>` | The binary |
 | `ui/` | Optional: the plugin's built screens (`dist/` from its `ui/`) |
+| `icon.svg` or `icon.png` | Optional: [the plugin's icon](../plugins/developing-plugins.md#its-icon) (`icon = "icon.svg"` in the manifest) |
 
 ```toml
 id      = "plugin.<name>"   # must match the id the plugin uses on MQTT
