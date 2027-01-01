@@ -329,19 +329,64 @@ Any other value answers `422` and changes nothing. Plugins never touch the field
 
 ## Deleting devices
 
-Deleting a device needs `devices:write`. It also updates every rule that refers to the device: the reference becomes a `DELETED:{device_id}` placeholder, the rule is disabled, and the rule records why.
+Deleting a device needs `devices:write`. It also tidies what used the device, each in the way that fits:
+
+- **Automations**: the reference becomes a `DELETED:{device_id}` placeholder, the rule is turned off, and the rule records why.
+- **Scenes** and **helper groups**: the device is removed from them.
+- **Alert rules**: the device is removed. A rule that watched only that device is turned off and says why in its `error`.
+- **Alert ignores** for the device are removed.
+- **Helper thresholds** that followed the device keep `DELETED:{device_id}` as their source until you give them another.
 
 ```bash
 curl -s -X DELETE http://localhost:8080/api/v1/devices/zwave.31 \
   -H "Authorization: Bearer $TOKEN" | jq
-# → {"deleted": true, "affected_rules": ["Morning lights", "Away mode check"]}
+# → {"deleted": true, "affected_rules": ["Morning lights", "Away mode check"],
+#    "cleaned": {"scenes": [...], "alert_rules": [...], "alert_ignores": [...], "helpers": [...], "failed": []}}
 ```
+
+In the app, **Delete** on a device's page lists what uses the device before you confirm, and says what was tidied afterwards. To see the list without deleting anything, ask `GET /api/v1/devices/{id}/uses`. It works for a device that is already gone, too.
 
 A plugin device you delete stays deleted. homeCore remembers it, so the plugin reporting it again doesn't bring it back. `GET /api/v1/devices/removed` lists the devices kept out, newest first. `DELETE /api/v1/devices/removed/{id}` lets one return on its plugin's next report, with its recorded history. homeCore's own helpers and modes aren't remembered, since nothing reports them.
 
-To move rules from an old device to its replacement in one step, use `POST /api/v1/automations/repoint` with `{"from": "old_id", "to": "new_id"}`. It needs `automations:write`. It moves the old device's [rotations](../rules/rotations.md) too, and the answer lists them in `rotations` beside the rules in `changed`. Deleting a device doesn't change its rotations, so repoint them to the replacement.
+Deleting a device doesn't change its [rotations](../rules/rotations.md). To move everything to a new device, [replace it](#replacing-a-device) instead, before or after deleting.
 
 `GET /api/v1/devices/orphaned` finds devices a running plugin no longer manages. For each plugin that reports how many devices it has, homeCore compares that count with how many it holds for the plugin. The difference is the orphan count, and the least recently seen devices are listed as suspects. Check the suspects before deleting them.
+
+## Replacing a device
+
+When a new device takes over from an old one, say a Zigbee contact sensor in place of the door sensor in the laundry room, homeCore can use the new one everywhere the old one was used. You don't have to remember where that was.
+
+In the app, open the old device's page under **Settings › Devices** and choose **Use another device instead**:
+
+1. Pick the device that takes over. Devices of the same kind are listed first.
+2. Read the preview: every place that will change, anything the new device lacks, and what is left for you to change by hand. Choose whether the new device takes the old one's name and room.
+3. Confirm. The result says what changed and what didn't. If something failed, **Try again** picks up where it stopped.
+
+What moves to the new device:
+
+- Automations, [rotations](../rules/rotations.md), scenes, alert rules, alert ignores, and helper groups and thresholds.
+- With **Take its name**: the old device's name, in automations too. The old device is renamed "… (replaced)".
+- With **Take its room**: the room, and what you chose for the old device there: whether it counts for security, its symbol and its kind.
+- The app's own favorites, cards and room sources.
+
+What doesn't:
+
+- **History** stays with the old device.
+- **Scripts, expressions and MQTT topics** that name the old device aren't rewritten. The preview and the result list them so you can change each by hand.
+- **Plugin settings** aren't changed, and aren't listed.
+- The old device isn't deleted. Delete it yourself once you're happy.
+
+It goes one way, and there's no undo and no two-way swap. If the new device lacks an attribute or action that something uses, homeCore says so in the preview and asks you to confirm before going ahead.
+
+Over the API it is `POST /api/v1/devices/{id}/replace-with`, with a `/preview` beside it that changes nothing. Both need `devices:write`, `automations:write` and `scenes:write`.
+
+```bash
+curl -s -X POST http://localhost:8080/api/v1/devices/yolink.d88b4c01/replace-with/preview \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"to": "zigbee.0x00124b0029", "take_name": true, "take_room": true}' | jq
+```
+
+The old device may already be deleted: the automations its deletion turned off are turned on again. `POST /api/v1/automations/repoint` still works as before, and moves automations and rotations only.
 
 ## Bulk operations
 
