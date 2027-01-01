@@ -36,8 +36,8 @@ Update the Matter plugin to **0.2.9**.
 
 - A security update to the WebSocket library the plugin carries (`ws`
   8.23.4): a crafted message could stall or overload the plugin. The plugin
-  only talks to the Matter server beside it, so a house was not exposed; this
-  keeps the package current.
+  uses it only to connect to its own Matter server and to your homeCore, so
+  the risk to a house was low; this keeps the package current.
 
 ### Upgrade notes
 
@@ -67,15 +67,19 @@ Update homeCore to **0.3.28** and the app to **0.1.139**.
   scripts and MQTT topics that name it.
 - **Deleting a device tidies up.** The delete shows what uses the device
   first. Scenes, helper groups and ignored alerts let go of it, and an alert
-  rule or threshold that watched only that device is turned off and says why.
-  Before, those kept pointing at a device that was gone.
+  rule that watched only that device is turned off and says why. A threshold
+  helper that followed it is marked as having lost its device and keeps its
+  last state until you give it another. Before, those kept pointing at a
+  device that was gone.
 
 ### Upgrade notes
 
 - Nothing to change. Update homeCore before the app.
 - **Not carried over:** the old device's history stays with it. Scripts and
   MQTT topics that name the old device are listed for you to change by hand,
-  and plugin settings that name it are not changed.
+  and plugin settings that name it are not changed. That includes the
+  thermostat plugin's sensors and the devices you share with other apps
+  through the Matter bridge: change those on the plugin's page.
 - Tidying up runs when a person deletes a device, not when a plugin drops
   one, since that device can come back.
 

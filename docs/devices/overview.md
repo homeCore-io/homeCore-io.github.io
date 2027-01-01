@@ -373,7 +373,7 @@ What doesn't:
 
 - **History** stays with the old device.
 - **Scripts, expressions and MQTT topics** that name the old device aren't rewritten. The preview and the result list them so you can change each by hand.
-- **Plugin settings** aren't changed, and aren't listed.
+- **Plugin settings** aren't changed, and aren't listed. Two that name devices: the thermostat plugin's sensors and switch, and the devices you share with other apps through the Matter bridge. Change those on the plugin's page.
 - The old device isn't deleted. Delete it yourself once you're happy.
 
 It goes one way, and there's no undo and no two-way swap. If the new device lacks an attribute or action that something uses, homeCore says so in the preview and asks you to confirm before going ahead. Something the old device couldn't do either is listed, and doesn't hold you up.
