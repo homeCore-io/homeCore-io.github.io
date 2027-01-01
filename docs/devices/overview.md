@@ -384,7 +384,7 @@ Some plugins use other plugins' devices. From homeCore 0.3.29 these tell homeCor
 | Plugin | What it names | When you replace the device |
 |---|---|---|
 | Thermostat (0.2.10) | Each thermostat's sensors and its switch | The thermostat reads the new sensor, or switches the new plug. A switch that is on is turned off before the new one is used; if the old switch is offline or already deleted it can't be turned off, and the preview and the result say so. A new sensor must report the temperature the thermostat reads, and a new switch must be a plug or switch that takes on and off; otherwise that place is refused and says why. |
-| Matter (0.2.10) | The devices shared with other apps through the bridge | The new device is shared as the same part, so Apple Home, Google Home or Alexa keep it with its room and automations. Only when both show as the same kind: a switch for a switch, a dimmable light for a dimmable light. A lock, garage door or other security device is never shared this way unless the old one was shared with that confirmation. If the new device is already shared, both are left as they are. |
+| Matter (0.2.10) | The devices shared with other apps through the bridge | The new device is shared as the same part, with the same identity, so the other app should keep it where it is, with its room and automations. Only when both show as the same kind: a switch for a switch, a dimmable light for a dimmable light. A lock, garage door or other security device is never shared this way unless the old one was shared with that confirmation. If the new device is already shared, both are left as they are. |
 | ESPresense (0.1.26) | The homeCore mode a time of day follows | The time of day follows the new mode. |
 
 A place the plugin refuses stays on the old device, and the result lists it with the reason. Nothing else is held up.
@@ -400,7 +400,7 @@ Deleting a device doesn't change any plugin's settings. The question before the 
 - **A deleted sensor.** While the sensor still reports, the thermostat still reads it. Once it has been quiet for two hours the thermostat turns its switch off (unless it is set to leave the switch alone) and raises an alert.
 - **A deleted switch.** homeCore no longer passes commands to it, so the thermostat can't turn it on or off, and raises an alert that the switch doesn't respond.
 
-So that a heater isn't left on, homeCore (0.3.29) turns a switch off before deleting it when a plugin says it switches it and it is on. The question before the delete says so. homeCore waits a few seconds for the switch to report off, and nothing can turn it back on meanwhile: not the plugin, an automation, a scene or a rotation. An automation that tries shows the failed step, and why, in its history.
+So that a heater isn't left on, homeCore (0.3.29) turns a switch off before deleting it when a plugin says it switches it and it is on. The question before the delete says so. homeCore waits a few seconds for the switch to report off, and refuses every other command to it meanwhile: from the plugin, an automation, a scene or a rotation. An automation that tries shows the failed step, and why, in its history.
 
 If homeCore can't confirm it is off (the switch is offline, doesn't answer, or you may delete devices but not command them), nothing is deleted and you are asked a second time: **may still be on**. Check the switch, then choose **Delete anyway**, or cancel and turn it off first. When you delete several devices at once, the others are deleted and these are asked about separately.
 

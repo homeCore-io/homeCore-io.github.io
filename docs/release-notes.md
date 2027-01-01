@@ -30,6 +30,55 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## Plugins follow a replaced device, 2027-01-01
+
+Update homeCore to **0.3.29**, the app to **0.1.140**, and the Thermostat,
+ESPresense and Matter plugins.
+
+- **Replacing a device now reaches plugins too.** A thermostat's sensors and
+  its switch, the devices shared with other apps through the Matter bridge,
+  and the modes ESPresense's times of day follow all move to the new device.
+  Before, you had to change those by hand and nothing told you so. See
+  [Devices named in a plugin's settings](/docs/devices/overview#devices-named-in-a-plugins-settings).
+- **The Matter bridge keeps the device's identity**, so the other app should
+  keep its room and automations. That works when both devices are the same
+  kind. We tested it with a Matter controller, not yet with Apple Home,
+  Google Home or Alexa themselves.
+- **You see what plugins use** in a device's **Used by** list, in the preview
+  and result of a replacement, and before you delete a device or a mode. A
+  plugin that is stopped or doesn't answer is listed as **Could not be
+  asked**, so nothing is missed without a word.
+- **Deleting a heater's switch no longer leaves the heater on.** When a plugin
+  says it controls a switch and the switch is on, homeCore turns it off and
+  waits for it to report off before deleting it. If it can't confirm that,
+  nothing is deleted until you answer a second question.
+
+### Upgrade notes
+
+- Update homeCore first, then the app, then the plugins. The three plugins
+  need homeCore 0.3.29, and the Catalog offers them once you have it.
+- **Using the API or hc-tui:** deleting a switch that may still be on answers
+  409 (`may_still_be_on`) with the reason. Send `may_stay_on=true` to delete
+  it anyway. Running a scene while one of its devices is being deleted
+  answers with that device under `not_sent`; the app doesn't show this yet.
+- **Thermostats set up in `thermostat.toml`:** a replacement is kept the way a
+  change on the thermostat's page is. If you edit that entry in the file
+  later, put the new device's id there too, or it goes back to the old one.
+  The log says so when it happens.
+- **Plugin authors.** A plugin that stores other plugins' device ids can take
+  part by answering two requests; see
+  [the plugin guide](/docs/plugins/developing-plugins#when-one-of-those-devices-is-replaced-or-deleted).
+
+| Component | Version |
+|---|---|
+| homeCore | 0.3.29 |
+| App | 0.1.140 |
+| hc-thermostat | 0.2.10 |
+| hc-espresense | 0.1.26 |
+| hc-matter | 0.2.10 |
+
+---
+
 ## Matter 0.2.9, 2027-01-01
 
 Update the Matter plugin to **0.2.9**.
