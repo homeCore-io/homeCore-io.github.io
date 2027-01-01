@@ -366,7 +366,7 @@ What moves to the new device:
 
 - Automations, [rotations](../rules/rotations.md), scenes, alert rules, alert ignores, and helper groups and thresholds.
 - With **Take its name**: the old device's name, in automations too. The old device is renamed "… (replaced)".
-- With **Take its room**: the room, and what you chose for the old device there: whether it counts for security, its symbol and its kind.
+- With **Take its room**: the room, and what you chose for the old device there: whether it counts for security, its symbol and its kind. The old device leaves the room, unless its plugin is what puts it there.
 - The app's own favorites, cards and room sources.
 
 What doesn't:
@@ -376,7 +376,7 @@ What doesn't:
 - **Plugin settings** aren't changed, and aren't listed.
 - The old device isn't deleted. Delete it yourself once you're happy.
 
-It goes one way, and there's no undo and no two-way swap. If the new device lacks an attribute or action that something uses, homeCore says so in the preview and asks you to confirm before going ahead.
+It goes one way, and there's no undo and no two-way swap. If the new device lacks an attribute or action that something uses, homeCore says so in the preview and asks you to confirm before going ahead. Something the old device couldn't do either is listed, and doesn't hold you up.
 
 Over the API it is `POST /api/v1/devices/{id}/replace-with`, with a `/preview` beside it that changes nothing. Both need `devices:write`, `automations:write` and `scenes:write`.
 
