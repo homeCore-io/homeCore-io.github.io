@@ -30,6 +30,25 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## Matter 0.2.9, 2027-01-01
+
+Update the Matter plugin to **0.2.9**.
+
+- A security update to the WebSocket library the plugin carries (`ws`
+  8.23.4): a crafted message could stall or overload the plugin. The plugin
+  only talks to the Matter server beside it, so a house was not exposed; this
+  keeps the package current.
+
+### Upgrade notes
+
+- Nothing to change.
+
+| Component | Version |
+|---|---|
+| hc-matter | 0.2.9 |
+
+---
+
 ## Replacing a device, 2027-01-01
 
 Update homeCore to **0.3.28** and the app to **0.1.139**.
