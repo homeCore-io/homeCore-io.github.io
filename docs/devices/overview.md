@@ -391,6 +391,8 @@ A place the plugin refuses stays on the old device, and the result lists it with
 
 A plugin that is stopped or doesn't answer in time is listed as **Could not be asked**: its settings may still name the old device. Start it and choose **Try again**, which changes only what still names the old device.
 
+The thermostat keeps a replacement the way it keeps a change made on its page, and its settings file (`thermostat.toml`) still names the old device. If you edit that thermostat's entry in the file later, the file wins: put the new device's id there too. The thermostat's log says when it has gone back to the file's devices.
+
 Changing a plugin's settings this way takes the same permission as changing them on the plugin's page. If you may replace devices but not change a plugin (the Matter bridge is for admins), its places are listed and left alone for an admin to finish.
 
 Deleting a device doesn't change any plugin's settings. The question before the delete lists the plugins that name it, and they keep naming it afterwards. For a thermostat that means:
