@@ -30,6 +30,43 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## Replacing a device, 2027-01-01
+
+Update homeCore to **0.3.28** and the app to **0.1.139**.
+
+- **Replace one device with another.** On a device's page, **Use another
+  device instead** moves everything that uses it to a device you pick:
+  automations, rotations, scenes, alert rules, ignored alerts, helper groups
+  and thresholds, and the app's favorites, room sources and "ask first"
+  choices. The new device can take the old one's name and room; the old one
+  is then named "(replaced)". See
+  [Replacing a device](/docs/devices/overview#replacing-a-device).
+- **A preview first.** It lists every place that will change, and warns when
+  something in use is missing on the new device, such as a reading an
+  automation waits for. You can go ahead anyway.
+- **A device's page says what uses it**, from homeCore itself, including
+  scripts and MQTT topics that name it.
+- **Deleting a device tidies up.** The delete shows what uses the device
+  first. Scenes, helper groups and ignored alerts let go of it, and an alert
+  rule or threshold that watched only that device is turned off and says why.
+  Before, those kept pointing at a device that was gone.
+
+### Upgrade notes
+
+- Nothing to change. Update homeCore before the app.
+- **Not carried over:** the old device's history stays with it. Scripts and
+  MQTT topics that name the old device are listed for you to change by hand,
+  and plugin settings that name it are not changed.
+- Tidying up runs when a person deletes a device, not when a plugin drops
+  one, since that device can come back.
+
+| Component | Version |
+|---|---|
+| homeCore | 0.3.28 |
+| App | 0.1.139 |
+
+---
+
 ## Plugin logos, and plugins that say when they stop, 2027-01-01
 
 Update homeCore to **0.3.27** and the app to **0.1.138**, then update every
