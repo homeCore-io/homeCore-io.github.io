@@ -16,7 +16,7 @@ things on and off, play or skip a [rotation](../rules/rotations.md), or write
 an automation. It answers from the house as it is right now, using the same
 tools as the [hc-mcp MCP server](../tools/hc-mcp.md).
 
-Its plugin id is `plugin.mcp`. The latest version is 0.2.8. It has no devices
+Its plugin id is `plugin.mcp`. The latest version is 0.2.9. It has no devices
 of its own.
 
 <Shot

@@ -15,7 +15,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Ca"
   kind="lights"
   summary="Connects a Lutron Caséta Smart Bridge Pro to homeCore, so its dimmers, switches, shades, fans, Picos, sensors and scenes become devices."
-  version="0.2.8"
+  version="0.2.9"
   runs="Under core (Rust)"
   talks="The Smart Bridge Pro on your network"
   account="None; the factory login works"

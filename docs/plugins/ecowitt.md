@@ -15,7 +15,7 @@ import PluginFacts from '@site/src/components/PluginFacts';
   mark="Ec"
   kind="weather"
   summary="Brings an Ecowitt weather station into homeCore through its gateway, with every sensor as a read-only device."
-  version="0.2.8"
+  version="0.2.9"
   runs="Under core (Rust)"
   talks="The gateway on your network"
   account="None"
