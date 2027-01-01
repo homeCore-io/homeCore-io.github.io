@@ -30,6 +30,66 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## Plugin logos, and plugins that say when they stop, 2027-01-01
+
+Update homeCore to **0.3.27** and the app to **0.1.138**, then update every
+plugin.
+
+- **Every official plugin has its logo.** Hue, Lutron, Sonos, Roku and the
+  rest show their maker's mark; Weather, Thermostat and Assistant have
+  homeCore's own. The marks only name the product a plugin works with.
+- **Logos lead.** The logo is larger on **Settings › Plugins**, in the
+  Catalog and on a plugin's own page, on a white plate so it reads the same
+  in light and dark themes. A plugin whose author ships a second icon for
+  dark themes keeps its own pair.
+- **A plugin's device count is current.** After an install or a change, a
+  plugin reports its devices within a few seconds. It used to take up to a
+  minute, and a fresh install showed no devices until then.
+- **Two copies of one plugin.** When one of two copies stops, the plugin and
+  its devices stay online and the "copies are running at once" problem
+  clears at once. Before, the whole plugin and all its devices showed
+  offline for up to a minute.
+
+### Upgrade notes
+
+- Nothing to change. Update homeCore first, then the app, then the plugins.
+- The logos and the quicker reports arrive with each plugin's update, so a
+  plugin not yet updated keeps its category's symbol.
+- **Plugin authors.** Build against the new SDKs to get both changes; there
+  is nothing to change in your code. An icon without a dark file now sits on
+  a white plate; see [Its icon](/docs/plugins/developing-plugins#its-icon).
+
+| Component | Version |
+|---|---|
+| homeCore | 0.3.27 |
+| App | 0.1.138 |
+| Rust SDK | 0.6.22 |
+| Python SDK | 0.5.21 |
+| Node.js SDK | 0.4.20 |
+| .NET SDK | 0.4.19 |
+| hc-caseta | 0.2.9 |
+| hc-ecowitt | 0.2.9 |
+| hc-espresense | 0.1.25 |
+| hc-hue | 0.3.15 |
+| hc-isy | 0.2.4 |
+| hc-lutron | 0.2.9 |
+| hc-mysa | 0.2.9 |
+| hc-nuheat | 0.2.9 |
+| hc-reolink | 0.2.10 |
+| hc-roku | 0.2.10 |
+| hc-sonos | 0.2.9 |
+| hc-thermostat | 0.2.9 |
+| hc-weather | 0.2.10 |
+| hc-wled | 0.2.15 |
+| hc-yolink | 0.2.13 |
+| hc-zwave | 0.2.11 |
+| hc-matter | 0.2.8 |
+| hc-zigbee | 0.1.4 |
+| hc-mcp (Assistant) | 0.2.9 |
+| hc-esphome | 0.1.9 |
+
+---
+
 ## Plugins from other sources, 2026-12-31
 
 Update homeCore to **0.3.26**, plugin runtimes to **0.2.13** and the app to

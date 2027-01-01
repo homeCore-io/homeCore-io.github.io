@@ -1183,7 +1183,7 @@ Name the file in the plugin's metadata: `[package.metadata.homecore]` in
 
 ```toml
 icon      = "icon.svg"
-icon_dark = "icon-dark.svg"   # optional, for dark themes
+icon_dark = "icon-dark.svg"   # optional: see below before adding one
 ```
 
 The release workflow packs the file beside `plugin.toml` and sends it to the
@@ -1194,9 +1194,17 @@ registry. `hc-plugin-template` has a pair to start from.
 - **An SVG is a drawing only.** No scripts, no `<foreignObject>`, no event
   handlers, no `@import`, no DOCTYPE, and nothing loaded from outside the
   file. Export "plain SVG" and convert text to paths.
-- **Design for a 40 px tile.** The app shows the icon 22 to 40 px wide on a
-  rounded tile, light or dark. Fill the canvas; the tile adds the margin. Add
-  `icon_dark` when the usual one disappears on a dark tile.
+- **Fill the canvas.** The icon is the first thing people look for, so the
+  app draws it large: about 34 to 55 px wide, on a rounded tile of 40 to
+  64 px that adds only a thin rim. Trim empty margins from the file, or the
+  mark looks small beside the others.
+- **One file sits on a white plate.** With `icon` alone, the tile is white
+  with a hairline edge in every theme, light or dark. Draw for white; a
+  maker's mark usually is already.
+- **`icon_dark` is for an icon drawn for both grounds.** With both files, the
+  tile takes the theme's own color and there is no plate: `icon` shows in a
+  light theme and `icon_dark` in a dark one. Ship the pair only when each
+  file reads on its own ground.
 - **A bad icon never stops a release or an install.** The plugin is listed
   and installed without it, and the release run and the install both say
   why.
