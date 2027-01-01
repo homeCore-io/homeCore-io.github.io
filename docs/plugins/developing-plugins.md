@@ -619,7 +619,7 @@ seconds for all. A plugin that is stopped or too slow is shown as "could not
 be asked". The replace action is sent only for a caller who could run it
 directly, so declare the role that changing the same setting on your own page
 takes. homeCore doesn't show these two actions on your plugin's page or to
-the Assistant. A delete only lists your places: decide yourself what a missing device
+the Assistant. When a place says it sets the device's `on` (`"access": "set", "attribute": "on"`) and the device is on, homeCore turns it off before a person's delete and refuses your commands to it until it is gone, so a heater isn't left on with nothing able to reach it. A delete otherwise only lists your places: decide yourself what a missing device
 means, and raise an alert.
 
 The full contract is in `docs/plugin-development.md` in the homeCore

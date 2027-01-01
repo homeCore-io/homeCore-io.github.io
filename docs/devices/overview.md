@@ -398,7 +398,13 @@ Changing a plugin's settings this way takes the same permission as changing them
 Deleting a device doesn't change any plugin's settings. The question before the delete lists the plugins that name it, and they keep naming it afterwards. For a thermostat that means:
 
 - **A deleted sensor.** While the sensor still reports, the thermostat still reads it. Once it has been quiet for two hours the thermostat turns its switch off (unless it is set to leave the switch alone) and raises an alert.
-- **A deleted switch.** homeCore no longer passes commands to it, so the thermostat can't turn it on or off. It raises an alert that the switch doesn't respond. Turn a heater off before you delete its switch.
+- **A deleted switch.** homeCore no longer passes commands to it, so the thermostat can't turn it on or off, and raises an alert that the switch doesn't respond.
+
+So that a heater isn't left on, homeCore (0.3.29) turns a switch off before deleting it when a plugin says it switches it and it is on. The question before the delete says so. homeCore waits a few seconds for the switch to report off, and the plugin can't turn it back on meanwhile.
+
+If homeCore can't confirm it is off (the switch is offline, doesn't answer, or you may delete devices but not command them), nothing is deleted and you are asked a second time: **may still be on**. Check the switch, then choose **Delete anyway**, or cancel and turn it off first. When you delete several devices at once, the others are deleted and these are asked about separately.
+
+A plugin that is stopped can't say what it switches, so homeCore can't turn anything off for it. The question names it as **Could not be asked**.
 
 Give the thermostat another device on its page, or replace the deleted device with a new one: that works after the delete too.
 
