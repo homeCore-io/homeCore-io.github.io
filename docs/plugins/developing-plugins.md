@@ -592,6 +592,39 @@ either broker, so this needs no extra permission. Hearing another plugin's
 commands is never allowed. See [hc-thermostat](./thermostat) for a complete
 example.
 
+#### When one of those devices is replaced or deleted
+
+A plugin that saves another plugin's device id should tell homeCore where,
+so that [replacing a device](../devices/overview#replacing-a-device) changes
+it there too and a delete can warn about it. From homeCore 0.3.29, declare
+two ordinary actions in the capability manifest with exactly these ids. No
+SDK support is needed.
+
+- **`device_references`** (`read_only`). Params: `device_ids`, an optional
+  list. Answer `references`, each `{id, device_id, where}`, plus `attribute`
+  with `access` (`read` or `set`) or `action` if you know what you use.
+  `id` is your own name for the place and stays the same; `where` is a
+  phrase a person recognizes, such as "Office thermostat, sensor".
+- **`replace_device_reference`**. Params: `from`, `to`, `dry_run`, and
+  `to_device` (the new device as homeCore knows it, with its `schema`).
+  Answer `places`, each `{id, where, result}` with `result` one of
+  `changed`, `would_change` (for a dry run), `unchanged` or `refused` with a
+  `reason`. Check that the new device suits each place and refuse the ones
+  it doesn't. Sent again, it must change nothing more. `from_exists` is
+  false when the old device is already deleted. Add a `note` to a place when
+  the person should know something about a change that went through.
+
+homeCore asks every running plugin that declares them at once, with a few
+seconds for all. A plugin that is stopped or too slow is shown as "could not
+be asked". The replace action is sent only for a caller who could run it
+directly, so declare the role that changing the same setting on your own page
+takes. homeCore doesn't show these two actions on your plugin's page or to
+the Assistant. When a place says it sets the device's `on` (`"access": "set", "attribute": "on"`) and the device is on, homeCore turns it off before a person's delete and refuses your commands to it until it is gone, so a heater isn't left on with nothing able to reach it. A delete otherwise only lists your places: decide yourself what a missing device
+means, and raise an alert.
+
+The full contract is in `docs/plugin-development.md` in the homeCore
+repository. hc-thermostat, the Matter bridge and hc-espresense implement it.
+
 ## Python SDK (`hc-plugin-sdk-py`)
 
 [Install it](#installing-an-sdk) first. Subclass `PluginBase`, implement

@@ -365,6 +365,7 @@ In the app, open the old device's page under **Settings › Devices** and choose
 What moves to the new device:
 
 - Automations, [rotations](../rules/rotations.md), scenes, alert rules, alert ignores, and helper groups and thresholds.
+- What plugins keep in their own settings, for the plugins that tell homeCore about it (see below).
 - With **Take its name**: the old device's name, in automations too. The old device is renamed "… (replaced)".
 - With **Take its room**: the room, and what you chose for the old device there: whether it counts for security, its symbol and its kind. The old device leaves the room, unless its plugin is what puts it there.
 - The app's own favorites, cards and room sources.
@@ -373,8 +374,39 @@ What doesn't:
 
 - **History** stays with the old device.
 - **Scripts, expressions and MQTT topics** that name the old device aren't rewritten. The preview and the result list them so you can change each by hand.
-- **Plugin settings** aren't changed, and aren't listed. Two that name devices: the thermostat plugin's sensors and switch, and the devices you share with other apps through the Matter bridge. Change those on the plugin's page.
+- **Settings of a plugin that doesn't tell homeCore which devices it names** aren't changed, and aren't listed. Change those on the plugin's page.
 - The old device isn't deleted. Delete it yourself once you're happy.
+
+### Devices named in a plugin's settings
+
+Some plugins use other plugins' devices. From homeCore 0.3.29 these tell homeCore where, so the device's **Used by** list, the preview, the result and the question before a delete show those places under the plugin's name, and replacing the device changes them too:
+
+| Plugin | What it names | When you replace the device |
+|---|---|---|
+| Thermostat (0.2.10) | Each thermostat's sensors and its switch | The thermostat reads the new sensor, or switches the new plug. A switch that is on is turned off before the new one is used; if the old switch is offline or already deleted it can't be turned off, and the preview and the result say so. A new sensor must report the temperature the thermostat reads, and a new switch must be a plug or switch that takes on and off; otherwise that place is refused and says why. |
+| Matter (0.2.10) | The devices shared with other apps through the bridge | The new device is shared as the same part, with the same identity, so the other app should keep it where it is, with its room and automations. Only when both show as the same kind: a switch for a switch, a dimmable light for a dimmable light. A lock, garage door or other security device is never shared this way unless the old one was shared with that confirmation. If the new device is already shared, both are left as they are. |
+| ESPresense (0.1.26) | The homeCore mode a time of day follows | The time of day follows the new mode. |
+
+A place the plugin refuses stays on the old device, and the result lists it with the reason. Nothing else is held up.
+
+A plugin that is stopped or doesn't answer in time is listed as **Could not be asked**: its settings may still name the old device. Start it and choose **Try again**, which changes only what still names the old device.
+
+The thermostat keeps a replacement the way it keeps a change made on its page, and its settings file (`thermostat.toml`) still names the old device. If you edit that thermostat's entry in the file later, the file wins: put the new device's id there too. The thermostat's log says when it has gone back to the file's devices.
+
+Changing a plugin's settings this way takes the same permission as changing them on the plugin's page. If you may replace devices but not change a plugin (the Matter bridge is for admins), its places are listed and left alone for an admin to finish.
+
+Deleting a device doesn't change any plugin's settings. The question before the delete lists the plugins that name it, and they keep naming it afterwards. For a thermostat that means:
+
+- **A deleted sensor.** While the sensor still reports, the thermostat still reads it. Once it has been quiet for two hours the thermostat turns its switch off (unless it is set to leave the switch alone) and raises an alert.
+- **A deleted switch.** homeCore no longer passes commands to it, so the thermostat can't turn it on or off, and raises an alert that the switch doesn't respond.
+
+So that a heater isn't left on, homeCore (0.3.29) turns a switch off before deleting it when a plugin says it switches it and it is on. The question before the delete says so. homeCore waits a few seconds for the switch to report off, and refuses every other command to it meanwhile: from the plugin, an automation, a scene or a rotation. An automation that tries shows the failed step, and why, in its history.
+
+If homeCore can't confirm it is off (the switch is offline, doesn't answer, or you may delete devices but not command them), nothing is deleted and you are asked a second time: **may still be on**. Check the switch, then choose **Delete anyway**, or cancel and turn it off first. When you delete several devices at once, the others are deleted and these are asked about separately.
+
+A plugin that is stopped can't say what it switches, so homeCore can't turn anything off for it. The question names it as **Could not be asked**.
+
+Give the thermostat another device on its page, or replace the deleted device with a new one: that works after the delete too.
 
 It goes one way, and there's no undo and no two-way swap. If the new device lacks an attribute or action that something uses, homeCore says so in the preview and asks you to confirm before going ahead. Something the old device couldn't do either is listed, and doesn't hold you up.
 
