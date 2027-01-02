@@ -30,6 +30,42 @@ a release nobody outside the workspace can find out about.
 
 ---
 
+## homeCore 0.3.30: two fixes to install soon, 2027-01-02
+
+Update homeCore to **0.3.30**. It has two fixes and nothing else.
+
+- **Scheduled backups could run without a pause.** homeCore makes one backup
+  before it moves your plugins to folders of their own (on the first start of
+  0.3.26 or later). A day after that it took that backup for the newest one,
+  and made a new backup as soon as the last was done. Each pushed out an
+  older one, until every backup kept was minutes old. Now a backup is made
+  only when it is due, and never straight after another.
+- **homeCore's memory grew for as long as it ran.** The built-in MQTT broker
+  kept the messages it had already delivered, up to 1 GB for each
+  subscription. On a busy house that was about 90 MB an hour. It now keeps at
+  most 8 MB for each.
+
+### Upgrade notes
+
+- **Look at your backups** under **Settings › Data and backups**. If they are
+  all minutes apart, your older ones are gone. Copies you made elsewhere are
+  not affected. The daily backups fill up again from now on.
+- **Can't update yet?** Rename the file
+  `homecore-backup-before-plugin-folders-….zip` in the backups folder so that
+  its name no longer starts with `homecore-backup-`. The nonstop backups end
+  within a minute, without a restart. Restarting homeCore frees the memory
+  until it grows again.
+- An MQTT client that falls more than 8 MB behind on what it subscribed to now
+  misses the oldest messages, and homeCore's log says so. Before, it could be
+  about 1 GB behind.
+- The app and the plugins are unchanged.
+
+| Component | Version |
+|---|---|
+| homeCore | 0.3.30 |
+
+---
+
 ## Plugins follow a replaced device, 2027-01-01
 
 Update homeCore to **0.3.29**, the app to **0.1.140**, and the Thermostat,
